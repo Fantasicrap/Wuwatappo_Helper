@@ -6,7 +6,20 @@
 
 WuwaTappo 1.0.5 的非官方 Windows 辅助修改版本。原程序、角色、配件、表情及界面素材的权利归各自权利人所有。
 
-当前正式版为 **Helper v1.0.5.6**，适配官方 WuwaTappo v1.0.5。
+当前正式版为 **Helper v1.0.5.7**，适配官方 WuwaTappo v1.0.5。
+
+## v1.0.5.7 更新说明
+
+> **重磅更新来袭！Helper X Native，为大家献上：应用内排行榜欧非程度统计！**
+> By 核武柒 & Daniel_兔兔联合开发
+>
+> 授权获取你的抽卡信息后，将你的开箱数据同步到我们的服务器，与全国，甚至来自世界各地（万一呢？）的酷狗们一起竞争榜单！
+> 需要的数据将会在允许的时候公示，可随时退出排行榜。
+> 排行榜赛季将按月刷新，欢迎各位参与！
+
+- **应用内社区排行榜（欧气榜 / 收集榜）**。在「设置 → 程序与更新 → 社区排行榜（第三方）」明确同意授权后即可参与国服 / 国际服月度欧气榜与全图鉴收集榜，并与 WuwaTappoNative 数据互通合并；公开展示仅使用游戏昵称与遮罩 UID，绝不上传官方登录 Token、Cuid、设备标识或 Cookie，可随时暂停同步或一键退出。
+- **登录 Token 一键复制工具**。在设置中支持一键将当前账号登录 Token 复制到本机剪贴板，全程仅在本机完成、绝不联网上传。
+- **界面精简**。移除「桌宠明信片」功能，保持界面简洁轻量。
 
 ## v1.0.5.6 更新说明
 
@@ -59,9 +72,9 @@ WuwaTappo 1.0.5 的非官方 Windows 辅助修改版本。原程序、角色、�
 
 ## 下载
 
-**GitHub 正式下载** · v1.0.5.6 [完整版单文件 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/Wuwatappo_Helper-1.0.5.6.exe) · [Lite 单文件 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/Wuwatappo_Helper-1.0.5.6-Lite.exe) · [安装包](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/Wuwatappo_Helper-1.0.5.6-Setup.exe) · [免安装 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/Wuwatappo_Helper-1.0.5.6-Portable.zip) · [SHA-256 校验](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/SHA256SUMS.txt)
+**GitHub 正式下载** · v1.0.5.7 [完整版单文件 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7.exe) · [Lite 单文件 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7-Lite.exe) · [安装包](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7-Setup.exe) · [免安装 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7-Portable.zip) · [SHA-256 校验](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/SHA256SUMS.txt)
 
-**主题包** · [爱弥斯](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/aemeath.wttheme) · [达妮娅](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/denia.wttheme) · [弗洛洛](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/phrolova.wttheme)
+**主题包** · [爱弥斯](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/aemeath.wttheme) · [达妮娅](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/denia.wttheme) · [弗洛洛](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/phrolova.wttheme)
 
 > 启动前请从托盘完全退出旧版。主题包和播放器需要完整版。
 
@@ -69,9 +82,9 @@ WuwaTappo 1.0.5 的非官方 Windows 辅助修改版本。原程序、角色、�
 
 公开主题包默认使用各主题的背景配色。导入后可在「面板背景 → 选择图片」使用自己的图片。
 
-**中国大陆备用下载（第三方 GH-Proxy）** · v1.0.5.6 [完整版](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/Wuwatappo_Helper-1.0.5.6.exe) · [Lite](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.6/Wuwatappo_Helper-1.0.5.6-Lite.exe)
+**中国大陆备用下载（第三方 GH-Proxy）** · v1.0.5.7 [完整版](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7.exe) · [Lite](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7-Lite.exe)
 
-[上一版 v1.0.5.5](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.5.5) · [旧版完整包 v1.0.4.5](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.4.5) · [更新记录](CHANGELOG.md)
+[上一版 v1.0.5.6](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.5.6) · [旧版完整包 v1.0.4.5](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.4.5) · [更新记录](CHANGELOG.md)
 
 [最新正式发布](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/latest) · [历史版本](https://github.com/Fantasicrap/Wuwatappo_Helper/releases) · [使用说明](docs/使用说明.md)
 

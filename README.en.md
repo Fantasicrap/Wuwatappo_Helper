@@ -4,6 +4,12 @@
 
 An unofficial Windows companion patch for Wuwa Tappo 1.0.5. Free and open source. For entertainment only. The creators accept no liability for its use.
 
+## What's new in v1.0.5.7
+
+- **In-App Community Leaderboard (Helper × Native).** Co-developed by 核武柒 & Daniel_兔兔. Opt in under **Settings → Application and updates → Community Leaderboard** to sync monthly chest luck and collection progress with CN/Global players (interoperable with WuwaTappoNative). Only game nickname and masked UID are shown publicly; official login tokens, Cuid, and cookies are never uploaded. Pause or withdraw anytime; luck seasons reset monthly.
+- **One-click local login token copy.** Copy the current account's login token directly to the local clipboard without uploading.
+- **Streamlined UI.** Removed the Pet Postcard feature.
+
 ## What's new in v1.0.5.6
 
 - **Even smaller executables (~66 MiB Full / ~64 MiB Lite) and cache cleanup.** Stream-compressed embedded binaries with SHA-256-verified warm cache checks, plus background cleanup for outdated `runtime/` and `update/` folders.
@@ -39,7 +45,7 @@ An unofficial Windows companion patch for Wuwa Tappo 1.0.5. Free and open source
 
 ## Download and installation
 
-The v1.0.5.6 release includes the full EXE, Lite EXE, setup, portable ZIP, SHA-256 checksums and three optional theme packs. [Download v1.0.5.6 on GitHub](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.5.6)
+The v1.0.5.7 release includes the full EXE, Lite EXE, setup, portable ZIP, SHA-256 checksums and three optional theme packs. [Download v1.0.5.7 on GitHub](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.5.7)
 
 Exit Wuwa Tappo from the Windows system tray before running the Helper. The single-file EXE does not require installation. Keep Microsoft Edge WebView2 Runtime installed.
 

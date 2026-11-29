@@ -36,7 +36,6 @@ const __wtLocalWardrobe=(()=>{
      h('input',{type:'checkbox',checked:model.mode.value,onChange:event=>model.toggle(event.target.checked)}),h('span',null,'启用图鉴试装')]),
     h('button',{type:'button',style:{position:'static',font:'inherit',padding:'5px 10px',border:'1px solid var(--wt-ui-border,#d6ae83)',borderRadius:'9px',background:'var(--wt-ui-field,#fffaf1)',color:'var(--wt-ui-text,#68452f)'},onClick:model.reset},'恢复云端外观')
    ]),
-   model.appearance?__wtPostcard.render(h,model):null,
    h('p',{style:{fontSize:'12px',lineHeight:'1.5',margin:'6px 0 0',color:'var(--wt-ui-muted,#775e4b)'}},'试装在本机生效。表情最多六槽，再点已选表情可卸下。')
   ],512);
   node.patchFlag=-2;

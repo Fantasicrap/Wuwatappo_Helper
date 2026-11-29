@@ -126,7 +126,42 @@ static class HelperHost {
    while(remaining>0){int count=asset.Read(buffer,0,(int)Math.Min(buffer.Length,remaining));if(count==0)break;stream.Write(buffer,0,count);remaining-=count;}
    return true;
  }
- static void Reply(TcpClient client){using(client){client.ReceiveTimeout=2000;client.SendTimeout=2000;try{var stream=client.GetStream();var reader=new StreamReader(stream,Encoding.ASCII,false,1024,true);string first=reader.ReadLine();if(first==null||first.Length>2048)return;var parts=first.Split(' ');if(parts.Length<2)return;string origin="",range="",line;bool updateHeader=false,actionHeader=false;int len=0;while(!string.IsNullOrEmpty(line=reader.ReadLine())){len+=line.Length;if(len>16000)return;if(line.StartsWith("Origin:",StringComparison.OrdinalIgnoreCase))origin=line.Substring(7).Trim();if(line.StartsWith("Range:",StringComparison.OrdinalIgnoreCase))range=line.Substring(6).Trim();if(line.StartsWith("X-Wuwa-Update:",StringComparison.OrdinalIgnoreCase))updateHeader=line.Substring(14).Trim()=="1";if(line.StartsWith("X-Wuwa-Action:",StringComparison.OrdinalIgnoreCase))actionHeader=line.Substring(14).Trim()=="1";}int status=200;string type="application/json; charset=utf-8",body;
+ static bool ReadHttpRequest(Stream stream,out string first,out Dictionary<string,string> hdrs,out string reqBody){
+  first=null;hdrs=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);reqBody="";
+  var buf=new MemoryStream();var tmp=new byte[4096];int headerEnd=-1;
+  while(buf.Length<16384){
+   int n=stream.Read(tmp,0,tmp.Length);if(n<=0)break;
+   buf.Write(tmp,0,n);
+   byte[] arr=buf.GetBuffer();int len=(int)buf.Length;
+   for(int i=Math.Max(0,len-n-3);i<=len-4;i++){
+    if(arr[i]==13&&arr[i+1]==10&&arr[i+2]==13&&arr[i+3]==10){headerEnd=i+4;break;}
+   }
+   if(headerEnd>=0)break;
+  }
+  if(headerEnd<0)return false;
+  byte[] raw=buf.GetBuffer();int total=(int)buf.Length;
+  string headText=Encoding.ASCII.GetString(raw,0,headerEnd-4);
+  string[] lines=headText.Split(new string[]{"\r\n"},StringSplitOptions.None);
+  if(lines.Length==0||lines[0].Length>2048)return false;
+  first=lines[0];
+  for(int i=1;i<lines.Length;i++){
+   int c=lines[i].IndexOf(':');if(c<=0)continue;
+   string k=lines[i].Substring(0,c).Trim(),v=lines[i].Substring(c+1).Trim();
+   if(!hdrs.ContainsKey(k))hdrs[k]=v;
+  }
+  string clStr;int cl=0;
+  if(hdrs.TryGetValue("Content-Length",out clStr))int.TryParse(clStr,out cl);
+  if(cl<0||cl>524288)return false;
+  if(cl>0){
+   byte[] bodyBytes=new byte[cl];int already=Math.Min(cl,total-headerEnd);
+   if(already>0)Buffer.BlockCopy(raw,headerEnd,bodyBytes,0,already);
+   int pos=already;
+   while(pos<cl){int n=stream.Read(bodyBytes,pos,cl-pos);if(n<=0)break;pos+=n;}
+   reqBody=Encoding.UTF8.GetString(bodyBytes,0,pos);
+  }
+  return true;
+ }
+ static void Reply(TcpClient client){using(client){client.ReceiveTimeout=5000;client.SendTimeout=12000;try{var stream=client.GetStream();string first;Dictionary<string,string> reqHdrs;string reqBody;if(!ReadHttpRequest(stream,out first,out reqHdrs,out reqBody))return;var parts=first.Split(' ');if(parts.Length<2)return;string origin="",range="",tmpVal;if(reqHdrs.TryGetValue("Origin",out tmpVal))origin=tmpVal;if(reqHdrs.TryGetValue("Range",out tmpVal))range=tmpVal;bool updateHeader=reqHdrs.TryGetValue("X-Wuwa-Update",out tmpVal)&&tmpVal=="1";bool actionHeader=reqHdrs.TryGetValue("X-Wuwa-Action",out tmpVal)&&tmpVal=="1";int status=200;string type="application/json; charset=utf-8",body;
  if(!OriginAllowed(origin)){status=403;body="{}";}else if(parts[0]=="OPTIONS")body="{}";
  else if(!Lite&&(parts[1]=="/autostart/status"||parts[1]=="/autostart/retarget")){
   if(!UpdateOrigin(origin)||!actionHeader){status=403;body="{}";}
@@ -165,6 +200,22 @@ static class HelperHost {
   status=404;body="{}";
 #endif
  }
+ else if(!Lite&&parts[1].StartsWith("/leaderboard/",StringComparison.Ordinal)){
+#if !HELPER_LITE
+  if(!UpdateOrigin(origin)||!actionHeader){status=403;body="{}";}
+  else body=LeaderboardClient.HandleRoute(parts[0],parts[1],reqBody);
+#else
+  status=404;body="{}";
+#endif
+ }
+ else if(!Lite&&parts[1].StartsWith("/hang/",StringComparison.Ordinal)){
+#if !HELPER_LITE
+  if(!UpdateOrigin(origin)||!actionHeader){status=403;body="{}";}
+  else body=HangBridge.HandleRoute(parts[0],parts[1],reqBody);
+#else
+  status=404;body="{}";
+#endif
+ }
  else if(!Lite&&(parts[1]=="/theme-packs/import"||parts[1]=="/denia-blocks/open"||parts[1]=="/denia-blocks/open?lang=en")){
   if(!UpdateOrigin(origin)){status=403;body="{}";}
   else if(parts[0]!="POST"||!actionHeader){status=405;body="{}";}
@@ -190,7 +241,7 @@ static class HelperHost {
  else if(parts[0]!="GET"){status=405;body="{}";}else if(parts[1].Split('?')[0]=="/ui.js"){type="text/javascript; charset=utf-8";body=ResourceText("controller-ui.js");}else if(parts[1].StartsWith("/mouse?after=")){long after;if(!long.TryParse(parts[1].Substring(13),out after)){status=400;body="{}";}else body=Serializer().Serialize(MouseCapture.Snapshot(after));}else if(parts[1]=="/health")body=Serializer().Serialize(new {version=HelperUpdate.Current.ToString(),protocol=1,backend="SDL3",error=error});else if(parts[1].StartsWith("/state?after=")){long after;if(!long.TryParse(parts[1].Substring(13),out after)){status=400;body="{}";}else{Interlocked.Exchange(ref lastRequest,clock.ElapsedMilliseconds);lock(gate){body=Serializer().Serialize(new {protocol=1,seq=sequence,ms=clock.ElapsedMilliseconds,error=error,gap=history.Count>0&&after>0&&after<history.Peek().seq-1,frames=history.Where(f=>f.seq>after).ToArray()});}}}else{status=404;body="{}";}
  byte[] bytes=Encoding.UTF8.GetBytes(body);string headers="HTTP/1.1 "+status+" Response\r\nContent-Type: "+type+"\r\nContent-Length: "+bytes.Length+"\r\nCache-Control: no-store\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n";
  if(status==200&&type.StartsWith("text/html",StringComparison.Ordinal))headers+="X-Frame-Options: DENY\r\n";
- if(OriginAllowed(origin)&&origin!="")headers+="Access-Control-Allow-Origin: "+origin+"\r\nVary: Origin\r\nAccess-Control-Allow-Methods: GET, "+(UpdateOrigin(origin)?"POST, ":"")+"OPTIONS\r\n"+(UpdateOrigin(origin)?"Access-Control-Allow-Headers: X-Wuwa-Update, X-Wuwa-Action, Range\r\n":"Access-Control-Allow-Headers: Range\r\n")+"Access-Control-Allow-Private-Network: true\r\n";byte[] head=Encoding.ASCII.GetBytes(headers+"\r\n");stream.Write(head,0,head.Length);stream.Write(bytes,0,bytes.Length);}catch{}}}
+ if(OriginAllowed(origin)&&origin!="")headers+="Access-Control-Allow-Origin: "+origin+"\r\nVary: Origin\r\nAccess-Control-Allow-Methods: GET, "+(UpdateOrigin(origin)?"POST, ":"")+"OPTIONS\r\n"+(UpdateOrigin(origin)?"Access-Control-Allow-Headers: Content-Type, X-Wuwa-Update, X-Wuwa-Action, Range\r\n":"Access-Control-Allow-Headers: Range\r\n")+"Access-Control-Allow-Private-Network: true\r\n";byte[] head=Encoding.ASCII.GetBytes(headers+"\r\n");stream.Write(head,0,head.Length);stream.Write(bytes,0,bytes.Length);}catch{}}}
  static string GamePage(string resource){
   string page=ResourceText(resource);
 #if HELPER_LITE
@@ -336,13 +387,19 @@ static class HelperHost {
  ThemePackages.Initialize(Path.Combine(helperData,"themes"));
 #if !HELPER_LITE
  MusicLibrary.Initialize(helperData);
+ LeaderboardClient.Initialize(helperData,HelperUpdate.Current.ToString());
+ HangBridge.Initialize(helperData);
  gameRuntime=folder;gameProfile=Path.Combine(helperData,"denia-game");
 #endif
  AppDomain.CurrentDomain.AssemblyResolve+=ResolveGameAssembly;
  listener=new TcpListener(IPAddress.Loopback,Port);listener.Start();var server=new Thread(()=>Serve(listener));server.IsBackground=true;server.Start();
  ev=Marshal.AllocHGlobal(256);
  }
- if(!probe){if(!Lite){HelperUpdate.Start(true);MouseCapture.Start();}
+ if(!probe){if(!Lite){HelperUpdate.Start(true);MouseCapture.Start();
+#if !HELPER_LITE
+ HangBridge.NotifyDesktopStart();
+#endif
+ }
  child=StartDesktop(payload,folder,helperData);
  if(child!=null){
   CacheCleanup.StartAsync(helperData,runtimeId,HelperUpdate.Current);
@@ -369,7 +426,11 @@ static class HelperHost {
   return 73;
  }
 #endif
- if(!probe&&!Lite)HelperUpdate.Handoff();return 0;
+ if(!probe&&!Lite){
+#if !HELPER_LITE
+ HangBridge.NotifyDesktopExit();
+#endif
+ HelperUpdate.Handoff();}return 0;
  }catch(Win32Exception ex){if(ElevationCancelled(ex)){if(!args.Contains("--probe"))MessageBox.Show("已取消 Windows 权限确认，桌宠未启动。需要使用时，请重新运行 Helper 并确认系统提示。","Wuwatappo Helper");return 3;}if(args.Contains("--probe")){Console.Error.WriteLine(ex.Message);return 1;}MessageBox.Show("启动失败："+ex.Message,"Wuwatappo Helper");return 1;}catch(Exception ex){if(args.Contains("--probe")){Console.Error.WriteLine(ex.Message);return 1;}MessageBox.Show("启动失败："+ex.Message,"Wuwatappo Helper");return 1;}finally{running=false;
  if(!Lite)MouseCapture.Stop();if(listener!=null)listener.Stop();foreach(var d in devices.Values)Close(d);if(ev!=IntPtr.Zero)Marshal.FreeHGlobal(ev);if(initialized)SDL_Quit();}}}
 }

@@ -52,8 +52,10 @@ function mountDownloadSource(root,change){
  const upMsg=progressBox.querySelector('[data-wt-up-msg]'),upPct=progressBox.querySelector('[data-wt-up-pct]'),upFill=progressBox.querySelector('[data-wt-up-fill]');
 
  const backupHost=doc.createElement('div');
- root.append(sourceRow,progressBox,backupHost);
+ const lbHangHost=doc.createElement('div');
+ root.append(sourceRow,progressBox,backupHost,lbHangHost);
  const disposeBackup=typeof mountSettingsBackup==='function'?mountSettingsBackup(backupHost):null;
+ const disposeLbHang=typeof mountLeaderboardAndHang==='function'?mountLeaderboardAndHang(lbHangHost):null;
 
  return {
   select,hint,
@@ -65,7 +67,7 @@ function mountDownloadSource(root,change){
    upPct.textContent=info.label;
    upFill.style.width=info.pct+'%';
   },
-  remove(){disposeBackup?.();root.replaceChildren()}
+  remove(){disposeBackup?.();disposeLbHang?.();root.replaceChildren()}
  };
 }
 

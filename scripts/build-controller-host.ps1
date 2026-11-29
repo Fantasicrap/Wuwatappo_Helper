@@ -28,10 +28,11 @@ $uiFile=Join-Path $hostDir 'controller-ui.js'
 $monitor=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/monitor-preference.js'))
 $updateUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/update-ui.js'))
 $backupUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/settings-backup.js'))
+$leaderboardUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/leaderboard-ui.js'))
 $themeAssets=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/theme-assets.js'))
 $deniaEffects=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/denia-theme.js'))
 $phrolovaTheme=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/phrolova-theme.js'))
-[IO.File]::WriteAllText($uiFile,(@($core,$ui,$roomCore,$roomUi,$monitor,$backupUi,$updateUi,$themeAssets,$deniaEffects,$phrolovaTheme) -join "`n"),[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText($uiFile,(@($core,$ui,$roomCore,$roomUi,$monitor,$backupUi,$leaderboardUi,$updateUi,$themeAssets,$deniaEffects,$phrolovaTheme) -join "`n"),[Text.UTF8Encoding]::new($false))
 }
 $versionSource=Join-Path $hostDir 'Version.cs'
 [IO.File]::WriteAllText($versionSource,('[assembly: System.Reflection.AssemblyVersion("{0}")] [assembly: System.Reflection.AssemblyFileVersion("{0}")]' -f $pkg.releaseVersion))
@@ -98,8 +99,10 @@ if($Lite){$buildOptions+= '/define:HELPER_LITE'}else{
  $buildOptions+=(Join-Path $repoRoot 'native/DeniaGameWindow.cs')
  $buildOptions+=(Join-Path $repoRoot 'native/GlobalSignInWindow.cs')
  $buildOptions+=(Join-Path $repoRoot 'native/MusicLibrary.cs')
+ $buildOptions+=(Join-Path $repoRoot 'native/LeaderboardClient.cs')
+ $buildOptions+=(Join-Path $repoRoot 'native/HangBridge.cs')
 }
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ ('/win32icon:'+$iconFile) /reference:System.Web.dll /reference:System.Web.Extensions.dll /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Core.dll /reference:System.IO.Compression.dll /reference:Microsoft.CSharp.dll ('/out:'+$exe) ('/resource:'+$runtimeId+',runtime-id') @buildOptions $versionSource (Join-Path $repoRoot 'native/ControllerHost.cs') (Join-Path $repoRoot 'native/PayloadDelta.cs') (Join-Path $repoRoot 'native/CacheCleanup.cs') (Join-Path $repoRoot 'native/MouseCapture.cs') (Join-Path $repoRoot 'native/HelperUpdate.cs') (Join-Path $repoRoot 'native/HelperAutostart.cs') (Join-Path $repoRoot 'native/ThemePackages.cs')
+& $compiler /nologo /target:winexe /platform:x64 /optimize+ ('/win32icon:'+$iconFile) /reference:System.Web.dll /reference:System.Web.Extensions.dll /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Core.dll /reference:System.IO.Compression.dll /reference:System.Security.dll /reference:Microsoft.CSharp.dll ('/out:'+$exe) ('/resource:'+$runtimeId+',runtime-id') @buildOptions $versionSource (Join-Path $repoRoot 'native/ControllerHost.cs') (Join-Path $repoRoot 'native/PayloadDelta.cs') (Join-Path $repoRoot 'native/CacheCleanup.cs') (Join-Path $repoRoot 'native/MouseCapture.cs') (Join-Path $repoRoot 'native/HelperUpdate.cs') (Join-Path $repoRoot 'native/HelperAutostart.cs') (Join-Path $repoRoot 'native/ThemePackages.cs')
 if($LASTEXITCODE -ne 0){throw 'Controller launcher compilation failed'}
 $asm=[Reflection.Assembly]::LoadFile($exe)
 $checks=@{}
