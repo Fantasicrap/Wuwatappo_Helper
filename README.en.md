@@ -4,6 +4,11 @@
 
 An unofficial Windows companion patch for Wuwa Tappo 1.0.6. Free and open source. For entertainment only. The creators accept no liability for its use.
 
+## What's new in v1.0.6.2
+
+- **Open lifecycle Webhook / push (ServerChan-compatible, supports cloud/bot handover).** Under **Settings → Application and updates → Lifecycle Webhook / Push**, enter a ServerChan (`https://sctapi.ftqq.com/...send`) or any compatible third-party webhook URL to receive `start` / `exit` notifications on launch and exit — enabling automatic desktop-to-cloud/bot handover without hardcoding any private service. The URL is encrypted locally via Windows DPAPI, excluded from config exports, and includes a built-in `ping` test button.
+- **Chest claiming stability fixes.** Fixed auto-chest busy-state binding and ledger sync recovery on v1.0.6.
+
 ## What's new in v1.0.6.1
 
 - **Adapted to official Wuwa Tappo v1.0.6.** Full CN and Global support for official 1.0.6 (preset updates, random outfit, random emote on input, always-on-top / disable pointer monitoring, native DualSense input, and new character/series filters).
@@ -51,7 +56,7 @@ An unofficial Windows companion patch for Wuwa Tappo 1.0.6. Free and open source
 
 ## Download and installation
 
-The v1.0.6.1 release includes the full EXE, Lite EXE, setup, portable ZIP, SHA-256 checksums and three optional theme packs. [Download v1.0.6.1 on GitHub](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.1)
+The v1.0.6.2 release includes the full EXE, Lite EXE, setup, portable ZIP, SHA-256 checksums and three optional theme packs. [Download v1.0.6.2 on GitHub](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.2)
 
 Exit Wuwa Tappo from the Windows system tray before running the Helper. The single-file EXE does not require installation. Keep Microsoft Edge WebView2 Runtime installed.
 

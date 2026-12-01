@@ -388,7 +388,7 @@ static class HelperHost {
 #if !HELPER_LITE
  MusicLibrary.Initialize(helperData);
  LeaderboardClient.Initialize(helperData,HelperUpdate.Current.ToString());
- HangBridge.Initialize(helperData);
+ HangBridge.Initialize(helperData,isGlobal);
  gameRuntime=folder;gameProfile=Path.Combine(helperData,"denia-game");
 #endif
  AppDomain.CurrentDomain.AssemblyResolve+=ResolveGameAssembly;

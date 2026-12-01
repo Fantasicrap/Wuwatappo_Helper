@@ -309,96 +309,42 @@ export function mountLeaderboardAndHang(root){
  tokenRow.append(tokenLabel,copyTokenBtn);
  tokenCard.append(tokenRow,tokenOut);
 
- // ===== 卡片 2：私人挂机联动（默认隐藏；在兑换码输入框输入 DENIA 即可解锁并自动填充默认地址） =====
- const defaultHangUrl='https://p.danieluu.top:39000/tappo';
- const hangCard=doc.createElement('div');
- hangCard.className='setting-item wt-hang-card';
- hangCard.style.cssText='display:none;gap:8px;width:100%;box-sizing:border-box';
- const hangHead=doc.createElement('div');
- hangHead.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
- const hangLabel=doc.createElement('div');hangLabel.className='setting-label';
- const hangTitle=doc.createElement('div');hangTitle.className='setting-title';hangTitle.textContent='挂机联动（小范围授权）';
- const hangSub=doc.createElement('div');hangSub.className='setting-sub';hangSub.textContent='已自动填充默认服务地址，直接输入群内「tappo 绑定」6 位验证码即可';
- hangLabel.append(hangTitle,hangSub);
- const hangBadge=doc.createElement('span');hangBadge.style.cssText='font-size:11px;color:var(--wt-ui-muted,#775e4b)';
- hangHead.append(hangLabel,hangBadge);
+ // ===== 卡片 2：通用生命周期 Webhook / 推送（兼容 ServerChan 与任意自定义 Webhook） =====
+ const hookCard=doc.createElement('div');
+ hookCard.className='setting-item wt-hang-card';
+ hookCard.style.cssText='display:grid;gap:8px;width:100%;box-sizing:border-box';
+ const hookHead=doc.createElement('div');
+ hookHead.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
+ const hookLabel=doc.createElement('div');hookLabel.className='setting-label';
+ const hookTitle=doc.createElement('div');hookTitle.className='setting-title';hookTitle.textContent='生命周期 Webhook / 推送（兼容 ServerChan）';
+ const hookSub=doc.createElement('div');hookSub.className='setting-sub';hookSub.textContent='可选：填入 ServerChan（sctapi.ftqq.com/...send）或兼容该格式的 Webhook 链接，在桌宠启停时发送通知或联动外部服务。链接使用本机 DPAPI 加密保存，不随配置导出。';
+ hookLabel.append(hookTitle,hookSub);
+ const hookBadge=doc.createElement('span');hookBadge.style.cssText='font-size:11px;color:var(--wt-ui-muted,#775e4b)';
+ hookHead.append(hookLabel,hookBadge);
 
- const hangBindRow=doc.createElement('div');hangBindRow.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';
- const hangCodeInput=doc.createElement('input');hangCodeInput.type='text';hangCodeInput.maxLength=6;hangCodeInput.placeholder='群内「tappo 绑定」6 位验证码';
- hangCodeInput.style.cssText='flex:1;min-width:140px;padding:4px 8px;border-radius:8px;border:1px solid var(--wt-ui-border,#d9b58c);background:var(--wt-ui-field,#fff7e8);color:var(--wt-ui-text,#5a3a24);font:inherit;font-size:12px';
- const hangBindBtn=doc.createElement('button');hangBindBtn.type='button';hangBindBtn.className='wt-ui-button';hangBindBtn.textContent='绑定联动';
- hangBindRow.append(hangCodeInput,hangBindBtn);
+ const hookUrlRow=doc.createElement('div');hookUrlRow.style.cssText='display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+ const hookUrlInput=doc.createElement('input');hookUrlInput.type='password';hookUrlInput.placeholder='粘贴推送 URL（支持 {event} 占位符）';
+ hookUrlInput.style.cssText='flex:1;min-width:180px;padding:4px 8px;border-radius:8px;border:1px solid var(--wt-ui-border,#d9b58c);background:var(--wt-ui-field,#fff7e8);color:var(--wt-ui-text,#5a3a24);font:inherit;font-size:12px';
+ const hookUrlSave=doc.createElement('button');hookUrlSave.type='button';hookUrlSave.className='wt-ui-button';hookUrlSave.textContent='保存链接';
+ hookUrlRow.append(hookUrlInput,hookUrlSave);
 
- const hangAdv=doc.createElement('details');hangAdv.style.fontSize='11px';
- const hangAdvSum=doc.createElement('summary');hangAdvSum.textContent='高级：自定义挂机服务地址';hangAdvSum.style.cursor='pointer';
- const hangUrlRow=doc.createElement('div');hangUrlRow.style.cssText='display:flex;gap:6px;align-items:center;margin-top:6px';
- const hangUrlInput=doc.createElement('input');hangUrlInput.type='text';hangUrlInput.placeholder=defaultHangUrl;hangUrlInput.value=defaultHangUrl;
- hangUrlInput.style.cssText='flex:1;min-width:0;padding:4px 8px;border-radius:8px;border:1px solid var(--wt-ui-border,#d9b58c);background:var(--wt-ui-field,#fff7e8);color:var(--wt-ui-text,#5a3a24);font:inherit;font-size:12px';
- const hangUrlSave=doc.createElement('button');hangUrlSave.type='button';hangUrlSave.className='wt-ui-button';hangUrlSave.textContent='保存地址';
- hangUrlRow.append(hangUrlInput,hangUrlSave);
- hangAdv.append(hangAdvSum,hangUrlRow);
-
- const hangCtrlBox=doc.createElement('div');hangCtrlBox.style.cssText='display:none;gap:6px';
- const hangOptRow=doc.createElement('div');hangOptRow.style.cssText='display:flex;gap:12px;flex-wrap:wrap;font-size:12px';
+ const hookCtrlBox=doc.createElement('div');hookCtrlBox.style.cssText='display:none;gap:6px';
+ const hookOptRow=doc.createElement('div');hookOptRow.style.cssText='display:flex;gap:12px;flex-wrap:wrap;font-size:12px';
  const chkStart=doc.createElement('input');chkStart.type='checkbox';
- const lblStart=doc.createElement('label');lblStart.style.cssText='display:inline-flex;gap:4px;align-items:center';lblStart.append(chkStart,doc.createTextNode('启动时挂机下线'));
+ const lblStart=doc.createElement('label');lblStart.style.cssText='display:inline-flex;gap:4px;align-items:center';lblStart.append(chkStart,doc.createTextNode('启动时推送 (start)'));
  const chkExit=doc.createElement('input');chkExit.type='checkbox';
- const lblExit=doc.createElement('label');lblExit.style.cssText='display:inline-flex;gap:4px;align-items:center';lblExit.append(chkExit,doc.createTextNode('退出时挂机上线'));
- hangOptRow.append(lblStart,lblExit);
- const hangBtnRow=doc.createElement('div');hangBtnRow.className='wt-ui-actions';hangBtnRow.style.flexWrap='wrap';
- const hangOnlineBtn=doc.createElement('button');hangOnlineBtn.type='button';hangOnlineBtn.className='wt-ui-button';hangOnlineBtn.textContent='立即挂机上线';
- const hangOfflineBtn=doc.createElement('button');hangOfflineBtn.type='button';hangOfflineBtn.className='wt-ui-button';hangOfflineBtn.textContent='立即挂机下线';
- const hangUnbindBtn=doc.createElement('button');hangUnbindBtn.type='button';hangUnbindBtn.className='wt-ui-button';hangUnbindBtn.textContent='解绑';
- hangBtnRow.append(hangOnlineBtn,hangOfflineBtn,hangUnbindBtn);
- hangCtrlBox.append(hangOptRow,hangBtnRow);
+ const lblExit=doc.createElement('label');lblExit.style.cssText='display:inline-flex;gap:4px;align-items:center';lblExit.append(chkExit,doc.createTextNode('退出时推送 (exit)'));
+ hookOptRow.append(lblStart,lblExit);
+ const hookBtnRow=doc.createElement('div');hookBtnRow.className='wt-ui-actions';hookBtnRow.style.flexWrap='wrap';
+ const hookTestBtn=doc.createElement('button');hookTestBtn.type='button';hookTestBtn.className='wt-ui-button';hookTestBtn.textContent='发送测试 (ping)';
+ const hookClearBtn=doc.createElement('button');hookClearBtn.type='button';hookClearBtn.className='wt-ui-button';hookClearBtn.textContent='清除链接';
+ hookBtnRow.append(hookTestBtn,hookClearBtn);
+ hookCtrlBox.append(hookOptRow,hookBtnRow);
 
- const hangOut=doc.createElement('output');hangOut.style.cssText='font-size:11px;color:var(--wt-ui-muted,#775e4b)';
- hangCard.append(hangHead,hangBindRow,hangCtrlBox,hangOut,hangAdv);
+ const hookOut=doc.createElement('output');hookOut.style.cssText='font-size:11px;color:var(--wt-ui-muted,#775e4b)';
+ hookCard.append(hookHead,hookUrlRow,hookCtrlBox,hookOut);
 
- // 在官方「兑换码」输入框输入 DENIA 并提交，即可解锁隐藏挂机联动面板并自动填充默认地址（不发往官方兑换接口）。
- let hangManuallyUnlocked=false;
- function findRedeemInput(fromEl){
-  const btn=fromEl&&fromEl.closest?fromEl.closest('.excode-submit'):null;
-  const scope=(btn&&btn.parentElement)||doc;
-  if(fromEl&&fromEl.tagName==='INPUT'&&fromEl.closest&&fromEl.closest('.setting-item')?.querySelector('.excode-submit'))return fromEl;
-  return scope.querySelector('input[type="text"],input:not([type])')||doc.querySelector('.excode-submit')?.parentElement?.querySelector('input')||null;
- }
- async function unlockHangViaCode(inputEl){
-  hangManuallyUnlocked=true;
-  if(inputEl){
-   inputEl.value='';
-   inputEl.dispatchEvent(new Event('input',{bubbles:true}));
-  }
-  hangCard.style.display='grid';
-  if(!hangUrlInput.value.trim())hangUrlInput.value=defaultHangUrl;
-  try{
-   const st=await wtHostJson('/hang/config',{baseUrl:hangUrlInput.value.trim()||defaultHangUrl});
-   renderHang(st);
-  }catch{}
-  hangOut.textContent='已解锁挂机联动并自动填充默认地址，请输入群内 6 位验证码完成绑定。';
-  try{hangCard.scrollIntoView({behavior:'smooth',block:'center'});hangCodeInput.focus()}catch{}
- }
- const onRedeemClick=e=>{
-  const btn=e.target&&e.target.closest?e.target.closest('.excode-submit'):null;
-  if(!btn)return;
-  const inp=findRedeemInput(btn);
-  if(inp&&String(inp.value||'').trim().toUpperCase()==='DENIA'){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   unlockHangViaCode(inp);
-  }
- };
- const onRedeemKeydown=e=>{
-  if(e.key!=='Enter')return;
-  const inp=findRedeemInput(e.target);
-  if(inp&&inp===e.target&&String(inp.value||'').trim().toUpperCase()==='DENIA'){
-   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   unlockHangViaCode(inp);
-  }
- };
- doc.addEventListener('click',onRedeemClick,true);
- doc.addEventListener('keydown',onRedeemKeydown,true);
-
- root.append(lbCard,tokenCard,hangCard);
+ root.append(lbCard,tokenCard,hookCard);
 
  function makeBtn(text,onClick){
   const b=doc.createElement('button');b.type='button';b.className='wt-ui-button';b.textContent=text;b.onclick=onClick;return b;
@@ -477,61 +423,52 @@ export function mountLeaderboardAndHang(root){
   );
  }
 
- function renderHang(st){
-  if(!st||!st.ok){hangBadge.textContent='未连接';return}
-  hangCard.style.display=(st.unlocked||hangManuallyUnlocked)?'grid':'none';
-  if(doc.activeElement!==hangUrlInput)hangUrlInput.value=st.baseUrl||defaultHangUrl;
-  const bound=!!st.bound;
-  hangBadge.textContent=bound?(st.enabled?'联动已开启':'已绑定(未开启)'):'未绑定';
-  hangBindRow.style.display=bound?'none':'flex';
-  hangCtrlBox.style.display=bound?'grid':'none';
-  chkStart.checked=st.offlineOnStart!==false;
-  chkExit.checked=st.onlineOnExit!==false;
-  hangOut.textContent=st.lastError||st.lastAction||(bound?'已保存 30 天挂机会话（DPAPI 加密），不读取官方 token。':'已自动填充默认服务地址，直接输入群内「tappo 绑定」获取的 6 位验证码即可。');
+ function renderHook(st){
+  if(!st||!st.ok){hookBadge.textContent='未连接';return}
+  const configured=!!st.configured;
+  hookBadge.textContent=configured?(st.enabled?'推送已开启':'已配置(未开启)'):'未配置';
+  hookUrlInput.placeholder=configured?('已保存：'+(st.maskedUrl||'***')+'（输入新链接可覆盖）'):'粘贴推送 URL（如 ServerChan 或自定义 Webhook）';
+  hookCtrlBox.style.display=configured?'grid':'none';
+  chkStart.checked=st.notifyOnStart!==false;
+  chkExit.checked=st.notifyOnExit!==false;
+  hookOut.textContent=st.lastError||st.lastAction||(configured?'已使用 DPAPI 加密保存推送地址。':'留空则完全关闭，不会发送任何请求。');
  }
 
  lbUrlSave.onclick=async()=>{
   try{renderLb(await wtHostJson('/leaderboard/config',{apiUrl:lbUrlInput.value.trim()}));lbOut.textContent='服务地址已保存'}
   catch(e){lbOut.textContent=e.message}
  };
- hangUrlSave.onclick=async()=>{
-  try{renderHang(await wtHostJson('/hang/config',{baseUrl:hangUrlInput.value.trim()}));hangOut.textContent='挂机地址已保存'}
-  catch(e){hangOut.textContent=e.message}
- };
- hangBindBtn.onclick=async()=>{
-  hangOut.textContent='正在验证验证码…';
+ hookUrlSave.onclick=async()=>{
+  const raw=hookUrlInput.value.trim();
+  if(!raw){hookOut.textContent='请先粘贴推送地址，或点击「清除链接」';return}
   try{
-   const r=await wtHostJson('/hang/bind-code',{code:hangCodeInput.value.trim(),baseUrl:hangUrlInput.value.trim()||defaultHangUrl});
-   if(r.ok===false){hangOut.textContent=r.error||'绑定失败';return}
-   hangCodeInput.value='';renderHang(r);
-  }catch(e){hangOut.textContent=e.message}
+   const r=await wtHostJson('/hang/config',{webhookUrl:raw});
+   if(r.ok===false){hookOut.textContent=r.error||'保存失败';return}
+   hookUrlInput.value='';renderHook(r);
+  }catch(e){hookOut.textContent=e.message}
  };
- const saveHangOpts=async()=>{
-  try{renderHang(await wtHostJson('/hang/config',{enabled:chkStart.checked||chkExit.checked,offlineOnStart:chkStart.checked,onlineOnExit:chkExit.checked}))}
-  catch(e){hangOut.textContent=e.message}
+ const saveHookOpts=async()=>{
+  try{renderHook(await wtHostJson('/hang/config',{enabled:chkStart.checked||chkExit.checked,notifyOnStart:chkStart.checked,notifyOnExit:chkExit.checked}))}
+  catch(e){hookOut.textContent=e.message}
  };
- chkStart.onchange=saveHangOpts;
- chkExit.onchange=saveHangOpts;
- hangOnlineBtn.onclick=async()=>{
-  hangOut.textContent='正在通知挂机上线…';
-  try{const r=await wtHostJson('/hang/control',{action:'online'});if(r.ok===false)hangOut.textContent=r.error||'操作失败';else renderHang(r)}
-  catch(e){hangOut.textContent=e.message}
+ chkStart.onchange=saveHookOpts;
+ chkExit.onchange=saveHookOpts;
+ hookTestBtn.onclick=async()=>{
+  hookOut.textContent='正在发送测试推送…';
+  try{
+   const r=await wtHostJson('/hang/test',{event:'ping'});
+   if(r.ok===false)hookOut.textContent=r.error||'测试失败';
+   else renderHook(r);
+  }catch(e){hookOut.textContent=e.message}
  };
- hangOfflineBtn.onclick=async()=>{
-  hangOut.textContent='正在通知挂机下线…';
-  try{const r=await wtHostJson('/hang/control',{action:'offline'});if(r.ok===false)hangOut.textContent=r.error||'操作失败';else renderHang(r)}
-  catch(e){hangOut.textContent=e.message}
- };
- hangUnbindBtn.onclick=async()=>{
-  try{renderHang(await wtHostJson('/hang/unbind',{}))}
-  catch(e){hangOut.textContent=e.message}
+ hookClearBtn.onclick=async()=>{
+  try{hookUrlInput.value='';renderHook(await wtHostJson('/hang/clear',{}))}
+  catch(e){hookOut.textContent=e.message}
  };
 
  wtHostJson('/leaderboard/status').then(renderLb).catch(()=>{lbBadge.textContent='离线'});
- wtHostJson('/hang/status').then(renderHang).catch(()=>{hangBadge.textContent='离线'});
+ wtHostJson('/hang/status').then(renderHook).catch(()=>{hookBadge.textContent='离线'});
  return ()=>{
-  doc.removeEventListener('click',onRedeemClick,true);
-  doc.removeEventListener('keydown',onRedeemKeydown,true);
   root.replaceChildren();
  };
 }
