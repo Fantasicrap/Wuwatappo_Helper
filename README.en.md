@@ -2,7 +2,13 @@
 
 [简体中文](README.md)
 
-An unofficial Windows companion patch for Wuwa Tappo 1.0.5. Free and open source. For entertainment only. The creators accept no liability for its use.
+An unofficial Windows companion patch for Wuwa Tappo 1.0.6. Free and open source. For entertainment only. The creators accept no liability for its use.
+
+## What's new in v1.0.6.1
+
+- **Adapted to official Wuwa Tappo v1.0.6.** Full CN and Global support for official 1.0.6 (preset updates, random outfit, random emote on input, always-on-top / disable pointer monitoring, native DualSense input, and new character/series filters).
+- **Prefer official implementation for overlapping features.** Retired Helper's duplicate auto-emote toggle in favor of official 1.0.6's built-in random emote on input and random outfit settings, and adopted official stale-session protection.
+- Keeps all existing Helper features (keyboard/controller overlay & recorder, multiplayer room history & saved positions, local wardrobe preview, Snowfluff player, theme packs, community leaderboard, and in-app updates).
 
 ## What's new in v1.0.5.7
 
@@ -45,7 +51,7 @@ An unofficial Windows companion patch for Wuwa Tappo 1.0.5. Free and open source
 
 ## Download and installation
 
-The v1.0.5.7 release includes the full EXE, Lite EXE, setup, portable ZIP, SHA-256 checksums and three optional theme packs. [Download v1.0.5.7 on GitHub](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.5.7)
+The v1.0.6.1 release includes the full EXE, Lite EXE, setup, portable ZIP, SHA-256 checksums and three optional theme packs. [Download v1.0.6.1 on GitHub](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.1)
 
 Exit Wuwa Tappo from the Windows system tray before running the Helper. The single-file EXE does not require installation. Keep Microsoft Edge WebView2 Runtime installed.
 

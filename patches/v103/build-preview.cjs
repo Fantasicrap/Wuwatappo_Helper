@@ -5,35 +5,39 @@ function babelParse(source,file,module){
  try{return parse(source,file,module)}
  catch(error){throw Error(`${file} at ${error.loc?.line}:${error.loc?.column}: ${source.slice(error.pos-100,error.pos+100)}`)}
 }
-const v105=process.argv.includes('--v105');
+const v106=process.argv.includes('--v106');
+const v105=v106||process.argv.includes('--v105');
 const globalRegion=process.argv.includes('--global');
 const v104=v105||process.argv.includes('--v104');
 const lite=process.argv.includes('--lite');
 const alpha=process.argv.includes('--alpha');
 assert(!lite||v104,'Lite requires WuwaTappo 1.0.4');
 assert(!alpha||(v104&&!lite),'Alpha requires the full WuwaTappo 1.0.4 build');
-assert(!globalRegion||(v105&&!lite),'Global region requires the complete 1.0.5 build');
-const base=v105?'1.0.5':v104?'1.0.4':'1.0.3';
+assert(!globalRegion||(v105&&!lite),'Global region requires the complete 1.0.5+ build');
+const base=v106?'1.0.6':v105?'1.0.5':v104?'1.0.4':'1.0.3';
 const configuredTarget=require('../../package.json').releaseVersion;
-const target=configuredTarget.startsWith(base+'.')?configuredTarget:v105?'1.0.5.3':v104?'1.0.4.7':'1.0.3.4';
+const target=configuredTarget.startsWith(base+'.')?configuredTarget:v106?'1.0.6.1':v105?'1.0.5.3':v104?'1.0.4.7':'1.0.3.4';
 const edition=lite?'lite':alpha?'alpha':'full';
 const root=path.resolve(__dirname,'../..'),input=process.env.WUWA_SOURCE_EXE||'F:/WuwaTappo/WuwaTappo.exe',stage=path.join(root,'dist/upstream-'+base),out=path.join(root,'dist/migration-'+target+(globalRegion?'-global':edition==='full'?'':'-'+edition));fs.mkdirSync(out,{recursive:true});
 const original=fs.readFileSync(input),hash=b=>crypto.createHash('sha256').update(b).digest('hex'),manifest=JSON.parse(fs.readFileSync(path.join(stage,'extraction-manifest.json'),'utf8'));
 const sourceHashes={
+ '1.0.6':'6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96',
  '1.0.5':'06a7222645e5da3a86baeaea3bb61a1f63c0408df1e21d5b985a9eb01054b7ae',
  '1.0.4':'ee829c55916619ea2882e4a13546cbaf2f880363237608285105c7a4958e70b3',
  '1.0.3':'cedc37d0c11d112f4d933647fb6cf00e1dca847fc763250984c647080f849080'
 };
 assert.equal(hash(original),sourceHashes[base]);
 assert.equal(manifest.sourceSha256,hash(original),'Extraction must match the source executable');
-const assets=v105?{
- panel:'index-BGIVWra7.js',common:'index-BelNnexT.js',settings:'index-Gk2CevxF.js',bridge:'switchDisplayMonitor-CKvd7TTl.js',about:'index-DerGl5Jb.js',emit:'dc'
+const assets=v106?{
+ panel:'index-BIjyJvO4.js',common:'index-xsA2MGQ8.js',settings:'index-BCb7EsMS.js',bridge:'switchDisplayMonitor-BrGq9p38.js',about:'index-D3U9U4xf.js',emit:'dj',quitApp:'quitApp-CulLCdGV.js',useLogin:'useLogin-C3_W3LAq.js',login:'login-BrmTnfVB.js'
+}:v105?{
+ panel:'index-BGIVWra7.js',common:'index-BelNnexT.js',settings:'index-Gk2CevxF.js',bridge:'switchDisplayMonitor-CKvd7TTl.js',about:'index-DerGl5Jb.js',emit:'dc',quitApp:'quitApp-UMRgPMAI.js',useLogin:'useLogin-Czal3z48.js',login:'login-D7Mrat3T.js'
 }:v104?{
  panel:'index-BFg5ADH5.js',common:'index-CM6qA69G.js',settings:'index-BIzzuO5B.js',bridge:'switchDisplayMonitor-Dqub4lRn.js',about:'index-inPQAlmI.js',emit:'c_'
 }:{
  panel:'index-pp8VWaUF.js',common:'index-CuzHFfJW.js',settings:'index-CiT_jZa7.js',bridge:'switchDisplayMonitor-B50jXMGD.js',about:'index-BEWn23m-.js',emit:'cV'
 };
-const bindingNames=v105?require('../v105/binding-names.json'):v104?require('../v104/binding-names.json'):{};
+const bindingNames=v106?require('../v106/binding-names.json'):v105?require('../v105/binding-names.json'):v104?require('../v104/binding-names.json'):{};
 function upstream(filename){
  const source=fs.readFileSync(path.join(stage,filename),'utf8');
  assert.equal(hash(Buffer.from(source)),manifest.assets.find(a=>a.name==='/assets/'+filename).sha256,'Extracted asset changed: '+filename);
@@ -46,7 +50,7 @@ function translate(code,renames={}){const ast=babelParse(code,'helper.mjs',true)
 function once(s,a,b){assert.equal(s.split(a).length-1,1,'Changed migration anchor: '+a);return s.replace(a,b)}
 function editFunction(s,name,fn){const matches=[];traverse(babelParse(s,'resource.mjs',true),{FunctionDeclaration(p){if(p.node.id.name===name)matches.push(p.node)}});assert.equal(matches.length,1,'Ambiguous function '+name);const n=matches[0];return s.slice(0,n.start)+fn(s.slice(n.start,n.end))+s.slice(n.end)}
 const panelAsset='/assets/'+assets.panel,commonAsset='/assets/'+assets.common;let panel=upstream(assets.panel),common=upstream(assets.common);
-Object.assign(mapping,{Qp:'nh',Am:'xm'});
+Object.assign(mapping,{Qp:'nh',Am:'xm'},v106?{ge:'Fn'}:{});
 if(!lite){
 panel='const __wtRoomHistory=__wtRoomHistoryCore.create();\n'+panel;
 common+='\n'+read('room-history-core.js')+'\nexport {__wtRoomHistoryCore};\n';
@@ -77,9 +81,20 @@ if(v104){
  common=once(common,'applyChestClickConsume(e){const t=parseSafeClickCount(e);if(!this.userInfo||t<=0)return;if(isFrozenClickCount(this.serverClickTotal)){this.userInfo={...this.userInfo,total_click_consume:clampClickCountSum(this.serverClickConsume+t)},this.setLocalClickCount(0),this.serverClickSpend=0;return}const n=clampClickCountSum(this.serverClickTotal+this.localClickCount);this.userInfo={...this.userInfo,total_click_count:n,total_click_consume:clampClickCountSum(this.serverClickConsume+t)},this.setLocalClickCount(0),this.serverClickSpend=0}',
   'applyChestClickConsume(e,gross=this.cumulativeClickCount,sent=this.localClickCount){const t=parseSafeClickCount(e);if(!this.userInfo||t<=0)return;this.userInfo={...this.userInfo,total_click_count:gross,total_click_consume:clampClickCountSum(this.serverClickConsume+t)};this.setLocalClickCount(Math.max(0,this.localClickCount-sent));this.serverClickSpend=0}');
  common=editFunction(common,'openChest',s=>once(once(s,'function openChest(e)','function openChest(e,valid)'), 'click_num:e.click_num},{})','click_num:e.click_num},{},valid)'));
- common=once(common,'async post(t,n,s){return await renewTokenBeforeRequest(t),(await this.instance.post(t,n,withAuthHeader(s))).data}',
-  'async post(t,n,s,valid){await renewTokenBeforeRequest(t);if(valid&&!valid())throw new ApiBusinessError(-1,"领取状态已变化，请重试");return (await this.instance.post(t,n,withAuthHeader(s))).data}');
+ const authHeaderArgs=v106?'t,s':'s';
+ common=once(common,`async post(t,n,s){return await renewTokenBeforeRequest(t),(await this.instance.post(t,n,withAuthHeader(${authHeaderArgs}))).data}`,
+  `async post(t,n,s,valid){await renewTokenBeforeRequest(t);if(valid&&!valid())throw new ApiBusinessError(-1,"领取状态已变化，请重试");return (await this.instance.post(t,n,withAuthHeader(${authHeaderArgs}))).data}`);
  panel=editFunction(panel,'pc',s=>{
+  if(v106){
+   s=once(s,'async function pc(e){','async function pc(e,auto=false){');
+   s=once(s,'__wu106_140492.value=!0;const d=Up(e);let b=!1;try{','const same=__wtClickSession();if(!same)return "skipped";const valid=()=>same()&&!Ie()&&(e==="left"?Wn.value:Gn.value)&&R.totalClickCount>=Ns&&(!auto||__wtAutoChestEnabled()&&nt.value.status==="online"&&Qn.value&&!Mi.value&&!br.value);__wu106_140492.value=!0;const d=Up(e);let b=!1,result="skipped";try{if(__wtChestLedger.hasPending()){result="uncertain";if(!await __wtChestLedger.sync())return result;result="skipped"}if(!same())return result;');
+   s=once(s,'const __wu106_170441=await(async()=>{const ce=await G();if(ce)throw ce.authError;const se=await Pm({place:e,click_num:R.cumulativeClickCount}),be=yt(se);Cp(e);','const ce=await G();if(ce)throw ce.authError;const __wu106_170441=await __wtClickIO(async()=>{if(!valid())return;const gross=R.cumulativeClickCount,sent=__wtSubmittedClicks(gross);__wtChestLedger.submitted(same,sent);result="uncertain";const be=yt(await Pm({place:e,click_num:gross},valid));if(!same())return;');
+   s=once(s,'R.applyChestClickConsume(Ie),Xn(!0);','R.applyChestClickConsume(Ie,gross,sent);Cp(e);Xn(!0);__wtChestLedger.confirmed();result="confirmed";');
+   s=once(s,'(await cu({prizeSrc:fu(L.value,Ct,he,be.asset_id),rarity:uu(be.rarity_type)}),{ok:!0,data:be,assetName:he,assetType:Ct})})();if(await d,!__wu106_170441.ok)','{ok:!0,data:be,assetName:he,assetType:Ct}});if(__wu106_170441?.ok&&same())await cu({prizeSrc:fu(L.value,__wu106_170441.assetType,__wu106_170441.assetName,__wu106_170441.data.asset_id),rarity:uu(__wu106_170441.data.rarity_type)});await d;if(!same()||!__wu106_170441)return result;if(!__wu106_170441.ok)');
+   s=once(s,'if(__wu106_170441.reason==="click_consume"){go("click_consume_invalid"),mt("click_consume error");return}if(__wu106_170441.reason==="click_not_enough"){go("click_not_enough"),mt(gr(70005,{appendCode:!1}));return}go("asset_missing"),mt($("reward_asset_missing"));return}','if(__wu106_170441.reason==="click_consume"){go("click_consume_invalid"),mt("click_consume error");return result}if(__wu106_170441.reason==="click_not_enough"){go("click_not_enough"),mt(gr(70005,{appendCode:!1}));return result}go("asset_missing"),mt($("reward_asset_missing"));return result}');
+   s=once(s,'await Tp(__wu106_170441.assetType,__wu106_170441.assetName,__wu106_170441.data.rarity_type,__wu106_170441.data.asset_id),Number','await Tp(__wu106_170441.assetType,__wu106_170441.assetName,__wu106_170441.data.rarity_type,__wu106_170441.data.asset_id,same);if(!same())return result;Number');
+   return once(once(s,'await il(z)}catch(I){try{await d}catch{}if','await il(z,same);return result}catch(I){try{await d}catch{}if(!same())return result;if'),'an(I)}finally','an(I);return result}finally');
+  }
   if(v105)s=s.replace(/\bI\b/g,'M').replace(/\bnt\b/g,'Je').replace(/\bd\b/g,'f').replace('const K=ot();await pt(K)','const j=ot();await pt(j)');
   s=once(s,'async function pc(e){','async function pc(e,auto=false){');
   s=once(s,'Fn.value=!0;const f=Up(e);let b=!1;try{','const same=__wtClickSession();if(!same)return "skipped";const valid=()=>same()&&!Ie()&&(e==="left"?Wn.value:Gn.value)&&R.totalClickCount>=Ns&&(!auto||__wtAutoChestEnabled()&&nt.value.status==="online"&&Qn.value&&!Mi.value&&!br.value);Fn.value=!0;const f=Up(e);let b=!1,result="skipped";try{if(__wtChestLedger.hasPending()){result="uncertain";if(!await __wtChestLedger.sync())return result;result="skipped"}if(!same())return result;');
@@ -91,7 +106,8 @@ if(v104){
   return once(once(s,'await pt(j)}catch(M){try{await f}catch{}if','await pt(j,same);return result}catch(M){try{await f}catch{}if(!same())return result;if'),'an(M)}finally','an(M);return result}finally');
  });
  panel=editFunction(panel,'Tp',s=>once(once(s,'Tp(e,t,o,l)','Tp(e,t,o,l,same=()=>true)'),'const Z=++Td','if(!same())return;const Z=++Td'));
- panel=once(panel,'async function pt(e){await G(),pu(e,C.value)&&hu(mu(C.value))}', 'async function pt(e,same=()=>true){await G(),same()&&pu(e,C.value)&&hu(mu(C.value))}');
+ const refreshBagAfterClaim=v106?'il':'pt',bagInventorySummary=v106?'__wu106_1554':'mu';
+ panel=once(panel,`async function ${refreshBagAfterClaim}(e){await G(),pu(e,C.value)&&hu(${bagInventorySummary}(C.value))}`, `async function ${refreshBagAfterClaim}(e,same=()=>true){await G(),same()&&pu(e,C.value)&&hu(${bagInventorySummary}(C.value))}`);
  panel=once(panel,'const __wtAutoChestKey=','const __wtChestLedger=__wtMakeChestLedger({syncClock:sc,ready:()=>Qn.value,read:async()=>yt(await Qp()),changed:()=>{kr=Cr=null;Vn();it()}});const __wtAutoChestKey=');
  panel=once(panel,'claim:side=>pc(side),sync:async()=>{await sc();return Qn.value}','claim:side=>pc(side,true),sync:__wtChestLedger.sync');
  panel=editFunction(panel,'hh',s=>read('v104/room-visibility.js')+once(s,'ul(e,o),on()','ul(e,o),on(),__wtSyncRoomVisibility()'));
@@ -122,13 +138,15 @@ if(!lite){
 panel=editFunction(panel,'vt',s=>once(s,'o.value={...o.value,...t}','o.value={...o.value,...t};__wtSaveRoomPosition(e,t)'));
 panel=editFunction(panel,'Bi',s=>s.slice(0,-1)+';__wtSaveRoomPosition(e,{left:e.left,top:e.top})}');
 panel=editFunction(panel,'Fd',s=>once(s,'if(ut.has(e.id)||!Lt.value)return;','if(ut.has(e.id)||!Lt.value)return;if(__wtRestoreRoomPosition(e))return;'));
-panel=editFunction(panel,'tc',s=>once(s,'ut.has(e.id)&&Mt.add(e.id)','ut.has(e.id)&&!__wtRestoreRoomPosition(e)&&Mt.add(e.id)'));
+const tcVar=v106?'l':'e';
+panel=editFunction(panel,'tc',s=>once(s,`ut.has(${tcVar}.id)&&Mt.add(${tcVar}.id)`,`ut.has(${tcVar}.id)&&!__wtRestoreRoomPosition(${tcVar})&&Mt.add(${tcVar}.id)`));
 panel=editFunction(panel,'gl',s=>read('v103/room-positions.js')+s);
 panel=editFunction(panel,'jp',s=>once(s,'switch(e.type){','switch(e.type){case"set-room-placement":__wtSetRoomMode(e.mode);break;'));
 const verticalBounds=v105?'left:I,top:K,right:ee,bottom:Z,width:l,height:d,gap:Tt,offsetX:__wu105_129613/2':'left:M,top:j,right:ee,bottom:Z,width:l,height:f,gap:Tt,offsetX:ft/2';
 panel=editFunction(panel,'Nl',s=>once(s,'let ho=0,Qo=null;',`if(__wtRoomMode==="vertical")return __wtRoomPositions.vertical(t,ht.value.length,{${verticalBounds}*(1-o),offsetY:Pn*(1-o)},Ne,ya,$d);let ho=0,Qo=null;`));
 panel=editFunction(panel,'Hl',s=>once(s,'if(ht.value.length>=24)','if(__wtRoomMode!=="vertical"&&ht.value.length>=24)'));
-panel=once(panel,'function Ul(e){A.value=Bl(e),nn&&clearTimeout(nn),nn=setTimeout(()=>{A.value=1,nn=null},220)}','function Ul(e){A.value=Bl(e);if(nn)clearTimeout(nn);nn=qr.size?null:setTimeout(()=>{A.value=1;nn=null},220)}');
+const pawFn=v106?'Op(w){A.value=Bl(w)':'Ul(e){A.value=Bl(e)';
+panel=once(panel,`function ${pawFn},nn&&clearTimeout(nn),nn=setTimeout(()=>{A.value=1,nn=null},220)}`,`function ${pawFn};if(nn)clearTimeout(nn);nn=qr.size?null:setTimeout(()=>{A.value=1;nn=null},220)}`);
 panel=once(panel,'const t=qr.delete(e),o=va.delete(e);!t&&!o||Ie()','const t=qr.delete(e),o=va.delete(e);if(t&&!qr.size&&!nn)A.value=1;!t&&!o||Ie()');
 }
 const helperFiles=lite?['startup-notice.js','synthesis-reminder.js','panel-layout.js']:['hotkeys-core.js','inventory-share.js','input-edge-merge.js','input-recorder.js','keyboard-ui.js','room-positions-core.js','startup-notice.js','auto-emotes.js','accessory-thrust.js','phrolova-reaction.js','happy-ending.js','oath-core.js','pet-fun-dialogue.js','pet-fun.js','local-wardrobe.js','synthesis-reminder.js','panel-layout.js','aemeath-mech.js','snowfluff-player.js','theme.js'];
@@ -147,9 +165,11 @@ common=editFunction(common,'handleApiCode',source=>{
  source=once(source,'clearAuthTokens(),','logDiagnostic("AUTH","session_invalid",{code:e,source:"server"},"warn"),clearAuthTokens(),');
  return once(source,'n()','!getCookie("infoToken")&&n()');
 });
-common=once(common,'handleApiCode(r.code,{message:r.message})','handleApiCode(r.code,{message:r.message,config:t.config})');
-common=once(common,'handleApiCode(c,{message:a?.message})','handleApiCode(c,{message:a?.message,config:n})');
-common=once(common,'handleApiCode(w);','handleApiCode(w,{config:n});');
+if(!v106){
+ common=once(common,'handleApiCode(r.code,{message:r.message})','handleApiCode(r.code,{message:r.message,config:t.config})');
+ common=once(common,'handleApiCode(c,{message:a?.message})','handleApiCode(c,{message:a?.message,config:n})');
+ common=once(common,'handleApiCode(w);','handleApiCode(w,{config:n});');
+}
 common=once(common,'||r===401||r===403','||r===401');
 // A deduplicated immediate probe must remain queued. Dropping it after
 // clearing the old retry timer leaves the network gate degraded forever.
@@ -169,14 +189,17 @@ if(!lite)common+='\n'+read('controller-core.js').replace('export const Controlle
 let mainBoot;
 traverse(babelParse(panel,'panel.mjs',true),{CallExpression(p){const n=p.node;if(n.callee.name==='js'&&n.arguments[0]?.type==='ArrowFunctionExpression'&&panel.slice(n.start,n.end).includes('main_mount_failed')){assert(!mainBoot);mainBoot=n.arguments[0].body.start+1}}});
 assert(mainBoot);panel=panel.slice(0,mainBoot)+'if(!await __wtNotice.confirm()){await Ct("exit_app");return}'+panel.slice(mainBoot);
-panel=once(panel,'Nv()||Bv().catch','true||Bv().catch');
-const synthesisInit=`const __wtSynth=__wtSynthesis.create({watch:Oe,account:()=>R.isLoggedIn?R.userInfo?.id:0,inventory:()=>C.value,catalog:()=>${v105?'__wu105_130050':'w'}.value,root:()=>ce.value?.querySelector(".cat-stack"),open:()=>Xp("exchange"),blocked:Ie,changed:()=>Fe(Me),load:async()=>{let a=await G();if(!a&&R.isLoggedIn)a=await G();await St();return Array.isArray(a)}});Ai(()=>__wtSynth.dispose());`;
+const startupAbout=v106?'__wu106_2459':'Bv';
+panel=once(panel,`Nv()||${startupAbout}().catch`,`true||${startupAbout}().catch`);
+const synthesisLoad=v106?'async()=>{await G();if(I.value&&R.isLoggedIn)await G();await St();return !I.value&&Array.isArray(C.value)}':'async()=>{let a=await G();if(!a&&R.isLoggedIn)a=await G();await St();return Array.isArray(a)}';
+const synthesisInit=`const __wtSynth=__wtSynthesis.create({watch:Oe,account:()=>R.isLoggedIn?R.userInfo?.id:0,inventory:()=>C.value,catalog:()=>${v105?'__wu105_130050':'w'}.value,root:()=>ce.value?.querySelector(".cat-stack"),open:()=>Xp("exchange"),blocked:Ie,changed:()=>Fe(Me),load:${synthesisLoad}});Ai(()=>__wtSynth.dispose());`;
 if(!lite){
-const init=synthesisInit+translate(read('keyboard-position.js'))+'\n'+(v104?read('v103/helper-actions.js'):read('v103/helper-actions.js').replace(/^ .*roomOnlySelf.*\n/m,''))+'\n'+read('v103/mouse-feed.js')+'\nconst __wtKeyboard=__wtKeyboardUi.create({listen:tt,activity:()=>{__wtSyncMouseFeed();__wtFun.syncController()},layout:()=>Fe(()=>{__wtPositionKeyboard();Me()}),toClient:Wt,pointer:()=>({x:oe.value,y:fe.value}),visible:()=>_.value,hotkeys:__wtHotkeys,blocked:()=>Ie()||__wtHelperCapture.size>0});Oe(_,()=>__wtKeyboard.syncActivity());Ai(()=>{__wtStopMouseFeed();__wtDisposeHelperActions();__wtDisposePosition();__wtKeyboard.dispose();__wtDisposeCounter();__wtChestTask.dispose();__wtSessionTask.dispose()});\n';
-panel=editFunction(panel,'Uc',s=>init+'const __wtAutoEmote=__wtAutoEmotes.create({defer:true,state:()=>({account:R.isLoggedIn?R.userInfo?.id:0,equipped:La.value}),load:G,send:item=>Ap({id:item.id,src:te("emote/"+item.name)}),normalize:__wtHotkeys.normalizeKey,blocked:()=>Ie()||__wtHelperCapture.size>0});Oe(()=>R.isLoggedIn?R.userInfo?.id:0,()=>__wtAutoEmote.refresh());Ai(()=>__wtAutoEmote.dispose());\n'+once(s.replace('{','{__wtKey(e,true);const __wtAction=__wtHotkeys.nativeDown(e);__wtPerformHelperAction(__wtAction);'),'qr.add(e);','qr.add(e);if(!__wtAction)__wtAutoEmote.down(e);'));
+const helperActionsCode=(v104?read('v103/helper-actions.js'):read('v103/helper-actions.js').replace(/^ .*roomOnlySelf.*\n/m,''));
+const init=synthesisInit+translate(read('keyboard-position.js'))+'\n'+(v106?helperActionsCode.replaceAll('Ap(','__wu106_163936('):helperActionsCode)+'\n'+read('v103/mouse-feed.js')+'\nconst __wtKeyboard=__wtKeyboardUi.create({listen:tt,activity:()=>{__wtSyncMouseFeed();__wtFun.syncController()},layout:()=>Fe(()=>{__wtPositionKeyboard();Me()}),toClient:Wt,pointer:()=>({x:oe.value,y:fe.value}),visible:()=>_.value,hotkeys:__wtHotkeys,blocked:()=>Ie()||__wtHelperCapture.size>0});Oe(_,()=>__wtKeyboard.syncActivity());Ai(()=>{__wtStopMouseFeed();__wtDisposeHelperActions();__wtDisposePosition();__wtKeyboard.dispose();__wtDisposeCounter();__wtChestTask.dispose();__wtSessionTask.dispose()});\n';
+panel=editFunction(panel,'Uc',s=>init+(v106?'const __wtAutoEmote={start(){},sync(){},refresh(){},down(){},inventory(){},dispose(){}};':'const __wtAutoEmote=__wtAutoEmotes.create({defer:true,state:()=>({account:R.isLoggedIn?R.userInfo?.id:0,equipped:La.value}),load:G,send:item=>Ap({id:item.id,src:te("emote/"+item.name)}),normalize:__wtHotkeys.normalizeKey,blocked:()=>Ie()||__wtHelperCapture.size>0});Oe(()=>R.isLoggedIn?R.userInfo?.id:0,()=>__wtAutoEmote.refresh());')+'Ai(()=>__wtAutoEmote.dispose());\n'+once(s.replace('{','{__wtKey(e,true);const __wtAction=__wtHotkeys.nativeDown(e);__wtPerformHelperAction(__wtAction);'),'qr.add(e);','qr.add(e);'+(v106?'':'if(!__wtAction)__wtAutoEmote.down(e);')));
 panel=once(panel,'K=(async()=>{E.value=!0','K=(async()=>{const __wtAccount=R.userInfo?.id;E.value=!0');
-const bagCommit='const __wtItems=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=__wtItems;__wtAutoEmote.inventory(C.value,__wtAccount);return C.value}';
-panel=v104?once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',bagCommit.replace('C.value=__wtItems;','C.value=__wtItems;I.value=!1;')):once(panel,'C.value=Gm(yt(await Ym()))',bagCommit);
+const bagCommit=v106?'const __wtItems=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=__wtItems;I.value=!1;__wtAutoEmote.inventory(C.value,__wtAccount)}':'const __wtItems=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=__wtItems;__wtAutoEmote.inventory(C.value,__wtAccount);return C.value}';
+panel=v106?once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',bagCommit):v104?once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',bagCommit.replace('C.value=__wtItems;','C.value=__wtItems;I.value=!1;')):once(panel,'C.value=Gm(yt(await Ym()))',bagCommit);
 panel=editFunction(panel,'Vc',s=>s.replace('{','{__wtHotkeys.nativeUp(e);__wtKey(e,false);'));
 panel=once(panel,'const Ue=W(ai),xn=pe(()=>{','const Ue=W(ai),__wtWardrobe=__wtLocalWardrobe.create({ref:W,account:()=>R.isLoggedIn?R.userInfo?.id:0,user:()=>R.isLoggedIn?R.userInfo:null,getShown:()=>({character:P.value,accessory:Ue.value}),setCharacter:name=>P.value=name,setAccessory:name=>Ue.value=name,cloudEmotes:()=>R.isLoggedIn?rr(R.userInfo):V.value,setEmotes:items=>__wtLocalEmotes.value=items,toast:mt,changed:()=>{it();Fe(Me)}}),__wtFun=__wtPetFun.create({ref:W,role:()=>__wtWardrobe.role({id:R.userInfo?.role_id,name:P.value}),root:()=>ce.value?.querySelector(".cat-stack"),part:()=>Ue.value,account:()=>R.isLoggedIn?R.userInfo?.id:0,normalize:__wtHotkeys.normalizeKey,blocked:()=>Ie()||__wtHelperCapture.size>0,overUi:()=>!!document.elementFromPoint(oe.value,fe.value)?.closest(".wt-oath-core-drop,.wt-pet-fun-settings,.wt-synthesis-reminder,.wt-denia-cake"),down:key=>__wtThrust.down(key),up:key=>__wtThrust.up(key),pulse:()=>__wtThrust.pulse(),resetMotion:()=>__wtThrust.reset(),changed:()=>Fe(Me),activity:()=>__wtSyncMouseFeed(),controllerDisplay:()=>__wtKeyboard.bubbleActive,controllerDown:label=>__wtKeyboard.controllerInput(label)}),__wtThrust=__wtAccessoryThrust.create({ref:W,part:()=>Ue.value,blocked:()=>Ie()||__wtHelperCapture.size>0,onThrust:()=>__wtFun.visual(),enabled:()=>__wtFun.active()&&__wtFun.eligible(),visual:()=>__wtFun.config.weapon&&__wtFun.eligible()}),xn=pe(()=>{');
 panel=once(panel,'La=pe(()=>R.isLoggedIn?rr(R.userInfo).map(e=>({id:e.id,name:e.name})):V.value)','__wtLocalEmotes=W(null),La=pe(()=>__wtLocalEmotes.value??(R.isLoggedIn?rr(R.userInfo).map(e=>({id:e.id,name:e.name})):V.value))');
@@ -213,14 +236,16 @@ if(v104){
   assert(start>=0);
   const stop=v105?'!I||__wu105_137801.value':'!M';
   const check=`if(${hitPoint}||(await rn(!1),${hitPoint}=Wt(o,l)),${stop}`;
-  return source.slice(0,start)+once(once(source.slice(start),'if(vn||Kn)return;','if(vn||Kn)return;const g=__wtMove.generation;'),check+')return;',check+'||g!==__wtMove.generation)return;');
+  const busyGuard=v106?'if(rs||Kn)return;':'if(vn||Kn)return;';
+  return source.slice(0,start)+once(once(source.slice(start),busyGuard,busyGuard+'const g=__wtMove.generation;'),check+')return;',check+'||g!==__wtMove.generation)return;');
  });
 }
 panel=once(panel,`const ee=${hit}.closest("button");`,`const ee=${hit}.closest("button,a[download]");`);
 panel=once(panel,'function Zc(){mn(!1)}','function Zc(e){mn(e.detail===!0)}');
 const hitMode=v105?'T':'x';
 panel=once(panel,`function He(D,${hitMode}="visual"){const q=[],$=re=>`,`function He(D,${hitMode}="visual"){const q=__wtRegions(D,${hitMode},G);const $=re=>`);
-panel=once(panel,'for(const je of D.querySelectorAll(".reward-anchor"))$(je);','');
+const rewardAnchorVar=v106?'X':'je';
+panel=once(panel,`for(const ${rewardAnchorVar} of D.querySelectorAll(".reward-anchor"))$(${rewardAnchorVar});`,'');
 panel+='\nimport{__wtRegions,__wtHotkeys,__wtMergeKeyEdges,__wtKeyboardUi,__wtRoomPositions,__wtNotice,__wtRoomHistoryCore,__wtAutoEmotes,__wtAccessoryThrust,__wtPhrolovaReaction,__wtPetFun,__wtLocalWardrobe,__wtSynthesis,__wtLongRun,__wtRenewSession,'+(v104?'__wtClickIO,__wtClickSession,__wtReportClicks,__wtSubmittedClicks,__wtMakeChestLedger,__wtFrameMouseMoves,':'')+'cV as __wtRoomEmit}from"./index-CuzHFfJW.js";\n';
  }else{
  const start='await tt("wt-synthesis-reminder-updated",()=>__wtSynth.sync())';
@@ -230,7 +255,7 @@ panel+='\nimport{__wtRegions,__wtHotkeys,__wtMergeKeyEdges,__wtKeyboardUi,__wtRo
  const hitMode=v105?'T':'x';
  panel=once(panel,`function He(D,${hitMode}="visual"){const q=[],$=re=>`,`function He(D,${hitMode}="visual"){const q=[],hint=G(D.querySelector(".wt-synthesis-reminder"));if(hint)q.push(hint);const $=re=>`);
  panel=once(panel,'K=(async()=>{E.value=!0','K=(async()=>{const __wtAccount=R.userInfo?.id;E.value=!0');
- panel=once(panel,'C.value=Gm(yt(await Ym())),I.value=!1','const items=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=items;I.value=!1;return items}');
+ panel=once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',v106?'const items=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=items;I.value=!1}':'const items=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=items;I.value=!1;return items}');
  panel+='\nimport{__wtNotice,__wtSynthesis,__wtLongRun,__wtRenewSession,__wtClickIO,__wtClickSession,__wtReportClicks,__wtSubmittedClicks,__wtMakeChestLedger}from"./index-CuzHFfJW.js";\n';
 }
 let settings=upstream(assets.settings);
@@ -252,9 +277,9 @@ settings=injectComponent(settings,'MainPanelBagTab',`const __wtShare=__wtInvento
 
 settings=injectComponent(settings,'SettingsModule','let __wtPetSettings;const __wtPhrolova=__wtTheme.bindPhrolova(y,ft),__wtPhrolovaPanel=()=>__wtPhrolova.value?__wtPetFun.renderSettings(e,__wtPetSettings??=__wtPetFun.settings(y,Oe)):null;',v104?null:'__wtTheme.render(e,__wtPhrolovaPanel)');
 settings+='\nimport{__wtPetFun,__wtTheme}from"./index-CuzHFfJW.js";\n';
-settings=injectComponent(settings,'SettingsModule','const __wtEmoteMode=__wtAutoEmotes.settings(y,Oe);','__wtAutoEmotes.renderSettings(e,__wtEmoteMode)');
+if(!v106)settings=injectComponent(settings,'SettingsModule','const __wtEmoteMode=__wtAutoEmotes.settings(y,Oe);','__wtAutoEmotes.renderSettings(e,__wtEmoteMode)');
 panel=once(panel,'async function __wtInstallHelperActions(){','async function __wtInstallHelperActions(){__wtSynth.start();__wtHelperStops.push(await tt("wt-synthesis-reminder-updated",()=>__wtSynth.sync()));__wtWardrobe.start();__wtAutoEmote.start();__wtFun.start();__wtHelperStops.push(await tt("wt-auto-emotes-updated",()=>__wtAutoEmote.sync()));__wtHelperStops.push(await tt("wt-pet-fun-updated",()=>__wtFun.sync()));__wtHelperStops.push(await tt("wt-wardrobe-mode-updated",()=>__wtWardrobe.sync()));__wtHelperStops.push(await tt("wt-wardrobe-reset",()=>__wtWardrobe.clear()));');
-settings+='\nimport{__wtAutoEmotes}from"./index-CuzHFfJW.js";\n';
+if(!v106)settings+='\nimport{__wtAutoEmotes}from"./index-CuzHFfJW.js";\n';
 settings=injectComponent(settings,'SettingsModule','__wtPanelLayout.monitor(Qe,ft,()=>import("http://127.0.0.1:48642/ui.js"),uo,no,__wtMonitorEmit);','e("div",{id:"wt-monitor-settings"})');
 settings=injectComponent(settings,'MainPanelRoomTab',`const __wtRestoreRoom=()=>ue({type:"set-room-members-visibility",visible:true});async function __wtHistory(){try{const module=await import("http://127.0.0.1:48642/ui.js");await module.openRoomHistory({state:()=>({accountId:${settingsStore}.isLoggedIn?${settingsStore}.userInfo?.id:0,roomId:String(s.currentRoomId??""),mode:s.roomMode}),send:ue,listen:no,toast:Oe})}catch{Oe("历史房间加载失败，请运行完整 Helper")}}const __wtPlacement=__wtRoomPositions.settings(y,ue);`,null);
 settings=once(settings,'{class:"join-rooms"}','{class:"join-rooms wt-ui-join"}');
@@ -262,7 +287,7 @@ const historyButton='__wtPanelLayout.button(e,"历史房间",__wtHistory,{class:
 const roomJoin=`S(p(t)("rooms_join")),9,${v105?'gc':'kr'})`;
 settings=once(settings,roomJoin+'])',roomJoin+','+historyButton+'])');
 settings=once(settings,'e("span",{class:"room-number-copy",role:"button",onClick:A})','e("button",{type:"button",class:"room-number-copy","aria-label":"复制房间号",onClick:A}),'+historyButton);
-const selfLabel=v105?'e("label",Mc,[e("span",Ec,S(p(t)("rooms_only_show_self"))':'e("label",Er,[e("input",{type:"checkbox",checked:s.onlyShowSelf';
+const selfLabel=v106?'e("label",Mc,[e("span",au,S(p(t)("rooms_only_show_self"))':v105?'e("label",Mc,[e("span",Ec,S(p(t)("rooms_only_show_self"))':'e("label",Er,[e("input",{type:"checkbox",checked:s.onlyShowSelf';
 const selfBeforePeers=v105?'b[9]||(b[9]=e("span",{class:"setting-slider"},null,-1))])])])':'S(p(t)("rooms_only_show_self")),1)])';
 settings=once(settings,selfLabel,'__wtPanelLayout.room(e,'+selfLabel);
 settings=once(settings,selfBeforePeers+',s.roomMembers.length',selfBeforePeers+',__wtRoomPositions.render(e,__wtPlacement),__wtRestoreRoom),s.roomMembers.length');
@@ -275,7 +300,8 @@ settings+='\nimport{__wtHotkeys,__wtKeyboardUi,__wtInventoryShare,__wtNormalPane
 }
 settings=once(settings,'label:o,href:Lt}),_','label:o,href:Lt}),_.push({key:"helper_disclaimer",label:"免责说明",href:"app://helper-disclaimer"}),_');
 settings=once(settings,'if(L){if(L===as','if(L){if(L==="app://helper-disclaimer"){__wtNotice.open().catch(()=>Oe("免责说明打开失败，请重试"));return}if(L===as');
-settings=once(settings,'Po().catch(ye=>{console.warn("[about] open failed",ye)})','__wtNotice.original().catch(ye=>{console.warn("[about] open failed",ye)})');
+const aboutOpenFn=v106?'__wu106_1906':'Po';
+settings=once(settings,`${aboutOpenFn}().catch(ye=>{console.warn("[about] open failed",ye)})`,'__wtNotice.original().catch(ye=>{console.warn("[about] open failed",ye)})');
 settings+='\nimport{__wtNotice}from"./index-CuzHFfJW.js";\n';
 if(v104&&!lite){
  settings=editFunction(settings,'Hs',source=>{
@@ -328,7 +354,8 @@ function groupSettings(source){
   ...['pet_scale','window_opacity','toggle_pet',...(v105?['game_mode_settings']:['game_mode','auto_game_mode_fullscreen']),'window_penetrate','hover_auto_hide','always_show_chest','screen'].map(id=>take('"setting_'+id+'"')),
   ...(!lite?[take('wt-monitor-settings')]:[])
  ]));
- if(!lite)sections.push(group('interaction',[take('__wtAutoEmotes.renderSettings')]));
+ if(v106)sections.push(group('interaction',[take('"setting_random_outfit"'),take('"setting_random_emote_on_input"')]));
+ else if(!lite)sections.push(group('interaction',[take('__wtAutoEmotes.renderSettings')]));
  sections.push(group('maintenance',[
   ...['auto_launch','show_taskbar_icon','language','version'].map(id=>take('"setting_'+id+'"')),
   ...(v104&&!lite?[take('"wt-us"')]:[])
@@ -349,7 +376,8 @@ if(v105){
  common=editFunction(common,'setAppLocale',source=>once(source,'emitSettingsLocale(e)}','emitSettingsLocale(e);return __wtLocale.remember(e)}'));
  common=once(common,'i18n=createI18n({legacy:!1,locale:initialLocale,messages});','i18n=createI18n({legacy:!1,locale:initialLocale,messages});\nconst __wtSetDocumentLocale=__wtLocale.install(document,initialLocale);watch(()=>i18n.global.locale.value,__wtSetDocumentLocale);globalThis.__wtTranslate=value=>__wtLocale.translate(value,i18n.global.locale.value);\n');
  common+='\nglobalThis.__wtLaunchLanguage={restore:__wtLocale.restore,current:()=>i18n.global.locale.value,select:setAppLocale,apply:locale=>{applyAppLocaleLocally(locale);return emitSettingsLocale(locale).catch(console.warn)}};\n';
- settings=once(settings,'p(Yt)?(i(),m("div",ai,[e("div",hl,[e("div",wl,S(p(t)("setting_language"))','true?(i(),m("div",ai,[e("div",hl,[e("div",wl,S(p(t)("setting_language"))');
+ const langRow=v106?'(i(),m("div",ai,[e("div",__wu106_9712,[e("div",Ec,S(p(t)("setting_language"))':'(i(),m("div",ai,[e("div",hl,[e("div",wl,S(p(t)("setting_language"))';
+ settings=once(settings,'p(Yt)?'+langRow,'true?'+langRow);
  if(!lite){
   common+='\n'+read('helper-region.js');
   settings+='\nimport{__wtRegionUi}from"./index-CuzHFfJW.js";\n';
@@ -424,17 +452,19 @@ bridge+=`\nimport{D as __wtWindow}from"./index-CuzHFfJW.js";if(__wtWindow().labe
 }
 const resources=[{name:panelAsset,text:panel},{name:commonAsset,text:common},{name:'/assets/'+assets.settings,text:settings},{name:'/assets/'+assets.bridge,text:bridge},{name:'/assets/'+assets.about,text:about}];
 if(globalRegion){
- const methodFile='useLogin-Czal3z48.js',loginFile='login-D7Mrat3T.js';
+ const methodFile=assets.useLogin||'useLogin-Czal3z48.js',loginFile=assets.login||'login-D7Mrat3T.js';
  let method=upstream(methodFile),login=upstream(loginFile);
  const start=method.indexOf('handleForeignSDKLogin(e,n){'),end=method.indexOf('overseasDeepLinkReady:',start);
  assert(start>0&&end>start,'Global login method anchor changed');
  method=method.slice(0,start)+'async handleForeignSDKLogin(){const login=await __wtRegionUi.signIn();if(login)await this.completeForeignBrowserLogin(login)},'+method.slice(end);
- method=once(method,'handleForeignSDKLogin(e){f.handleForeignSDKLogin(e)}','handleForeignSDKLogin(e){return f.handleForeignSDKLogin(e)}');
+ const loginStoreVar=v106?'g':'f';
+ method=once(method,`handleForeignSDKLogin(e){${loginStoreVar}.handleForeignSDKLogin(e)}`,`handleForeignSDKLogin(e){return ${loginStoreVar}.handleForeignSDKLogin(e)}`);
  for(const key of ['wuwatappo-login-cuid','wuwatappo-user-info-cache','overseas-pending-role-select','__KrSDK_USER_TOKEN__','__KrSDK_USER_INFO__']){
   method=method.replaceAll(JSON.stringify(key),JSON.stringify('wt-global-'+key.replace('wuwatappo-','')));
  }
- method=once(method,'U();const{playerId:c,serverId:u}=se(i);await this.handleForeignLogin(r,c,u),d(!1)','U();ee(O.global.t("server.noRole2")),d(!1)');
- method+='\nimport{__wtRegionUi}from"./index-BelNnexT.js";';
+ const parseRoleFn=v106?'ce':'se';
+ method=once(method,`U();const{playerId:c,serverId:u}=${parseRoleFn}(i);await this.handleForeignLogin(r,c,u),d(!1)`,'U();ee(O.global.t("server.noRole2")),d(!1)');
+ method+='\nimport{__wtRegionUi}from"./'+assets.common+'";';
  const passportStart=login.indexOf('async function D(){if(u.value)'),passportEnd=login.indexOf('function w(){',passportStart);
  assert(passportStart>0&&passportEnd>passportStart,'Global login dialog anchor changed');
  login=login.slice(0,passportStart)+'async function D(){if(u.value)return;u.value=!0;d.value=!1;try{await Q.handleForeignSDKLogin();if(ze())L()}catch{d.value=!0}finally{u.value=!1}}'+login.slice(passportEnd);
@@ -446,12 +476,12 @@ if(globalRegion){
  login=login.slice(0,domestic)+'const D=()=>{};'+login.slice(local);
  login=once(login,'__name:"LoginSelectDialog",setup(P){','__name:"LoginSelectDialog",setup(P){__wtRegionUi.installLoginLayout();');
  login=once(login,'class:"login-select-popup"','class:"login-select-popup wt-global-login"');
- login+='\nimport{__wtRegionUi}from"./index-BelNnexT.js";';
+ login+='\nimport{__wtRegionUi}from"./'+assets.common+'";';
  resources.push({name:'/assets/'+methodFile,text:method},{name:'/assets/'+loginFile,text:login});
 }
 if(v104)for(const resource of resources){
  resource.text=resource.text.replaceAll('./index-CuzHFfJW.js','./'+assets.common).replaceAll('cV as __wt',assets.emit+' as __wt');
- if(v105)resource.text=resource.text.replaceAll('./quitApp-KiLkJnLY.js','./quitApp-UMRgPMAI.js');
+ if(v105)resource.text=resource.text.replaceAll('./quitApp-KiLkJnLY.js','./'+(assets.quitApp||'quitApp-UMRgPMAI.js'));
 }
 function compressResource(text, budget){
  const bytes=Buffer.from(text);
