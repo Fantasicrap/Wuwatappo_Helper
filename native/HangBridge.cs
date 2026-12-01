@@ -118,7 +118,7 @@ static class HangBridge
             cookie = Unprotect(cfg.sessionProtected);
         }
         if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(cookie)) return;
-        SendControl(url, cookie, "offline");
+        SendControl(url, cookie, "offline", "desktop");
     }
 
     internal static void NotifyDesktopExit()
@@ -131,7 +131,7 @@ static class HangBridge
             cookie = Unprotect(cfg.sessionProtected);
         }
         if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(cookie)) return;
-        SendControl(url, cookie, "online");
+        SendControl(url, cookie, "online", "desktop");
     }
 
     internal static string HandleRoute(string method, string route, string rawBody)
@@ -252,7 +252,7 @@ static class HangBridge
         }
         if (string.IsNullOrEmpty(cookie))
             return new { ok = false, error = "尚未绑定挂机联动，请先用 QQ 验证码绑定" };
-        string err = SendControl(url, cookie, action);
+        string err = SendControl(url, cookie, action, "manual");
         if (!string.IsNullOrEmpty(err)) return new { ok = false, error = err };
         return BuildStatus();
     }
@@ -270,13 +270,13 @@ static class HangBridge
         return BuildStatus();
     }
 
-    static string SendControl(string baseUrl, string sessionCookie, string action)
+    static string SendControl(string baseUrl, string sessionCookie, string action, string source)
     {
         try
         {
             string setCookie;
             int statusCode;
-            string body = PostJson(baseUrl + "/api/control", Json().Serialize(new { action = action }), sessionCookie, out statusCode, out setCookie);
+            string body = PostJson(baseUrl + "/api/control", Json().Serialize(new { action = action, source = source }), sessionCookie, out statusCode, out setCookie);
             lock (Gate)
             {
                 if (statusCode == 200)

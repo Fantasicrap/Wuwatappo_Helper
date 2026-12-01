@@ -58,7 +58,8 @@ const roomRole=(v105?'i':'a')+'.value=Cd(xe?.o)?"owner":"member"';
 panel=once(panel,roomRole+',We("rd",{r:u.value},st)',`${roomRole},${v105?'Ee>0&&Ee===Number(R.userInfo?.id)':v104?'Ee>0&&Ee===T':'xe'}&&R.isLoggedIn&&__wtRoomHistory.remember(Ee,u.value),We("rd",{r:u.value},st)`);
 }
 panel=editFunction(panel,'it',()=>translate(read('counter-guard-runtime.js'),{tt:'it'}));
-panel=editFunction(panel,'jp',s=>read('auto-chest-runtime.js')+s.replace('switch(e.type){','switch(e.type){case"boost-local-clicks":__wtBoostLocalClicks(e.delta);break;case"set-auto-claim-chests":__wtSetAutoChest(e.enabled);it();break;'+(lite?'':'case"set-room-members-visibility":__wtSetAllRoomMembersVisible(e.visible);break;')));
+const autoChestCode=v106?read('auto-chest-runtime.js').replace('busy:Fn.value','busy:__wu106_140492.value'):read('auto-chest-runtime.js');
+panel=editFunction(panel,'jp',s=>autoChestCode+s.replace('switch(e.type){','switch(e.type){case"boost-local-clicks":__wtBoostLocalClicks(e.delta);break;case"set-auto-claim-chests":__wtSetAutoChest(e.enabled);it();break;'+(lite?'':'case"set-room-members-visibility":__wtSetAllRoomMembersVisible(e.visible);break;')));
 if(!lite)panel=editFunction(panel,'jp',s=>translate(read('room-history-runtime.js'))+s.replace('switch(e.type){','switch(e.type){case"join-room-history":__wtEnterHistoryRoom(e);break;'));
 panel=once(panel,'Lr=setInterval(()=>{R.isLoggedIn&&Vn()},1e3)','Lr=setInterval(()=>{R.isLoggedIn&&Vn();__wtAutoChestTick()},1e3)');
 // Preserve claim deadlines across resume in the synchronized server clock.
@@ -66,7 +67,7 @@ panel=editFunction(panel,'Cp',s=>once(s,'performance.now()+fr','is()+fr'));
 panel=editFunction(panel,'Vn',s=>once(once(s,'kr-t','kr-e'),'Cr-t','Cr-e'));
 if(v104){
  common=editFunction(common,'isAppUpdaterEnabled',()=> 'function isAppUpdaterEnabled(){return false}');
- common+='\n'+read('v104/click-ledger.js');
+ common+='\n'+read('v104/click-ledger.js')+(v106?'\nexport {userInfo as __wtFetchUserMe};\n':'');
  const socket=v105?'f':'r',ack=v105?'ce':'ae';
  const roomId=v105?'__wu105_99638':'K';
  const roomAck=`const se=${socket},${ack}=oe=>{if(${socket}!==se||!se.connected)return;`;
@@ -108,7 +109,8 @@ if(v104){
  panel=editFunction(panel,'Tp',s=>once(once(s,'Tp(e,t,o,l)','Tp(e,t,o,l,same=()=>true)'),'const Z=++Td','if(!same())return;const Z=++Td'));
  const refreshBagAfterClaim=v106?'il':'pt',bagInventorySummary=v106?'__wu106_1554':'mu';
  panel=once(panel,`async function ${refreshBagAfterClaim}(e){await G(),pu(e,C.value)&&hu(${bagInventorySummary}(C.value))}`, `async function ${refreshBagAfterClaim}(e,same=()=>true){await G(),same()&&pu(e,C.value)&&hu(${bagInventorySummary}(C.value))}`);
- panel=once(panel,'const __wtAutoChestKey=','const __wtChestLedger=__wtMakeChestLedger({syncClock:sc,ready:()=>Qn.value,read:async()=>yt(await Qp()),changed:()=>{kr=Cr=null;Vn();it()}});const __wtAutoChestKey=');
+ const chestLedgerRead=v106?'__wtFetchUserMe':'Qp';
+ panel=once(panel,'const __wtAutoChestKey=',`const __wtChestLedger=__wtMakeChestLedger({syncClock:sc,ready:()=>Qn.value,read:async()=>yt(await ${chestLedgerRead}()),changed:()=>{kr=Cr=null;Vn();it()}});const __wtAutoChestKey=`);
  panel=once(panel,'claim:side=>pc(side),sync:async()=>{await sc();return Qn.value}','claim:side=>pc(side,true),sync:__wtChestLedger.sync');
  panel=editFunction(panel,'hh',s=>read('v104/room-visibility.js')+once(s,'ul(e,o),on()','ul(e,o),on(),__wtSyncRoomVisibility()'));
  panel=editFunction(panel,'jp',s=>once(s,
@@ -246,7 +248,7 @@ const hitMode=v105?'T':'x';
 panel=once(panel,`function He(D,${hitMode}="visual"){const q=[],$=re=>`,`function He(D,${hitMode}="visual"){const q=__wtRegions(D,${hitMode},G);const $=re=>`);
 const rewardAnchorVar=v106?'X':'je';
 panel=once(panel,`for(const ${rewardAnchorVar} of D.querySelectorAll(".reward-anchor"))$(${rewardAnchorVar});`,'');
-panel+='\nimport{__wtRegions,__wtHotkeys,__wtMergeKeyEdges,__wtKeyboardUi,__wtRoomPositions,__wtNotice,__wtRoomHistoryCore,__wtAutoEmotes,__wtAccessoryThrust,__wtPhrolovaReaction,__wtPetFun,__wtLocalWardrobe,__wtSynthesis,__wtLongRun,__wtRenewSession,'+(v104?'__wtClickIO,__wtClickSession,__wtReportClicks,__wtSubmittedClicks,__wtMakeChestLedger,__wtFrameMouseMoves,':'')+'cV as __wtRoomEmit}from"./index-CuzHFfJW.js";\n';
+panel+='\nimport{__wtRegions,__wtHotkeys,__wtMergeKeyEdges,__wtKeyboardUi,__wtRoomPositions,__wtNotice,__wtRoomHistoryCore,__wtAutoEmotes,__wtAccessoryThrust,__wtPhrolovaReaction,__wtPetFun,__wtLocalWardrobe,__wtSynthesis,__wtLongRun,__wtRenewSession,'+(v104?'__wtClickIO,__wtClickSession,__wtReportClicks,__wtSubmittedClicks,__wtMakeChestLedger,__wtFrameMouseMoves,'+(v106?'__wtFetchUserMe,':''):'')+'cV as __wtRoomEmit}from"./index-CuzHFfJW.js";\n';
  }else{
  const start='await tt("wt-synthesis-reminder-updated",()=>__wtSynth.sync())';
  panel=editFunction(panel,'Uc',s=>synthesisInit+s);
@@ -256,7 +258,7 @@ panel+='\nimport{__wtRegions,__wtHotkeys,__wtMergeKeyEdges,__wtKeyboardUi,__wtRo
  panel=once(panel,`function He(D,${hitMode}="visual"){const q=[],$=re=>`,`function He(D,${hitMode}="visual"){const q=[],hint=G(D.querySelector(".wt-synthesis-reminder"));if(hint)q.push(hint);const $=re=>`);
  panel=once(panel,'K=(async()=>{E.value=!0','K=(async()=>{const __wtAccount=R.userInfo?.id;E.value=!0');
  panel=once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',v106?'const items=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=items;I.value=!1}':'const items=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=items;I.value=!1;return items}');
- panel+='\nimport{__wtNotice,__wtSynthesis,__wtLongRun,__wtRenewSession,__wtClickIO,__wtClickSession,__wtReportClicks,__wtSubmittedClicks,__wtMakeChestLedger}from"./index-CuzHFfJW.js";\n';
+ panel+='\nimport{__wtNotice,__wtSynthesis,__wtLongRun,__wtRenewSession,__wtClickIO,__wtClickSession,__wtReportClicks,__wtSubmittedClicks,__wtMakeChestLedger'+(v106?',__wtFetchUserMe':'')+'}from"./index-CuzHFfJW.js";\n';
 }
 let settings=upstream(assets.settings);
 function injectComponent(source,name,prefix,render){let setup;traverse(babelParse(source,'settings.mjs',true),{ObjectExpression(p){if(p.node.properties.some(x=>x.key?.name==='__name'&&x.value?.value===name))setup=p.get('properties').find(x=>x.node.key?.name==='setup')}});assert(setup,'Missing component '+name);const returns=setup.node.body.body.filter(n=>n.type==='ReturnStatement');assert.equal(returns.length,1);const returned=returns[0].argument,arrow=returned.type==='SequenceExpression'?returned.expressions.at(-1):returned;assert.equal(arrow.type,'ArrowFunctionExpression');const exp=arrow.body.type==='SequenceExpression'?arrow.body.expressions.at(-1):arrow.body;assert.equal(exp.type,'CallExpression');let array=exp.arguments[2];if(name==='SettingsModule')setup.traverse({CallExpression(p){const a=p.node.arguments;if(a[1]?.type==='ObjectExpression'&&a[1].properties.some(x=>x.key?.name==='class'&&x.value?.value==='panel-content')&&a[2]?.type==='ArrayExpression')array=a[2]}});assert.equal(array.type,'ArrayExpression');const at=array.start+1;if(render)source=source.slice(0,at)+render+','+source.slice(at);const start=setup.node.body.start+1;return source.slice(0,start)+prefix+source.slice(start)}
