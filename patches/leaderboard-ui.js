@@ -245,7 +245,9 @@ function wtOpenBoardModal(doc,initialRegion){
     selfRow.style.display='block';
     const s=data.self;
     const rankTxt=s.rank?('第 '+s.rank+' 名'):'未入榜（样本不足）';
-    const scoreTxt=board==='luck'?('欧气 '+s.score+' · '+(s.chestCount||0)+' 箱'):('收集 '+s.score+'% · '+(s.ownedCount||0)+' 件');
+    const scoreTxt=board==='luck'
+     ? ('欧气指数 '+(s.luckIndex!=null?s.luckIndex:s.score)+(s.rawAverage!=null?' (均权 '+s.rawAverage+')':'')+' · '+(s.chestCount||0)+' 箱')
+     : ('收集 '+s.score+'% · '+(s.ownedCount||0)+' 件');
     selfRow.textContent='我的排名：'+rankTxt+' · '+(s.nickname||'')+' ('+(s.maskedUid||'')+') · '+scoreTxt;
    }
    if(!entries.length){
@@ -258,7 +260,9 @@ function wtOpenBoardModal(doc,initialRegion){
     const r=doc.createElement('span');r.style.cssText='width:34px;flex:none;font-variant-numeric:tabular-nums';r.textContent='#'+item.rank;
     const n=doc.createElement('span');n.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';n.textContent=(item.nickname||'漂泊者')+' ('+(item.maskedUid||'')+')';
     const sc=doc.createElement('span');sc.style.cssText='flex:none;font-variant-numeric:tabular-nums';
-    sc.textContent=board==='luck'?(item.score+' ('+(item.chestCount||0)+'箱)'):(item.score+'% ('+(item.ownedCount||0)+'件)');
+    sc.textContent=board==='luck'
+     ? ((item.luckIndex!=null?item.luckIndex:item.score)+'分 · '+(item.chestCount||0)+'箱')
+     : (item.score+'% ('+(item.ownedCount||0)+'件)');
     row.append(r,n,sc);listBox.append(row);
    }
   }catch(err){metaLine.textContent='加载失败：'+(err&&err.message?err.message:err)}
@@ -410,7 +414,8 @@ export function mountLeaderboardAndHang(root){
   infoParts.push('本月开箱 '+(self.chestCount!=null?self.chestCount:(st.localChestCount||0))+' 次');
   if(self.collectionCount>0)infoParts.push('收集度 '+self.collectionPercent+'%');
   else if(st.localCollectionCount>0)infoParts.push('本地图鉴 '+st.localCollectionCount+' 件');
-  if(self.luckScore!=null)infoParts.push('欧气分 '+self.luckScore);
+  if(self.luckIndex!=null)infoParts.push('欧气指数 '+self.luckIndex);
+  else if(self.luckScore!=null)infoParts.push('欧气分 '+self.luckScore);
   lbBody.textContent=infoParts.join(' · ');
   if(st.lastError)lbOut.textContent=st.lastError;
   if(!paused&&!st.localCollectionCount&&!(self.collectionCount>0)){

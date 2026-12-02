@@ -299,7 +299,7 @@ static class LeaderboardClient
                     }
                 }
             }
-            double localSmoothed = Math.Round(((localWeightSum + priorMean * 20.0) / (localChests + 20.0)) * 100.0) / 100.0;
+            double localLuckIndex = Math.Round(ComputeLuckIndex(localChests, localWeightSum) * 100.0) / 100.0;
             return new
             {
                 ok = true,
@@ -314,7 +314,7 @@ static class LeaderboardClient
                 seasonId = seasonId,
                 minChests = minChests,
                 localChestCount = localChests,
-                localLuckScore = localSmoothed,
+                localLuckScore = localLuckIndex,
                 localCollectionCount = (currentCollection.key == key && currentCollection.assetIds != null && currentCollection.assetIds.Count > 0)
                     ? currentCollection.assetIds.Count
                     : ((acc != null && acc.collectionAssetIds != null) ? acc.collectionAssetIds.Count : 0),
@@ -685,6 +685,7 @@ static class LeaderboardClient
 
             var payload = new Dictionary<string, object>();
             payload["schema"] = 1;
+            payload["clientSchema"] = 2;
             payload["seasonId"] = seasonId;
             payload["tappoUserId"] = tappoUserId;
             payload["gameUid"] = gameUid;
@@ -817,6 +818,28 @@ static class LeaderboardClient
         return "{\"ok\":false,\"error\":\"榜单暂不可用，请稍后重试\"}";
     }
 
+    static readonly double LuckMean = 0.90 * 1.0 + 0.095 * 3.0 + 0.0049 * 10.0 + 0.0001 * 30.0;
+    static readonly double LuckStdDev = Math.Sqrt((0.90 * 1.0 + 0.095 * 9.0 + 0.0049 * 100.0 + 0.0001 * 900.0) - LuckMean * LuckMean);
+
+    static double NormalCdf(double z)
+    {
+        double x = Math.Abs(z) / Math.Sqrt(2.0);
+        double t = 1.0 / (1.0 + 0.3275911 * x);
+        double erf = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t
+            - 0.284496736) * t + 0.254829592) * t * Math.Exp(-x * x);
+        return 0.5 * (1.0 + (z >= 0 ? erf : -erf));
+    }
+
+    static double ComputeLuckIndex(int count, double sum)
+    {
+        if (count <= 0) return 0.0;
+        double z = (sum - count * LuckMean) / (LuckStdDev * Math.Sqrt(count));
+        double idx = NormalCdf(z) * 100.0;
+        if (idx < 0.0) return 0.0;
+        if (idx > 100.0) return 100.0;
+        return idx;
+    }
+
     static string HttpRequest(string method, string url, string bearerToken, string jsonBody, string ifNoneMatch, out int statusCode, out string responseEtag)
     {
         statusCode = 0;
@@ -827,6 +850,7 @@ static class LeaderboardClient
         req.ReadWriteTimeout = HttpTimeoutMs;
         req.UserAgent = "Fantasicrap/WuwatappoHelper/" + clientVersion;
         req.Accept = "application/json";
+        req.Headers["X-Wuwa-Schema"] = "2";
         req.CookieContainer = null;
         if (!string.IsNullOrEmpty(bearerToken))
             req.Headers["Authorization"] = "Bearer " + bearerToken;
