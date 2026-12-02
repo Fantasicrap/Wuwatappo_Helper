@@ -145,14 +145,28 @@ function wtInstallLeaderboardObserver(){
        const place=(reqBody&&reqBody.place==='right')?'chest_right':'chest_left';
        const ts=Date.now();
        const rand=Math.random().toString(16).slice(2,10);
+       const evId='hlp_'+ts+'_'+rand;
+       const rarity=String(data.rarity||data.rarity_type||'common');
+       const assetType=String(data.asset_type||'');
+       const assetName=String(data.asset_name||'');
        wtHostJson('/leaderboard/event',{
-        id:'hlp_'+ts+'_'+rand,
+        id:evId,
         tsMs:ts,
         source:place,
         assetId:Number(data.asset_id)||0,
-        type:String(data.asset_type||''),
-        rarity:String(data.rarity||'common'),
+        type:assetType,
+        rarity:rarity,
         clickConsume:Number(data.click_consume)||1000
+       }).catch(()=>{});
+       wtHostJson('/hang/chest',{
+        id:evId,
+        tsMs:ts,
+        region:wtRegionFromUrl(url),
+        place:place,
+        assetId:Number(data.asset_id)||0,
+        assetName:assetName,
+        assetType:assetType,
+        rarity:rarity
        }).catch(()=>{});
       }
      }catch{}
@@ -334,7 +348,9 @@ export function mountLeaderboardAndHang(root){
  const lblStart=doc.createElement('label');lblStart.style.cssText='display:inline-flex;gap:4px;align-items:center';lblStart.append(chkStart,doc.createTextNode('启动时推送 (start)'));
  const chkExit=doc.createElement('input');chkExit.type='checkbox';
  const lblExit=doc.createElement('label');lblExit.style.cssText='display:inline-flex;gap:4px;align-items:center';lblExit.append(chkExit,doc.createTextNode('退出时推送 (exit)'));
- hookOptRow.append(lblStart,lblExit);
+ const chkChest=doc.createElement('input');chkChest.type='checkbox';
+ const lblChest=doc.createElement('label');lblChest.style.cssText='display:inline-flex;gap:4px;align-items:center';lblChest.append(chkChest,doc.createTextNode('开箱时推送 (chest)'));
+ hookOptRow.append(lblStart,lblExit,lblChest);
  const hookBtnRow=doc.createElement('div');hookBtnRow.className='wt-ui-actions';hookBtnRow.style.flexWrap='wrap';
  const hookTestBtn=doc.createElement('button');hookTestBtn.type='button';hookTestBtn.className='wt-ui-button';hookTestBtn.textContent='发送测试 (ping)';
  const hookClearBtn=doc.createElement('button');hookClearBtn.type='button';hookClearBtn.className='wt-ui-button';hookClearBtn.textContent='清除链接';
@@ -431,6 +447,7 @@ export function mountLeaderboardAndHang(root){
   hookCtrlBox.style.display=configured?'grid':'none';
   chkStart.checked=st.notifyOnStart!==false;
   chkExit.checked=st.notifyOnExit!==false;
+  chkChest.checked=st.notifyOnChest!==false;
   hookOut.textContent=st.lastError||st.lastAction||(configured?'已使用 DPAPI 加密保存推送地址。':'留空则完全关闭，不会发送任何请求。');
  }
 
@@ -448,11 +465,12 @@ export function mountLeaderboardAndHang(root){
   }catch(e){hookOut.textContent=e.message}
  };
  const saveHookOpts=async()=>{
-  try{renderHook(await wtHostJson('/hang/config',{enabled:chkStart.checked||chkExit.checked,notifyOnStart:chkStart.checked,notifyOnExit:chkExit.checked}))}
+  try{renderHook(await wtHostJson('/hang/config',{enabled:chkStart.checked||chkExit.checked||chkChest.checked,notifyOnStart:chkStart.checked,notifyOnExit:chkExit.checked,notifyOnChest:chkChest.checked}))}
   catch(e){hookOut.textContent=e.message}
  };
  chkStart.onchange=saveHookOpts;
  chkExit.onchange=saveHookOpts;
+ chkChest.onchange=saveHookOpts;
  hookTestBtn.onclick=async()=>{
   hookOut.textContent='正在发送测试推送…';
   try{

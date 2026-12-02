@@ -20,6 +20,7 @@ static class HangBridge
         public string webhookUrlProtected = "";
         public bool notifyOnStart = true;
         public bool notifyOnExit = true;
+        public bool notifyOnChest = true;
         public string lastAction = "";
         public string lastError = "";
     }
@@ -157,6 +158,8 @@ static class HangBridge
             return Json().Serialize(UpdateConfig(rawBody));
         if (method == "POST" && (path == "/hang/test" || path == "/hang/control"))
             return Json().Serialize(TriggerManualOrTest(rawBody));
+        if (method == "POST" && path == "/hang/chest")
+            return Json().Serialize(NotifyChestOpened(rawBody));
         if (method == "POST" && (path == "/hang/clear" || path == "/hang/unbind"))
             return Json().Serialize(ClearWebhook());
         return "{\"ok\":false,\"error\":\"not_found\"}";
@@ -176,6 +179,7 @@ static class HangBridge
                 enabled = cfg.enabled && configured,
                 notifyOnStart = cfg.notifyOnStart,
                 notifyOnExit = cfg.notifyOnExit,
+                notifyOnChest = cfg.notifyOnChest,
                 region = currentRegion,
                 lastAction = cfg.lastAction ?? "",
                 lastError = cfg.lastError ?? ""
@@ -214,9 +218,97 @@ static class HangBridge
             if (map.ContainsKey("enabled")) cfg.enabled = ParseBool(map, "enabled", cfg.enabled);
             if (map.ContainsKey("notifyOnStart")) cfg.notifyOnStart = ParseBool(map, "notifyOnStart", cfg.notifyOnStart);
             if (map.ContainsKey("notifyOnExit")) cfg.notifyOnExit = ParseBool(map, "notifyOnExit", cfg.notifyOnExit);
+            if (map.ContainsKey("notifyOnChest")) cfg.notifyOnChest = ParseBool(map, "notifyOnChest", cfg.notifyOnChest);
             SaveConfig();
         }
         return BuildStatus();
+    }
+
+    static bool IsDirectServerChan(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return false;
+        return url.IndexOf("sctapi.ftqq.com", StringComparison.OrdinalIgnoreCase) >= 0
+            || url.IndexOf("sc.ftqq.com", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    static object NotifyChestOpened(string rawBody)
+    {
+        string url, region;
+        lock (Gate)
+        {
+            if (!cfg.enabled || !cfg.notifyOnChest) return new { ok = true, skipped = true };
+            url = Unprotect(cfg.webhookUrlProtected);
+            region = currentRegion;
+        }
+        if (string.IsNullOrEmpty(url)) return new { ok = true, skipped = true };
+        Dictionary<string, object> map = null;
+        try { map = Json().Deserialize<Dictionary<string, object>>(rawBody); } catch { }
+        if (map == null) return new { ok = false, error = "invalid_payload" };
+
+        long assetId = 0;
+        if (map.ContainsKey("assetId") && map["assetId"] != null) long.TryParse(map["assetId"].ToString(), out assetId);
+        if (assetId <= 0) return new { ok = false, error = "invalid_asset_id" };
+
+        string rarity = ParseString(map, "rarity").ToLowerInvariant();
+        if (string.IsNullOrEmpty(rarity)) rarity = "common";
+        // 若用户直连官方 ServerChan，仅在出金/出紫时推送避免微信刷屏；自定义 Webhook（如云挂机/Bot）则全量上报。
+        if (IsDirectServerChan(url) && rarity != "epic" && rarity != "rare")
+            return new { ok = true, skipped = true };
+
+        string id = ParseString(map, "id");
+        string place = ParseString(map, "place").ToLowerInvariant();
+        if (place == "chest_right" || place == "right") place = "right"; else place = "left";
+        string assetName = ParseString(map, "assetName");
+        string assetType = ParseString(map, "assetType");
+        long ts = 0;
+        if (map.ContainsKey("tsMs") && map["tsMs"] != null) long.TryParse(map["tsMs"].ToString(), out ts);
+        if (ts <= 0) ts = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
+        string itemRegion = ParseString(map, "region");
+        if (!string.IsNullOrEmpty(itemRegion)) region = itemRegion;
+
+        string rarityLabel = rarity == "epic" ? "史诗(金)" : (rarity == "rare" ? "稀有(紫)" : (rarity == "uncommon" ? "优良(蓝)" : "普通(绿)"));
+        string sideLabel = place == "right" ? "右侧" : "左侧";
+        string title = rarity == "epic" ? "Wuwatappo Helper 开箱出金！"
+            : (rarity == "rare" ? "Wuwatappo Helper 开箱出紫！" : "Wuwatappo Helper 开箱记录");
+        string desp = sideLabel + "宝箱获得【" + rarityLabel + "】" + (string.IsNullOrEmpty(assetName) ? ("物资 #" + assetId) : assetName) + "（" + region + "）";
+
+        System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+        {
+            try
+            {
+                string targetUrl = url.Replace("{event}", "chest");
+                string payload = Json().Serialize(new
+                {
+                    @event = "chest",
+                    action = "chest",
+                    id = id,
+                    source = "desktop",
+                    client = "WuwatappoHelper",
+                    region = region,
+                    ts = ts,
+                    place = place,
+                    assetId = assetId,
+                    assetName = assetName,
+                    assetType = assetType,
+                    rarity = rarity,
+                    title = title,
+                    desp = desp
+                });
+                int statusCode;
+                PostJson(targetUrl, payload, out statusCode);
+                if (statusCode >= 200 && statusCode < 300)
+                {
+                    lock (Gate)
+                    {
+                        cfg.lastAction = "已推送开箱记录 (HTTP " + statusCode + ", " + DateTime.Now.ToString("HH:mm") + ")";
+                        cfg.lastError = "";
+                        SaveConfig();
+                    }
+                }
+            }
+            catch { }
+        });
+        return new { ok = true, queued = true };
     }
 
     static object TriggerManualOrTest(string rawBody)
