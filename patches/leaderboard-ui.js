@@ -232,6 +232,23 @@ function wtOpenBoardModal(doc,initialRegion){
   luckBtn.style.fontWeight=board==='luck'?'700':'400';
   colBtn.style.fontWeight=board==='collection'?'700':'400';
  }
+ function makeRarityBar(rc,wide){
+  if(!rc||typeof rc!=='object')return null;
+  const e=Number(rc.epic)||0,r=Number(rc.rare)||0,u=Number(rc.uncommon)||0,c=Number(rc.common)||0;
+  const sum=e+r+u+c;
+  if(sum<=0)return null;
+  const bar=doc.createElement('span');
+  bar.title='金 '+e+' / 紫 '+r+' / 蓝 '+u+' / 绿 '+c;
+  bar.style.cssText='display:inline-flex;overflow:hidden;border-radius:4px;height:'+(wide?'7px':'6px')+';width:'+(wide?'100%':'58px')+';background:var(--wt-ui-divider,#ead7bf);vertical-align:middle;flex:none';
+  const segs=[[e,'#f5b027'],[r,'#a855f7'],[u,'#3b82f6'],[c,'#22c55e']];
+  for(const [cnt,color] of segs){
+   if(cnt<=0)continue;
+   const sp=doc.createElement('span');
+   sp.style.cssText='height:100%;background:'+color+';width:'+(cnt/sum*100).toFixed(2)+'%;min-width:2px';
+   bar.append(sp);
+  }
+  return bar;
+ }
  async function load(){
   syncTabs();
   metaLine.textContent='正在加载榜单…';
@@ -248,7 +265,21 @@ function wtOpenBoardModal(doc,initialRegion){
     const scoreTxt=board==='luck'
      ? ('欧气指数 '+(s.luckIndex!=null?s.luckIndex:s.score)+(s.rawAverage!=null?' (均权 '+s.rawAverage+')':'')+' · '+(s.chestCount||0)+' 箱')
      : ('收集 '+s.score+'% · '+(s.ownedCount||0)+' 件');
-    selfRow.textContent='我的排名：'+rankTxt+' · '+(s.nickname||'')+' ('+(s.maskedUid||'')+') · '+scoreTxt;
+    selfRow.replaceChildren();
+    const selfTxt=doc.createElement('div');
+    selfTxt.textContent='我的排名：'+rankTxt+' · '+(s.nickname||'')+' ('+(s.maskedUid||'')+') · '+scoreTxt;
+    selfRow.append(selfTxt);
+    if(board==='luck'&&s.rarityCounts){
+     const rc=s.rarityCounts;
+     const sub=doc.createElement('div');
+     sub.style.cssText='display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;color:var(--wt-ui-muted,#775e4b)';
+     const bar=makeRarityBar(rc,false);
+     if(bar){bar.style.width='90px';sub.append(bar)}
+     const lbl=doc.createElement('span');
+     lbl.textContent='金 '+(rc.epic||0)+' · 紫 '+(rc.rare||0)+' · 蓝 '+(rc.uncommon||0)+' · 绿 '+(rc.common||0);
+     sub.append(lbl);
+     selfRow.append(sub);
+    }
    }
    if(!entries.length){
     const empty=doc.createElement('div');empty.style.cssText='font-size:12px;color:var(--wt-ui-muted,#8a6b54);padding:16px 0;text-align:center';
@@ -263,7 +294,12 @@ function wtOpenBoardModal(doc,initialRegion){
     sc.textContent=board==='luck'
      ? ((item.luckIndex!=null?item.luckIndex:item.score)+'分 · '+(item.chestCount||0)+'箱')
      : (item.score+'% ('+(item.ownedCount||0)+'件)');
-    row.append(r,n,sc);listBox.append(row);
+    row.append(r,n);
+    if(board==='luck'&&item.rarityCounts){
+     const bar=makeRarityBar(item.rarityCounts,false);
+     if(bar)row.append(bar);
+    }
+    row.append(sc);listBox.append(row);
    }
   }catch(err){metaLine.textContent='加载失败：'+(err&&err.message?err.message:err)}
  }
