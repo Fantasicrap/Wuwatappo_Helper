@@ -10,6 +10,7 @@ using System.Text;
 static class PayloadDelta
 {
     static readonly byte[] Magic = Encoding.ASCII.GetBytes("WTDP0001");
+    static readonly byte[] MagicV2 = Encoding.ASCII.GetBytes("WTDP0002");
     const int BufferSize = 81920;
 
     internal sealed class Header
@@ -32,12 +33,12 @@ static class PayloadDelta
         }
     }
 
-    internal static Header ReadHeader(Stream delta)
+    static Header ReadHeaderWithMagic(Stream delta, byte[] expectedMagic)
     {
         var head = new byte[92];
         ReadExact(delta, head, 0, head.Length);
-        for (int i = 0; i < Magic.Length; i++)
-            if (head[i] != Magic[i]) throw new InvalidDataException("Invalid payload delta header.");
+        for (int i = 0; i < expectedMagic.Length; i++)
+            if (head[i] != expectedMagic[i]) throw new InvalidDataException("Invalid payload delta header.");
         long baseLen = BitConverter.ToInt64(head, 8);
         var baseHash = new byte[32];
         Buffer.BlockCopy(head, 16, baseHash, 0, 32);
@@ -56,6 +57,10 @@ static class PayloadDelta
             SegmentCount = count
         };
     }
+
+    internal static Header ReadHeader(Stream delta) { return ReadHeaderWithMagic(delta, Magic); }
+
+    internal static Header ReadHeaderV2(Stream delta) { return ReadHeaderWithMagic(delta, MagicV2); }
 
     static void ReadMeta(Stream meta, out long length, out byte[] sha256)
     {
@@ -229,6 +234,63 @@ static class PayloadDelta
                     return path;
                 }
                 finally { if (File.Exists(temp)) File.Delete(temp); }
+            }
+        }
+    }
+
+    internal static void ApplyPatchFile(string basePath, string deltaPath, string targetPath)
+    {
+        using (var deltaStream = new FileStream(deltaPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var header = ReadHeaderV2(deltaStream);
+            if (!FileMatches(basePath, header.BaseLength, header.BaseSha256))
+                throw new InvalidDataException("Base executable does not match patch header.");
+
+            var buffer = new byte[BufferSize];
+            var opBuf = new byte[12];
+            using (var baseStream = new FileStream(basePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var decompressor = new DeflateStream(deltaStream, CompressionMode.Decompress, true))
+            using (var targetSha = SHA256.Create())
+            using (var targetStream = new FileStream(targetPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                long written = 0;
+                for (int i = 0; i < header.SegmentCount; i++)
+                {
+                    int tag = decompressor.ReadByte();
+                    if (tag == 1)
+                    {
+                        ReadExact(decompressor, opBuf, 0, 12);
+                        long baseOffset = BitConverter.ToInt64(opBuf, 0);
+                        int length = BitConverter.ToInt32(opBuf, 8);
+                        if (baseOffset < 0 || length <= 0 || baseOffset > header.BaseLength - length || written > header.TargetLength - length)
+                            throw new InvalidDataException("Invalid COPY operation bounds in patch.");
+                        baseStream.Seek(baseOffset, SeekOrigin.Begin);
+                        CopyAndHash(baseStream, targetStream, length, buffer, targetSha, null);
+                        written += length;
+                    }
+                    else if (tag == 2)
+                    {
+                        ReadExact(decompressor, opBuf, 0, 4);
+                        int length = BitConverter.ToInt32(opBuf, 0);
+                        if (length <= 0 || written > header.TargetLength - length)
+                            throw new InvalidDataException("Invalid LITERAL operation bounds in patch.");
+                        CopyAndHash(decompressor, targetStream, length, buffer, targetSha, null);
+                        written += length;
+                    }
+                    else
+                    {
+                        throw new InvalidDataException("Unknown operation tag in patch.");
+                    }
+                }
+
+                if (written != header.TargetLength)
+                    throw new InvalidDataException("Reconstructed executable length mismatch.");
+                if (decompressor.ReadByte() != -1)
+                    throw new InvalidDataException("Unexpected trailing bytes in patch stream.");
+
+                targetSha.TransformFinalBlock(new byte[0], 0, 0);
+                if (!targetSha.Hash.SequenceEqual(header.TargetSha256))
+                    throw new InvalidDataException("Reconstructed executable SHA-256 verification failed.");
             }
         }
     }

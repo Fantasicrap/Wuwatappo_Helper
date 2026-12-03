@@ -4,6 +4,12 @@
 
 An unofficial Windows companion patch for Wuwa Tappo 1.0.6. Free and open source. For entertainment only. The creators accept no liability for its use.
 
+## What's new in v1.0.6.3
+
+- **In-app incremental binary patch engine (`.wtdelta` / `WTDP0002`).** Starting with v1.0.6.3, checking for updates under **Settings → Application and updates** automatically downloads a tiny binary delta patch (tens of KB for code/UI updates instead of re-downloading the full ~66 MiB executable), reconstructs the new EXE locally with strict SHA-256 verification, supports both GitHub and GH-Proxy mirrors, and seamlessly falls back to a full download whenever no matching patch exists or verification fails.
+- **Community Leaderboard Luck Index v2 & rarity breakdown bar.** Upgraded leaderboard requests to `X-Wuwa-Schema: 2` (0–100 Luck Index) and added a visual gold/purple/blue/green rarity count ratio bar inside the leaderboard modal.
+- **Chest event push (`event: "chest"`) for lifecycle Webhook.** Extends the ServerChan-compatible lifecycle Webhook to also report chest drops for external bots and notification services.
+
 ## What's new in v1.0.6.2
 
 - **Open lifecycle Webhook / push (ServerChan-compatible, supports cloud/bot handover).** Under **Settings → Application and updates → Lifecycle Webhook / Push**, enter a ServerChan (`https://sctapi.ftqq.com/...send`) or any compatible third-party webhook URL to receive `start` / `exit` notifications on launch and exit — enabling automatic desktop-to-cloud/bot handover without hardcoding any private service. The URL is encrypted locally via Windows DPAPI, excluded from config exports, and includes a built-in `ping` test button.
@@ -56,7 +62,7 @@ An unofficial Windows companion patch for Wuwa Tappo 1.0.6. Free and open source
 
 ## Download and installation
 
-The v1.0.6.2 release includes the full EXE, Lite EXE, setup, portable ZIP, SHA-256 checksums and three optional theme packs. [Download v1.0.6.2 on GitHub](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.2)
+The v1.0.6.3 release includes the full EXE, Lite EXE, setup, portable ZIP, `.wtdelta` incremental patch, SHA-256 checksums and three optional theme packs. [Download v1.0.6.3 on GitHub](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.3)
 
 Exit Wuwa Tappo from the Windows system tray before running the Helper. The single-file EXE does not require installation. Keep Microsoft Edge WebView2 Runtime installed.
 

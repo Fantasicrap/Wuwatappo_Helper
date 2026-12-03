@@ -49,10 +49,19 @@ static class HelperUpdate
         public Version Version;
         public string Name, Digest, Url;
         public long Size;
+        public string PatchName, PatchDigest, PatchUrl;
+        public long PatchSize;
     }
 
     static string FileName(Version v) { return "Wuwatappo_Helper-" + v + ".exe"; }
+    static string PatchFileName(Version from, Version to) { return "Wuwatappo_Helper-" + to + "-from-" + from + ".wtdelta"; }
     static Version Base(Version v) { return new Version(v.Major, v.Minor, v.Build); }
+
+    static string FormatSize(long bytes)
+    {
+        if (bytes >= 1024L * 1024L) return (bytes / 1048576.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " MB";
+        return Math.Max(1L, (bytes + 512L) / 1024L) + " KB";
+    }
 
     static Version ParseVersion(string value, int parts)
     {
@@ -89,17 +98,45 @@ static class HelperUpdate
             var assets = Value(data, "assets") as object[];
             if (assets == null) continue;
             string name = FileName(version), url = Releases + "/download/" + tag + "/" + name;
+            string patchName = PatchFileName(current, version), patchUrl = Releases + "/download/" + tag + "/" + patchName;
+            Release found = null;
+            string foundPatchDigest = null;
+            long foundPatchSize = 0;
             foreach (var asset in assets)
             {
                 var file = Object(asset);
-                if (!Equals(Value(file, "name"), name)) continue;
-                string digest = Value(file, "digest") as string;
-                long size;
-                if (!Equals(Value(file, "browser_download_url"), url) || !long.TryParse(Convert.ToString(Value(file, "size")), out size) ||
-                    size < 1 || size > MaxDownload || digest == null || !Regex.IsMatch(digest, @"\Asha256:[0-9a-f]{64}\z"))
-                    throw new InvalidDataException("GitHub 更新附件缺少有效的大小、下载地址或 SHA-256。");
-                best = new Release { Version = version, Name = name, Url = url, Size = size, Digest = digest.Substring(7) };
-                break;
+                var assetName = Value(file, "name") as string;
+                if (Equals(assetName, name))
+                {
+                    string digest = Value(file, "digest") as string;
+                    long size;
+                    if (!Equals(Value(file, "browser_download_url"), url) || !long.TryParse(Convert.ToString(Value(file, "size")), out size) ||
+                        size < 1 || size > MaxDownload || digest == null || !Regex.IsMatch(digest, @"\Asha256:[0-9a-f]{64}\z"))
+                        throw new InvalidDataException("GitHub 更新附件缺少有效的大小、下载地址或 SHA-256。");
+                    found = new Release { Version = version, Name = name, Url = url, Size = size, Digest = digest.Substring(7) };
+                }
+                else if (Equals(assetName, patchName))
+                {
+                    string digest = Value(file, "digest") as string;
+                    long size;
+                    if (Equals(Value(file, "browser_download_url"), patchUrl) && long.TryParse(Convert.ToString(Value(file, "size")), out size) &&
+                        size >= 92 && size <= MaxDownload && digest != null && Regex.IsMatch(digest, @"\Asha256:[0-9a-f]{64}\z"))
+                    {
+                        foundPatchDigest = digest.Substring(7);
+                        foundPatchSize = size;
+                    }
+                }
+            }
+            if (found != null)
+            {
+                if (foundPatchDigest != null && foundPatchSize < found.Size)
+                {
+                    found.PatchName = patchName;
+                    found.PatchUrl = patchUrl;
+                    found.PatchSize = foundPatchSize;
+                    found.PatchDigest = foundPatchDigest;
+                }
+                best = found;
             }
         }
         return best;
@@ -257,14 +294,17 @@ static class HelperUpdate
                 return;
             }
             lock (Gate) releaseUrl = Releases + "/tag/v" + release.Version;
-            var file = StageRelease(release, Path.Combine(Folder, "v" + release.Version), preferMirror, FetchAsset);
+            bool usedPatch;
+            var file = StageRelease(release, Path.Combine(Folder, "v" + release.Version), preferMirror, FetchAsset, out usedPatch);
             if (ahead) Remember(CheckedPath, upstream.ToString());
             lock (Gate)
             {
                 candidate = release;
                 downloaded = file;
                 state = "ready";
-                message = "Helper v" + release.Version + " 已下载并校验。";
+                message = usedPatch
+                    ? "Helper v" + release.Version + " 已通过增量补丁（" + FormatSize(release.PatchSize) + "）完成校验。"
+                    : "Helper v" + release.Version + " 已下载并校验。";
             }
         }
         catch (Exception ex)
@@ -310,11 +350,21 @@ static class HelperUpdate
         }
     }
 
-    static string StageRelease(Release release, string stage, bool preferMirror, Action<Uri, string, long> fetch)
+    static string StageRelease(Release release, string stage, bool preferMirror, Action<Uri, string, long> fetch, out bool usedPatch)
     {
+        usedPatch = false;
         Directory.CreateDirectory(stage);
         string final = Path.Combine(stage, release.Name);
         if (Verified(final, release.Digest, release.Version, release.Size)) return final;
+        if (!String.IsNullOrEmpty(release.PatchUrl) && File.Exists(Exe))
+        {
+            string patched = TryStagePatch(release, stage, final, preferMirror, fetch);
+            if (patched != null)
+            {
+                usedPatch = true;
+                return patched;
+            }
+        }
         if (preferMirror)
         {
             SetState("downloading", "正在尝试通过 GH-Proxy 下载 Helper v" + release.Version + "…");
@@ -327,6 +377,59 @@ static class HelperUpdate
         }
         SetState("downloading", preferMirror ? "加速下载未完成，正在从 GitHub 重试…" : "正在从 GitHub 下载 Helper v" + release.Version + "…");
         return FetchAndVerify(release, new Uri(release.Url), final, fetch);
+    }
+
+    static string TryStagePatch(Release release, string stage, string final, bool preferMirror, Action<Uri, string, long> fetch)
+    {
+        string deltaTemp = Path.Combine(stage, release.PatchName + ".part");
+        string targetTemp = final + ".patch-part";
+        string sizeLabel = FormatSize(release.PatchSize);
+        try
+        {
+            bool fetched = false;
+            if (preferMirror)
+            {
+                SetState("downloading", "正在通过 GH-Proxy 下载增量补丁（" + sizeLabel + "）…");
+                try
+                {
+                    fetch(new Uri("https://" + MirrorHost + "/" + release.PatchUrl), deltaTemp, release.PatchSize);
+                    fetched = true;
+                }
+                catch (Exception ex)
+                {
+                    if (!(ex is WebException || ex is IOException || ex is InvalidDataException)) throw;
+                    Trace.WriteLine("[Helper update patch mirror] " + ex.GetType().Name + ": " + ex.Message);
+                }
+            }
+            if (!fetched)
+            {
+                SetState("downloading", preferMirror ? "加速补丁下载未完成，正在从 GitHub 重试（" + sizeLabel + "）…" : "正在从 GitHub 下载增量补丁（" + sizeLabel + "）…");
+                fetch(new Uri(release.PatchUrl), deltaTemp, release.PatchSize);
+            }
+
+            if (!File.Exists(deltaTemp) || new FileInfo(deltaTemp).Length != release.PatchSize || Hash(deltaTemp) != release.PatchDigest)
+                throw new InvalidDataException("增量补丁校验失败。");
+
+            SetState("downloading", "正在应用增量补丁并校验 Helper v" + release.Version + "…");
+            PayloadDelta.ApplyPatchFile(Exe, deltaTemp, targetTemp);
+            if (!Verified(targetTemp, release.Digest, release.Version, release.Size))
+                throw new InvalidDataException("补丁合成后的 Helper 校验失败。");
+
+            if (File.Exists(final)) File.Replace(targetTemp, final, null);
+            else File.Move(targetTemp, final);
+            return final;
+        }
+        catch (Exception ex)
+        {
+            if (!(ex is WebException || ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException)) throw;
+            Trace.WriteLine("[Helper update patch fallback] " + ex.GetType().Name + ": " + ex.Message);
+            return null;
+        }
+        finally
+        {
+            if (File.Exists(deltaTemp)) try { File.Delete(deltaTemp); } catch { }
+            if (File.Exists(targetTemp)) try { File.Delete(targetTemp); } catch { }
+        }
     }
 
     static string FetchAndVerify(Release release, Uri uri, string final, Action<Uri, string, long> fetch)

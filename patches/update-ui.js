@@ -22,6 +22,10 @@ async function installHelperUpdate(quit){
 function formatUpdateProgress(status){
  if(status?.state!=='downloading'||!(status.totalBytes>0))return null;
  const pct=Math.max(0,Math.min(100,status.progress>=0?status.progress:Math.floor(status.downloadedBytes*100/status.totalBytes)));
+ if(status.totalBytes<1048576){
+  const kb=n=>Math.max(1,Math.round(n/1024));
+  return {pct,label:pct+'% · '+kb(status.downloadedBytes)+' / '+kb(status.totalBytes)+' KB'};
+ }
  const mb=n=>(n/1048576).toFixed(1);
  return {pct,label:pct+'% · '+mb(status.downloadedBytes)+' / '+mb(status.totalBytes)+' MB'};
 }
