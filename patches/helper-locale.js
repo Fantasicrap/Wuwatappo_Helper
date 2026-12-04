@@ -1,89 +1,221 @@
 const __wtLocale = (() => {
  const key = 'wuwatappo-locale';
  const endpoint = __WT_LOCALE_ENDPOINT__;
- const table = new Map(__WT_LOCALE_MESSAGES__.split('\n').filter(Boolean).map(row => {
+ const parseTable = raw => new Map(String(raw || '').split('\n').filter(Boolean).map(row => {
   const divider = row.indexOf('|');
-  return [row.slice(0, divider), row.slice(divider + 1)];
- }));
- const formats = [
-  [/^缚誓之核 (\d+\/5)(?: · (.*))?$/, (_, count, status) => 'Oathbound Core ' + count + (status ? ' · ' + translate(status, 'en') : '')],
-  [/^自动 (\d+)s$/, (_, seconds) => 'Auto ' + seconds + 's'],
-  [/^未识别稀有度 (\d+) 件，未计入饼图$/, (_, n) => n + ' items with unknown rarity were excluded from the chart'],
-  [/^有 (\d+) 个素材未加载，请重试$/, (_, n) => n + ' assets failed to load. Try again.'],
-  [/^暂无已拥有的(.+)$/, (_, name) => 'No owned ' + translate(name,'en').toLowerCase()],
-  [/^(.+)（续）$/, (_, name) => translate(name,'en') + ' (continued)'],
-  [/^(吹泡泡|泡泡) · (\d+)\s*\/\s*(\d+)$/, (_, action, n, total) => (action==='吹泡泡'?'Blow a bubble':'Bubble') + ' · ' + n + ' / ' + total],
-  [/^最高 (\d+) 分$/, (_, score) => 'Best: ' + score + ' points'],
-  [/^已导入(.+)主题包。$/, (_, name) => translate(name,'en') + ' theme pack imported.'],
-  [/^已卸载(.+)主题包。$/, (_, name) => translate(name,'en') + ' theme pack removed.'],
-  [/^仅用于(.+)主题。图片保存在本机。$/, (_, name) => 'Applies to ' + translate(name,'en') + '. The image is stored locally.'],
-  [/^已载入 (\d+) 首本地音乐$/, (_, n) => 'Loaded ' + n + ' local tracks'],
-  [/^正在加入房间 (.+)$/, (_, room) => 'Joining room ' + room],
-  [/^已进入房间 (.+)$/, (_, room) => 'Joined room ' + room],
-  [/^已复制房间号 (.+)$/, (_, room) => 'Copied room ID ' + room],
-  [/^显示器 (\d+)(（主屏）)?$/, (_, monitor, primary) => 'Display ' + monitor + (primary?' (primary)':'')],
-  [/^录制中 (\d+) 条$/, (_, n) => 'Recording · ' + n + ' events'],
-  [/^● 录制中 (\d+) 条$/, (_, n) => '● Recording · ' + n + ' events'],
-  [/^已结束 · (\d+) 条 · (\d+) APM，可导出$/, (_, n, apm) => 'Finished · ' + n + ' events · ' + apm + ' APM. Ready to export.'],
-  [/^已结束 · (\d+) 条，可导出$/, (_, n) => 'Finished · ' + n + ' events. Ready to export.'],
-  [/^已更新槽位为 (.+)$/, (_, name) => 'Slot updated to ' + translate(name, 'en')],
-  [/^已导出 (\d+) 项本地配置。$/, (_, n) => 'Exported ' + n + ' local settings.'],
-  [/^已导入 (\d+) 项配置，重开面板或重启后完全生效。$/, (_, n) => 'Imported ' + n + ' settings. Reopen settings or restart to apply all changes.'],
-  [/^未录制 · (.+)$/, (_, key) => 'Not recording · ' + translate(key,'en')],
-  [/^条目达上限，已结束 · (.+)$/, (_, count) => 'Recording limit reached · ' + count],
-  [/^发送表情 · 槽位 (\d+)$/, (_, slot) => 'Send emote · Slot ' + slot],
-  [/^导出 (.+)$/, (_, type) => 'Export ' + type],
-  [/^设备 (.+)$/, (_, name) => 'Device ' + name],
-  [/^按下：(.+)$/, (_, keys) => 'Pressed: ' + keys],
-  [/^轴：(.+)$/, (_, axes) => 'Axes: ' + axes],
-  [/^目标 (.+)$/, (_, target) => 'Target ' + target],
-  [/^(.+) · 标准控件 B(\d+)$/, (_, name, number) => name + ' · Standard control B' + number],
-  [/^图鉴试装失败[：:]\s*(.*)$/, (_, reason) => 'Appearance preview failed. ' + translate(reason,'en')],
-  [/^名称未加载 #(\d+)$/, (_, id) => 'Name unavailable #' + id],
-  [/^已生成，有 (\d+) 个素材加载失败；关闭后重试可补全$/, (_, n) => 'Image generated. ' + n + ' assets failed to load. Close and retry to include them.'],
-  [/^已生成 (\d+) 张长图（库存较多，已分段）$/, (_, n) => n + ' images generated for the large inventory.'],
-  [/^(.+) · 官方试听$/, (_, track) => translate(track,'en') + ' · Official preview'],
-  [/^曲目：(.+)$/, (_, track) => 'Track: ' + translate(track,'en')],
-  [/^Helper v([\d.]+) 已下载并校验。$/, (_, version) => 'Helper v' + version + ' was downloaded and verified.'],
-  [/^正在尝试通过 GH-Proxy 下载 Helper v([\d.]+)…$/, (_, version) => 'Trying GH-Proxy for Helper v' + version + '…'],
-  [/^正在从 GitHub 下载 Helper v([\d.]+)…$/, (_, version) => 'Downloading Helper v' + version + ' from GitHub…'],
-  [/^GitHub 暂无适配官方 ([\d.]+) 的 Helper，可继续使用当前版本。$/, (_, version) => 'No Helper for official v' + version + ' is available on GitHub yet. You can keep using this version.'],
-  [/^还需 (\d+) 秒$/, (_, seconds) => seconds + ' seconds left'],
-  [/^正在生成 (\d+)\s*\/\s*(\d+)$/, (_, done, total) => 'Generating ' + done + ' / ' + total],
-  [/^已发送(\d+)s$/, (_, seconds) => 'Sent · ' + seconds + 's'],
-  [/^发送过于频繁，请等待(\d+)分(\d+)秒后再试$/, (_, minutes, seconds) => 'Too many requests. Try again in ' + minutes + 'm ' + seconds + 's.'],
-  [/^生成失败[：:]\s*(.*)$/, (_, reason) => 'Could not generate the image. ' + translate(reason, 'en')]
- ];
- const valid = value => value === 'en' || value === 'zh';
+  return divider > 0 ? [row.slice(0, divider), row.slice(divider + 1)] : ['', ''];
+ }).filter(([k]) => k));
+ const tables = {
+  en: parseTable(__WT_LOCALE_MESSAGES__),
+  jp: parseTable(__WT_LOCALE_MESSAGES_JP__)
+ };
+ const formatsByLocale = {
+  en: [
+   [/^缚誓之核 (\d+\/5)(?: · (.*))?$/, (_, count, status) => 'Oathbound Core ' + count + (status ? ' · ' + translate(status, 'en') : '')],
+   [/^自动 (\d+)s$/, (_, seconds) => 'Auto ' + seconds + 's'],
+   [/^未识别稀有度 (\d+) 件，未计入饼图$/, (_, n) => n + ' items with unknown rarity were excluded from the chart'],
+   [/^有 (\d+) 个素材未加载，请重试$/, (_, n) => n + ' assets failed to load. Try again.'],
+   [/^暂无已拥有的(.+)$/, (_, name) => 'No owned ' + translate(name, 'en').toLowerCase()],
+   [/^(.+)（续）$/, (_, name) => translate(name, 'en') + ' (continued)'],
+   [/^(吹泡泡|泡泡) · (\d+)\s*\/\s*(\d+)$/, (_, action, n, total) => (action === '吹泡泡' ? 'Blow a bubble' : 'Bubble') + ' · ' + n + ' / ' + total],
+   [/^最高 (\d+) 分$/, (_, score) => 'Best: ' + score + ' points'],
+   [/^已导入(.+)主题包。$/, (_, name) => translate(name, 'en') + ' theme pack imported.'],
+   [/^已卸载(.+)主题包。$/, (_, name) => translate(name, 'en') + ' theme pack removed.'],
+   [/^仅用于(.+)主题。图片保存在本机。$/, (_, name) => 'Applies to ' + translate(name, 'en') + '. The image is stored locally.'],
+   [/^已载入 (\d+) 首本地音乐$/, (_, n) => 'Loaded ' + n + ' local tracks'],
+   [/^正在加入房间 (.+)$/, (_, room) => 'Joining room ' + room],
+   [/^已进入房间 (.+)$/, (_, room) => 'Joined room ' + room],
+   [/^已复制房间号 (.+)$/, (_, room) => 'Copied room ID ' + room],
+   [/^显示器 (\d+)(（主屏）)?$/, (_, monitor, primary) => 'Display ' + monitor + (primary ? ' (primary)' : '')],
+   [/^录制中 (\d+) 条$/, (_, n) => 'Recording · ' + n + ' events'],
+   [/^● 录制中 (\d+) 条$/, (_, n) => '● Recording · ' + n + ' events'],
+   [/^已结束 · (\d+) 条 · (\d+) APM，可导出$/, (_, n, apm) => 'Finished · ' + n + ' events · ' + apm + ' APM. Ready to export.'],
+   [/^已结束 · (\d+) 条，可导出$/, (_, n) => 'Finished · ' + n + ' events. Ready to export.'],
+   [/^已更新槽位为 (.+)$/, (_, name) => 'Slot updated to ' + translate(name, 'en')],
+   [/^已导出 (\d+) 项本地配置。$/, (_, n) => 'Exported ' + n + ' local settings.'],
+   [/^已导入 (\d+) 项配置，重开面板或重启后完全生效。$/, (_, n) => 'Imported ' + n + ' settings. Reopen settings or restart to apply all changes.'],
+   [/^未录制 · (.+)$/, (_, k) => 'Not recording · ' + translate(k, 'en')],
+   [/^条目达上限，已结束 · (.+)$/, (_, count) => 'Recording limit reached · ' + count],
+   [/^发送表情 · 槽位 (\d+)$/, (_, slot) => 'Send emote · Slot ' + slot],
+   [/^导出 (.+)$/, (_, type) => 'Export ' + type],
+   [/^设备 (.+)$/, (_, name) => 'Device ' + name],
+   [/^按下：(.+)$/, (_, keys) => 'Pressed: ' + keys],
+   [/^轴：(.+)$/, (_, axes) => 'Axes: ' + axes],
+   [/^目标 (.+)$/, (_, target) => 'Target ' + target],
+   [/^(.+) · 标准控件 B(\d+)$/, (_, name, number) => name + ' · Standard control B' + number],
+   [/^图鉴试装失败[：:]\s*(.*)$/, (_, reason) => 'Appearance preview failed. ' + translate(reason, 'en')],
+   [/^名称未加载 #(\d+)$/, (_, id) => 'Name unavailable #' + id],
+   [/^已生成，有 (\d+) 个素材加载失败；关闭后重试可补全$/, (_, n) => 'Image generated. ' + n + ' assets failed to load. Close and retry to include them.'],
+   [/^已生成 (\d+) 张长图（库存较多，已分段）$/, (_, n) => n + ' images generated for the large inventory.'],
+   [/^(.+) · 官方试听$/, (_, track) => translate(track, 'en') + ' · Official preview'],
+   [/^曲目：(.+)$/, (_, track) => 'Track: ' + translate(track, 'en')],
+   [/^Helper v([\d.]+) 已下载并校验。$/, (_, version) => 'Helper v' + version + ' was downloaded and verified.'],
+   [/^Helper v([\d.]+) 已通过增量补丁（([^）]+)）完成校验。$/, (_, version, sz) => 'Helper v' + version + ' verified via incremental patch (' + sz + ').'],
+   [/^已免重启热更新至 v([\d.]+)（([^）]+)），界面已立即生效。$/, (_, version, sz) => 'Hot-updated to v' + version + ' (' + sz + ') without restarting. UI is now live.'],
+   [/^正在尝试通过 GH-Proxy 下载 Helper v([\d.]+)…$/, (_, version) => 'Trying GH-Proxy for Helper v' + version + '…'],
+   [/^正在从 GitHub 下载 Helper v([\d.]+)…$/, (_, version) => 'Downloading Helper v' + version + ' from GitHub…'],
+   [/^正在通过 GH-Proxy 下载增量补丁（([^）]+)）…$/, (_, sz) => 'Downloading incremental patch via GH-Proxy (' + sz + ')…'],
+   [/^加速补丁下载未完成，正在从 GitHub 重试（([^）]+)）…$/, (_, sz) => 'Mirror patch download failed. Retrying from GitHub (' + sz + ')…'],
+   [/^正在从 GitHub 下载增量补丁（([^）]+)）…$/, (_, sz) => 'Downloading incremental patch from GitHub (' + sz + ')…'],
+   [/^正在应用增量补丁并校验 Helper v([\d.]+)…$/, (_, version) => 'Applying incremental patch and verifying Helper v' + version + '…'],
+   [/^正在通过 GH-Proxy 下载前端热更新（([^）]+)）…$/, (_, sz) => 'Downloading UI hot-update via GH-Proxy (' + sz + ')…'],
+   [/^加速热更新未完成，正在从 GitHub 重试（([^）]+)）…$/, (_, sz) => 'Mirror hot-update failed. Retrying from GitHub (' + sz + ')…'],
+   [/^正在从 GitHub 下载前端热更新（([^）]+)）…$/, (_, sz) => 'Downloading UI hot-update from GitHub (' + sz + ')…'],
+   [/^GitHub 暂无适配官方 ([\d.]+) 的 Helper，可继续使用当前版本。$/, (_, version) => 'No Helper for official v' + version + ' is available on GitHub yet. You can keep using this version.'],
+   [/^还需 (\d+) 秒$/, (_, seconds) => seconds + ' seconds left'],
+   [/^正在生成 (\d+)\s*\/\s*(\d+)$/, (_, done, total) => 'Generating ' + done + ' / ' + total],
+   [/^已发送(\d+)s$/, (_, seconds) => 'Sent · ' + seconds + 's'],
+   [/^发送过于频繁，请等待(\d+)分(\d+)秒后再试$/, (_, minutes, seconds) => 'Too many requests. Try again in ' + minutes + 'm ' + seconds + 's.'],
+   [/^生成失败[：:]\s*(.*)$/, (_, reason) => 'Could not generate the image. ' + translate(reason, 'en')],
+   [/^赛季 (.+)$/, (_, season) => 'Season ' + season],
+   [/^共 (\d+) 人上榜$/, (_, n) => n + ' players ranked'],
+   [/^第 (\d+) 名$/, (_, n) => 'Rank #' + n],
+   [/^欧气指数 ([\d.]+)$/, (_, v) => 'Luck Index ' + v],
+   [/^欧气分 ([\d.]+)$/, (_, v) => 'Luck Score ' + v],
+   [/^均权 ([\d.]+)$/, (_, v) => 'Avg ' + v],
+   [/^收集 ([\d.]+)%$/, (_, v) => 'Collection ' + v + '%'],
+   [/^收集度 ([\d.]+)%$/, (_, v) => 'Collection ' + v + '%'],
+   [/^本地图鉴 (\d+) 件$/, (_, n) => 'Local catalog ' + n],
+   [/^本月开箱 (\d+) 次$/, (_, n) => n + ' chests this month'],
+   [/^(\d+)\s*箱$/, (_, n) => n + ' chests'],
+   [/^([\d.]+)分$/, (_, v) => v + ' pts'],
+   [/^(\d+)\s*件$/, (_, n) => n + ' items'],
+   [/^金 (\d+) \/ 紫 (\d+) \/ 蓝 (\d+) \/ 绿 (\d+)$/, (_, e, r, u, c) => 'Gold ' + e + ' / Purple ' + r + ' / Blue ' + u + ' / Green ' + c],
+   [/^金 (\d+) · 紫 (\d+) · 蓝 (\d+) · 绿 (\d+)$/, (_, e, r, u, c) => 'Gold ' + e + ' · Purple ' + r + ' · Blue ' + u + ' · Green ' + c],
+   [/^已保存：(.+)（输入新链接可覆盖）$/, (_, u) => 'Saved: ' + u + ' (enter a new URL to replace)'],
+   [/^已保存推送地址 \((.+)\)$/, (_, t) => 'Webhook URL saved (' + t + ')'],
+   [/^已发送启动推送 \((.+)\)$/, (_, t) => 'Start push sent (' + t + ')'],
+   [/^已发送退出推送 \((.+)\)$/, (_, t) => 'Exit push sent (' + t + ')'],
+   [/^已推送开箱记录 \((.+)\)$/, (_, t) => 'Chest push sent (' + t + ')'],
+   [/^测试推送成功 \((.+)\)$/, (_, t) => 'Test push succeeded (' + t + ')'],
+   [/^推送失败（HTTP (\d+)）$/, (_, code) => 'Push failed (HTTP ' + code + ')'],
+   [/^推送不可达[：:]\s*(.*)$/, (_, msg) => 'Webhook unreachable: ' + msg],
+   [/^加载失败[：:]\s*(.*)$/, (_, msg) => 'Failed to load: ' + msg],
+   [/^同步成功（图鉴：(.+)）$/, (_, msg) => 'Synced (catalog: ' + translate(msg, 'en') + ')'],
+   [/^拉取背包失败\(HTTP (\d+)\)$/, (_, code) => 'Failed to fetch bag (HTTP ' + code + ')'],
+   [/^拉取背包异常[：:]\s*(.*)$/, (_, msg) => 'Bag fetch error: ' + msg]
+  ],
+  jp: [
+   [/^缚誓之核 (\d+\/5)(?: · (.*))?$/, (_, count, status) => '誓いの核 ' + count + (status ? ' · ' + translate(status, 'jp') : '')],
+   [/^自动 (\d+)s$/, (_, seconds) => '自動 ' + seconds + '秒'],
+   [/^未识别稀有度 (\d+) 件，未计入饼图$/, (_, n) => 'レア度不明のアイテム ' + n + ' 件は円グラフから除外されました'],
+   [/^有 (\d+) 个素材未加载，请重试$/, (_, n) => n + ' 件の素材を読み込めませんでした。再試行してください'],
+   [/^暂无已拥有的(.+)$/, (_, name) => '所持済みの' + translate(name, 'jp') + 'はありません'],
+   [/^(.+)（续）$/, (_, name) => translate(name, 'jp') + '（続き）'],
+   [/^(吹泡泡|泡泡) · (\d+)\s*\/\s*(\d+)$/, (_, action, n, total) => (action === '吹泡泡' ? 'シャボン玉を吹く' : 'シャボン玉') + ' · ' + n + ' / ' + total],
+   [/^最高 (\d+) 分$/, (_, score) => 'ベスト ' + score + ' 点'],
+   [/^已导入(.+)主题包。$/, (_, name) => translate(name, 'jp') + 'テーマパックをインポートしました。'],
+   [/^已卸载(.+)主题包。$/, (_, name) => translate(name, 'jp') + 'テーマパックをアンインストールしました。'],
+   [/^仅用于(.+)主题。图片保存在本机。$/, (_, name) => translate(name, 'jp') + 'テーマ専用です。画像はローカルに保存されます。'],
+   [/^已载入 (\d+) 首本地音乐$/, (_, n) => 'ローカル楽曲 ' + n + ' 曲を読み込みました'],
+   [/^正在加入房间 (.+)$/, (_, room) => 'ルーム ' + room + ' に参加中'],
+   [/^已进入房间 (.+)$/, (_, room) => 'ルーム ' + room + ' に入室しました'],
+   [/^已复制房间号 (.+)$/, (_, room) => 'ルーム番号 ' + room + ' をコピーしました'],
+   [/^显示器 (\d+)(（主屏）)?$/, (_, monitor, primary) => 'ディスプレイ ' + monitor + (primary ? '（メイン）' : '')],
+   [/^录制中 (\d+) 条$/, (_, n) => '記録中 ' + n + ' 件'],
+   [/^● 录制中 (\d+) 条$/, (_, n) => '● 記録中 ' + n + ' 件'],
+   [/^已结束 · (\d+) 条 · (\d+) APM，可导出$/, (_, n, apm) => '記録終了 · ' + n + ' 件 · ' + apm + ' APM（出力可能）'],
+   [/^已结束 · (\d+) 条，可导出$/, (_, n) => '記録終了 · ' + n + ' 件（出力可能）'],
+   [/^已更新槽位为 (.+)$/, (_, name) => 'スロットを ' + translate(name, 'jp') + ' に更新しました'],
+   [/^已导出 (\d+) 项本地配置。$/, (_, n) => 'ローカル設定 ' + n + ' 件をエクスポートしました。'],
+   [/^已导入 (\d+) 项配置，重开面板或重启后完全生效。$/, (_, n) => '設定 ' + n + ' 件をインポートしました。パネルを開き直すか再起動すると反映されます。'],
+   [/^未录制 · (.+)$/, (_, k) => '未記録 · ' + translate(k, 'jp')],
+   [/^条目达上限，已结束 · (.+)$/, (_, count) => '上限に達したため終了 · ' + count],
+   [/^发送表情 · 槽位 (\d+)$/, (_, slot) => 'スタンプ送信 · スロット ' + slot],
+   [/^导出 (.+)$/, (_, type) => type + ' を出力'],
+   [/^设备 (.+)$/, (_, name) => 'デバイス ' + name],
+   [/^按下：(.+)$/, (_, keys) => '押下：' + keys],
+   [/^轴：(.+)$/, (_, axes) => '軸：' + axes],
+   [/^目标 (.+)$/, (_, target) => '対象 ' + target],
+   [/^(.+) · 标准控件 B(\d+)$/, (_, name, number) => name + ' · 標準ボタン B' + number],
+   [/^图鉴试装失败[：:]\s*(.*)$/, (_, reason) => '図鑑試着に失敗しました：' + translate(reason, 'jp')],
+   [/^名称未加载 #(\d+)$/, (_, id) => '名称未読込 #' + id],
+   [/^已生成，有 (\d+) 个素材加载失败；关闭后重试可补全$/, (_, n) => '生成完了（' + n + ' 件の素材読込失敗。閉じて再試行すると補完できます）'],
+   [/^已生成 (\d+) 张长图（库存较多，已分段）$/, (_, n) => 'ロング画像を ' + n + ' 枚生成しました（アイテム数が多いため分割）'],
+   [/^(.+) · 官方试听$/, (_, track) => translate(track, 'jp') + ' · 公式試聴'],
+   [/^曲目：(.+)$/, (_, track) => '曲名：' + translate(track, 'jp')],
+   [/^Helper v([\d.]+) 已下载并校验。$/, (_, version) => 'Helper v' + version + ' のダウンロードと検証が完了しました。'],
+   [/^Helper v([\d.]+) 已通过增量补丁（([^）]+)）完成校验。$/, (_, version, sz) => 'Helper v' + version + ' の差分パッチ（' + sz + '）の適用と検証が完了しました。'],
+   [/^已免重启热更新至 v([\d.]+)（([^）]+)），界面已立即生效。$/, (_, version, sz) => '再起動不要で v' + version + '（' + sz + '）へホットアップデートしました。UI に即時反映されています。'],
+   [/^正在尝试通过 GH-Proxy 下载 Helper v([\d.]+)…$/, (_, version) => 'GH-Proxy 経由で Helper v' + version + ' をダウンロード中…'],
+   [/^正在从 GitHub 下载 Helper v([\d.]+)…$/, (_, version) => 'GitHub から Helper v' + version + ' をダウンロード中…'],
+   [/^正在通过 GH-Proxy 下载增量补丁（([^）]+)）…$/, (_, sz) => 'GH-Proxy 経由で差分パッチ（' + sz + '）をダウンロード中…'],
+   [/^加速补丁下载未完成，正在从 GitHub 重试（([^）]+)）…$/, (_, sz) => 'ミラーでのパッチ取得に失敗したため、GitHub から再試行中（' + sz + '）…'],
+   [/^正在从 GitHub 下载增量补丁（([^）]+)）…$/, (_, sz) => 'GitHub から差分パッチ（' + sz + '）をダウンロード中…'],
+   [/^正在应用增量补丁并校验 Helper v([\d.]+)…$/, (_, version) => '差分パッチを適用し Helper v' + version + ' を検証中…'],
+   [/^正在通过 GH-Proxy 下载前端热更新（([^）]+)）…$/, (_, sz) => 'GH-Proxy 経由で UI ホットアップデート（' + sz + '）をダウンロード中…'],
+   [/^加速热更新未完成，正在从 GitHub 重试（([^）]+)）…$/, (_, sz) => 'ミラーでのホットアップデートに失敗したため、GitHub から再試行中（' + sz + '）…'],
+   [/^正在从 GitHub 下载前端热更新（([^）]+)）…$/, (_, sz) => 'GitHub から UI ホットアップデート（' + sz + '）をダウンロード中…'],
+   [/^GitHub 暂无适配官方 ([\d.]+) 的 Helper，可继续使用当前版本。$/, (_, version) => '公式 v' + version + ' 対応の Helper はまだ GitHub に公開されていません。現在のバージョンを引き続きご利用いただけます。'],
+   [/^还需 (\d+) 秒$/, (_, seconds) => '残り ' + seconds + ' 秒'],
+   [/^正在生成 (\d+)\s*\/\s*(\d+)$/, (_, done, total) => '生成中 ' + done + ' / ' + total],
+   [/^已发送(\d+)s$/, (_, seconds) => '送信済 ' + seconds + '秒'],
+   [/^发送过于频繁，请等待(\d+)分(\d+)秒后再试$/, (_, minutes, seconds) => '送信頻度が高すぎます。' + minutes + '分' + seconds + '秒後に再試行してください'],
+   [/^生成失败[：:]\s*(.*)$/, (_, reason) => '画像生成に失敗しました：' + translate(reason, 'jp')],
+   [/^赛季 (.+)$/, (_, season) => 'シーズン ' + season],
+   [/^共 (\d+) 人上榜$/, (_, n) => 'ランクイン ' + n + ' 人'],
+   [/^第 (\d+) 名$/, (_, n) => n + ' 位'],
+   [/^欧气指数 ([\d.]+)$/, (_, v) => '幸運指数 ' + v],
+   [/^欧气分 ([\d.]+)$/, (_, v) => '幸運スコア ' + v],
+   [/^均权 ([\d.]+)$/, (_, v) => '平均 ' + v],
+   [/^收集 ([\d.]+)%$/, (_, v) => '収集率 ' + v + '%'],
+   [/^收集度 ([\d.]+)%$/, (_, v) => '収集率 ' + v + '%'],
+   [/^本地图鉴 (\d+) 件$/, (_, n) => 'ローカル図鑑 ' + n + ' 件'],
+   [/^本月开箱 (\d+) 次$/, (_, n) => '今月の開封 ' + n + ' 回'],
+   [/^(\d+)\s*箱$/, (_, n) => n + ' 箱'],
+   [/^([\d.]+)分$/, (_, v) => v + '点'],
+   [/^(\d+)\s*件$/, (_, n) => n + '件'],
+   [/^金 (\d+) \/ 紫 (\d+) \/ 蓝 (\d+) \/ 绿 (\d+)$/, (_, e, r, u, c) => '金 ' + e + ' / 紫 ' + r + ' / 青 ' + u + ' / 緑 ' + c],
+   [/^金 (\d+) · 紫 (\d+) · 蓝 (\d+) · 绿 (\d+)$/, (_, e, r, u, c) => '金 ' + e + ' · 紫 ' + r + ' · 青 ' + u + ' · 緑 ' + c],
+   [/^已保存：(.+)（输入新链接可覆盖）$/, (_, u) => '保存済：' + u + '（新しい URL を入力すると上書きされます）'],
+   [/^已保存推送地址 \((.+)\)$/, (_, t) => 'Webhook URL を保存しました (' + t + ')'],
+   [/^已发送启动推送 \((.+)\)$/, (_, t) => '起動通知を送信しました (' + t + ')'],
+   [/^已发送退出推送 \((.+)\)$/, (_, t) => '終了通知を送信しました (' + t + ')'],
+   [/^已推送开箱记录 \((.+)\)$/, (_, t) => '宝箱開封を通知しました (' + t + ')'],
+   [/^测试推送成功 \((.+)\)$/, (_, t) => 'テスト送信成功 (' + t + ')'],
+   [/^推送失败（HTTP (\d+)）$/, (_, code) => '送信失敗（HTTP ' + code + '）'],
+   [/^推送不可达[：:]\s*(.*)$/, (_, msg) => '通知先に接続できません：' + msg],
+   [/^加载失败[：:]\s*(.*)$/, (_, msg) => '読み込み失敗：' + msg],
+   [/^同步成功（图鉴：(.+)）$/, (_, msg) => '同期完了（図鑑：' + translate(msg, 'jp') + '）'],
+   [/^拉取背包失败\(HTTP (\d+)\)$/, (_, code) => '所持品取得失敗 (HTTP ' + code + ')'],
+   [/^拉取背包异常[：:]\s*(.*)$/, (_, msg) => '所持品取得エラー：' + msg]
+  ]
+ };
+ const normalize = value => value === 'ja' ? 'jp' : value;
+ const valid = value => value === 'en' || value === 'zh' || value === 'jp';
  function saved() {
-  try { const value=localStorage.getItem(key);return valid(value)?value:null; }
+  try { const value = normalize(localStorage.getItem(key)); return valid(value) ? value : null; }
   catch { return null; }
  }
- const read = () => saved()??'zh';
- async function preference(method,value='') {
-  if(!endpoint)return null;
+ const read = () => saved() ?? 'zh';
+ async function preference(method, value = '') {
+  if (!endpoint) return null;
   try {
-   const response=await fetch(endpoint+(value?'/'+value:''),{method,headers:{'X-Wuwa-Action':'1'},cache:'no-store',signal:AbortSignal.timeout(800)});
-   return response.ok?await response.json():null;
-  } catch {return null;}
+   const response = await fetch(endpoint + (value ? '/' + value : ''), { method, headers: { 'X-Wuwa-Action': '1' }, cache: 'no-store', signal: AbortSignal.timeout(800) });
+   return response.ok ? await response.json() : null;
+  } catch { return null; }
  }
- let writing=Promise.resolve();
- function remember(value){
-  if(!endpoint||!valid(value))return null;
-  writing=writing.then(()=>preference('POST',value));
+ let writing = Promise.resolve();
+ function remember(value) {
+  const norm = normalize(value);
+  if (!endpoint || !valid(norm)) return null;
+  writing = writing.then(() => preference('POST', norm));
   return writing;
  }
- async function restore(){
-  const local=saved(),remote=(await preference('GET'))?.locale;
-  if(valid(remote))return remote;
-  if(local)await remember(local);
+ async function restore() {
+  const local = saved(), remote = normalize((await preference('GET'))?.locale);
+  if (valid(remote)) return remote;
+  if (local) await remember(local);
   return local;
  }
  function translate(value, locale = read()) {
-  if (locale !== 'en' || typeof value !== 'string') return value;
+  const lang = normalize(locale);
+  if ((lang !== 'en' && lang !== 'jp') || typeof value !== 'string') return value;
   const words = value.trim();
-  const match = table.get(words);
+  const table = tables[lang];
+  const match = table && table.get(words);
   if (match) return value.replace(words, () => match);
+  const formats = formatsByLocale[lang] || [];
   for (const [pattern, format] of formats) {
    const parts = words.match(pattern);
    if (parts) return value.replace(words, () => format(...parts));
@@ -91,7 +223,7 @@ const __wtLocale = (() => {
   return value;
  }
  function install(doc, initialLocale = read()) {
-  let locale = initialLocale;
+  let locale = normalize(initialLocale);
   const ignored = 'script,style,textarea,[contenteditable],[data-wt-user-text],[data-wt-localized],.atlas-name-inner,.role-nick,.room-member-name';
   const names = ['title', 'aria-label', 'placeholder', 'alt'];
   const records = new WeakMap();
@@ -103,7 +235,7 @@ const __wtLocale = (() => {
    if (localized !== value) {
     let entry = records.get(node);
     if (!entry) records.set(node, entry = new Map());
-    entry.set(name, {source, localized});
+    entry.set(name, { source, localized });
     if (name) node.setAttribute(name, localized);
     else node.nodeValue = localized;
    } else if (previous && previous.localized !== value) {
@@ -121,26 +253,27 @@ const __wtLocale = (() => {
   function tree(node) {
    inspect(node);
    if (node.nodeType !== 1 && node.nodeType !== 11) return;
-   const {SHOW_ELEMENT,SHOW_TEXT} = doc.defaultView.NodeFilter;
+   const { SHOW_ELEMENT, SHOW_TEXT } = doc.defaultView.NodeFilter;
    const walker = doc.createTreeWalker(node, SHOW_ELEMENT | SHOW_TEXT);
    while (walker.nextNode()) inspect(walker.currentNode);
   }
   const observer = new MutationObserver(changes => {
-   if (locale !== 'en') return;
+   if (locale !== 'en' && locale !== 'jp') return;
    for (const change of changes) {
     if (change.type === 'childList') change.addedNodes.forEach(tree);
     else inspect(change.target);
    }
   });
   function setLanguage(next) {
-   const chosen = next === 'en' ? 'en' : 'zh';
+   const norm = normalize(next);
+   const chosen = valid(norm) ? norm : 'zh';
    locale = chosen;
-   doc.documentElement.lang = chosen === 'en' ? 'en' : 'zh-CN';
+   doc.documentElement.lang = chosen === 'en' ? 'en' : (chosen === 'jp' ? 'ja' : 'zh-CN');
    tree(doc.documentElement);
   }
   setLanguage(locale);
-  observer.observe(doc.documentElement,{subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:names});
+  observer.observe(doc.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: names });
   return setLanguage;
  }
- return {read, translate, install, restore, remember};
+ return { read, translate, install, restore, remember };
 })();

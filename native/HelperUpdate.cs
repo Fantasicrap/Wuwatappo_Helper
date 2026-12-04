@@ -21,6 +21,7 @@ static class HelperUpdate
     const string InstalledName = "Wuwatappo_Helper.exe";
     const string Worker = "--apply-helper-update";
     const long MaxDownload = 256L * 1024 * 1024;
+    const long MaxHotUi = 8L * 1024 * 1024;
     static readonly object Gate = new object();
     static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wuwatappo_Helper", "update");
     static readonly string Exe = Assembly.GetExecutingAssembly().Location;
@@ -29,6 +30,7 @@ static class HelperUpdate
     static string CheckedPath { get { return Path.Combine(Folder, "checked-" + Current + (GlobalRegion ? "-global" : "") + ".txt"); } }
     static string OfficialPath { get { return Path.Combine(Folder, GlobalRegion ? "official-global.txt" : "official.txt"); } }
     static readonly string SourcePath = Path.Combine(Folder, "download-source.txt");
+    static string HotUiFolder { get { return Path.Combine(Folder, "hot-ui", Current.ToString()); } }
     static string downloadSource = ReadText(SourcePath) == MirrorSource ? MirrorSource : GitHubSource;
     static string state = "idle", message = "", releaseUrl = Releases;
     static Version official;
@@ -36,8 +38,16 @@ static class HelperUpdate
     static string downloaded;
     static bool busy, automatic, requested;
     static long downloadedBytes, totalBytes;
+    static bool hotUiLoaded;
+    static string hotUiContent;
+    static Version hotUiVersion;
+    static int uiRevision;
 
     internal static Version Current { get { return Assembly.GetExecutingAssembly().GetName().Version; } }
+    internal static bool IsRestarting { get { lock (Gate) return requested; } }
+    internal static Version EffectiveCurrent { get { lock (Gate) { EnsureHotUiLoaded(); return hotUiVersion != null && hotUiVersion > Current ? hotUiVersion : Current; } } }
+    internal static string HotUiContent { get { lock (Gate) { EnsureHotUiLoaded(); return hotUiContent; } } }
+    internal static int UiRevision { get { lock (Gate) { EnsureHotUiLoaded(); return uiRevision; } } }
     internal static bool PreferMirror { get { lock (Gate) return downloadSource == MirrorSource; } }
     internal static string RepositoryName { get { return Repo; } }
     internal static HttpWebResponse OpenAllowed(Uri uri, bool asset, bool mirror = false) { return Open(uri, asset, mirror); }
@@ -51,11 +61,42 @@ static class HelperUpdate
         public long Size;
         public string PatchName, PatchDigest, PatchUrl;
         public long PatchSize;
+        public string HotUiName, HotUiDigest, HotUiUrl;
+        public long HotUiSize;
     }
 
     static string FileName(Version v) { return "Wuwatappo_Helper-" + v + ".exe"; }
     static string PatchFileName(Version from, Version to) { return "Wuwatappo_Helper-" + to + "-from-" + from + ".wtdelta"; }
+    static string HotUiFileName(Version exeVer, Version to) { return "Wuwatappo_Helper-" + to + "-hotui-for-" + exeVer + ".js"; }
     static Version Base(Version v) { return new Version(v.Major, v.Minor, v.Build); }
+
+    static void EnsureHotUiLoaded()
+    {
+        if (hotUiLoaded) return;
+        hotUiLoaded = true;
+        try
+        {
+            string metaPath = Path.Combine(HotUiFolder, "meta.txt");
+            string uiPath = Path.Combine(HotUiFolder, "controller-ui.js");
+            if (!File.Exists(metaPath) || !File.Exists(uiPath)) return;
+            var lines = File.ReadAllLines(metaPath);
+            if (lines.Length < 2) return;
+            var ver = ParseVersion(lines[0].Trim(), 4);
+            string sha = lines[1].Trim().ToLowerInvariant();
+            if (ver == null || ver <= Current || !Regex.IsMatch(sha, @"\A[0-9a-f]{64}\z")) return;
+            long len = new FileInfo(uiPath).Length;
+            if (len < 1024 || len > MaxHotUi || Hash(uiPath) != sha) return;
+            string text = File.ReadAllText(uiPath, System.Text.Encoding.UTF8);
+            if (String.IsNullOrWhiteSpace(text) || text.IndexOf("mountHelperUpdate", StringComparison.Ordinal) < 0) return;
+            hotUiContent = text;
+            hotUiVersion = ver;
+            uiRevision = 1;
+        }
+        catch (Exception ex)
+        {
+            Trace.WriteLine("[Helper hot-ui load] " + ex.GetType().Name + ": " + ex.Message);
+        }
+    }
 
     static string FormatSize(long bytes)
     {
@@ -82,11 +123,12 @@ static class HelperUpdate
         return data != null && data.TryGetValue(key, out value) ? value : null;
     }
 
-    static Release SelectRelease(object payload, Version current, Version upstream)
+    static Release SelectRelease(object payload, Version current, Version upstream, Version effectiveCurrent = null)
     {
         var rows = payload as object[];
         if (rows == null) throw new InvalidDataException("GitHub 发布清单格式异常。");
-        var target = upstream != null && upstream > Base(current) ? upstream : Base(current);
+        var active = effectiveCurrent != null && effectiveCurrent > current ? effectiveCurrent : current;
+        var target = upstream != null && upstream > Base(active) ? upstream : Base(active);
         Release best = null;
         foreach (var row in rows)
         {
@@ -94,14 +136,17 @@ static class HelperUpdate
             if (!Equals(Value(data, "draft"), false) || !Equals(Value(data, "prerelease"), false)) continue;
             string tag = Value(data, "tag_name") as string;
             var version = tag != null && tag.StartsWith("v", StringComparison.Ordinal) ? ParseVersion(tag.Substring(1), 4) : null;
-            if (version == null || Base(version) != target || version <= current || (best != null && version <= best.Version)) continue;
+            if (version == null || Base(version) != target || version <= active || (best != null && version <= best.Version)) continue;
             var assets = Value(data, "assets") as object[];
             if (assets == null) continue;
             string name = FileName(version), url = Releases + "/download/" + tag + "/" + name;
             string patchName = PatchFileName(current, version), patchUrl = Releases + "/download/" + tag + "/" + patchName;
+            string hotUiName = HotUiFileName(current, version), hotUiUrl = Releases + "/download/" + tag + "/" + hotUiName;
             Release found = null;
             string foundPatchDigest = null;
             long foundPatchSize = 0;
+            string foundHotUiDigest = null;
+            long foundHotUiSize = 0;
             foreach (var asset in assets)
             {
                 var file = Object(asset);
@@ -126,6 +171,17 @@ static class HelperUpdate
                         foundPatchSize = size;
                     }
                 }
+                else if (Equals(assetName, hotUiName))
+                {
+                    string digest = Value(file, "digest") as string;
+                    long size;
+                    if (Equals(Value(file, "browser_download_url"), hotUiUrl) && long.TryParse(Convert.ToString(Value(file, "size")), out size) &&
+                        size >= 1024 && size <= MaxHotUi && digest != null && Regex.IsMatch(digest, @"\Asha256:[0-9a-f]{64}\z"))
+                    {
+                        foundHotUiDigest = digest.Substring(7);
+                        foundHotUiSize = size;
+                    }
+                }
             }
             if (found != null)
             {
@@ -135,6 +191,13 @@ static class HelperUpdate
                     found.PatchUrl = patchUrl;
                     found.PatchSize = foundPatchSize;
                     found.PatchDigest = foundPatchDigest;
+                }
+                if (foundHotUiDigest != null)
+                {
+                    found.HotUiName = hotUiName;
+                    found.HotUiUrl = hotUiUrl;
+                    found.HotUiSize = foundHotUiSize;
+                    found.HotUiDigest = foundHotUiDigest;
                 }
                 best = found;
             }
@@ -286,7 +349,8 @@ static class HelperUpdate
                 return;
             }
             autoCheck = startup;
-            var release = SelectRelease(ReadJson(new Uri("https://api.github.com/repos/" + Repo + "/releases?per_page=30")), Current, upstream);
+            var activeVer = EffectiveCurrent;
+            var release = SelectRelease(ReadJson(new Uri("https://api.github.com/repos/" + Repo + "/releases?per_page=30")), Current, upstream, activeVer);
             if (release == null)
             {
                 if (ahead) Remember(CheckedPath, upstream.ToString());
@@ -294,6 +358,11 @@ static class HelperUpdate
                 return;
             }
             lock (Gate) releaseUrl = Releases + "/tag/v" + release.Version;
+            if (!String.IsNullOrEmpty(release.HotUiUrl) && TryApplyHotUi(release, preferMirror, FetchAsset))
+            {
+                if (ahead) Remember(CheckedPath, upstream.ToString());
+                return;
+            }
             bool usedPatch;
             var file = StageRelease(release, Path.Combine(Folder, "v" + release.Version), preferMirror, FetchAsset, out usedPatch);
             if (ahead) Remember(CheckedPath, upstream.ToString());
@@ -432,6 +501,76 @@ static class HelperUpdate
         }
     }
 
+    static bool TryApplyHotUi(Release release, bool preferMirror, Action<Uri, string, long> fetch)
+    {
+        string dir = HotUiFolder;
+        string uiPath = Path.Combine(dir, "controller-ui.js");
+        string metaPath = Path.Combine(dir, "meta.txt");
+        string tempUi = uiPath + ".part";
+        string tempMeta = metaPath + ".part";
+        string sizeLabel = FormatSize(release.HotUiSize);
+        try
+        {
+            Directory.CreateDirectory(dir);
+            bool fetched = false;
+            if (preferMirror)
+            {
+                SetState("downloading", "正在通过 GH-Proxy 下载前端热更新（" + sizeLabel + "）…");
+                try
+                {
+                    fetch(new Uri("https://" + MirrorHost + "/" + release.HotUiUrl), tempUi, release.HotUiSize);
+                    fetched = true;
+                }
+                catch (Exception ex)
+                {
+                    if (!(ex is WebException || ex is IOException || ex is InvalidDataException)) throw;
+                    Trace.WriteLine("[Helper hot-ui mirror] " + ex.GetType().Name + ": " + ex.Message);
+                }
+            }
+            if (!fetched)
+            {
+                SetState("downloading", preferMirror ? "加速热更新未完成，正在从 GitHub 重试（" + sizeLabel + "）…" : "正在从 GitHub 下载前端热更新（" + sizeLabel + "）…");
+                fetch(new Uri(release.HotUiUrl), tempUi, release.HotUiSize);
+            }
+
+            if (!File.Exists(tempUi) || new FileInfo(tempUi).Length != release.HotUiSize || Hash(tempUi) != release.HotUiDigest)
+                throw new InvalidDataException("前端热更新文件 SHA-256 校验失败。");
+
+            string text = File.ReadAllText(tempUi, System.Text.Encoding.UTF8);
+            if (String.IsNullOrWhiteSpace(text) || text.IndexOf("mountHelperUpdate", StringComparison.Ordinal) < 0)
+                throw new InvalidDataException("前端热更新脚本结构无效。");
+
+            if (File.Exists(uiPath)) File.Replace(tempUi, uiPath, null);
+            else File.Move(tempUi, uiPath);
+
+            File.WriteAllText(tempMeta, release.Version + "\n" + release.HotUiDigest + "\n", new System.Text.UTF8Encoding(false));
+            if (File.Exists(metaPath)) File.Replace(tempMeta, metaPath, null);
+            else File.Move(tempMeta, metaPath);
+
+            lock (Gate)
+            {
+                hotUiLoaded = true;
+                hotUiContent = text;
+                hotUiVersion = release.Version;
+                uiRevision++;
+                state = "hot_applied";
+                message = "已免重启热更新至 v" + release.Version + "（" + sizeLabel + "），界面已立即生效。";
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            if (!(ex is WebException || ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException)) throw;
+            Trace.WriteLine("[Helper hot-ui fallback] " + ex.GetType().Name + ": " + ex.Message);
+            return false;
+        }
+        finally
+        {
+            if (File.Exists(tempUi)) try { File.Delete(tempUi); } catch { }
+            if (File.Exists(tempMeta)) try { File.Delete(tempMeta); } catch { }
+        }
+    }
+
     static string FetchAndVerify(Release release, Uri uri, string final, Action<Uri, string, long> fetch)
     {
         string temp = final + ".part";
@@ -450,13 +589,18 @@ static class HelperUpdate
     {
         lock (Gate)
         {
+            EnsureHotUiLoaded();
+            var activeVer = hotUiVersion != null && hotUiVersion > Current ? hotUiVersion : Current;
             long done = Interlocked.Read(ref downloadedBytes);
             long total = Interlocked.Read(ref totalBytes);
             int progress = state == "downloading" && total > 0 ? (int)Math.Min(100, done * 100L / total) : -1;
             return new
             {
                 state, message, automatic,
-                current = Current.ToString(),
+                current = activeVer.ToString(),
+                exeVersion = Current.ToString(),
+                hotUi = hotUiVersion != null && hotUiVersion > Current,
+                uiRevision,
                 official = official == null ? "" : official.ToString(),
                 releaseUrl, downloadSource,
                 downloadedBytes = state == "downloading" ? done : 0L,

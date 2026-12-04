@@ -1,238 +1,263 @@
+<div align="center">
+
 # Wuwatappo_Helper
 
-[English](README.en.md)
+**鸣潮桌宠 WuwaTappo v1.0.6 的开源免费 Windows 增强工具**  
+**Free & Open-Source Windows Companion for WuwaTappo v1.0.6**  
+**鳴潮デスクトップマスコット「WuwaTappo v1.0.6」非公式オープンソース拡張ツール**
 
-**仅供娱乐使用，创作者概不负责。**
+<p>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.3"><img src="https://img.shields.io/badge/Release-v1.0.6.3-orange?style=flat-square" alt="Release v1.0.6.3"></a>
+  <img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6">
+  <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64">
+  <img src="https://img.shields.io/badge/Language-简体中文%20%7C%20日本語%20%7C%20English-2ea44f?style=flat-square" alt="Languages">
+</p>
 
-WuwaTappo 1.0.6 的非官方 Windows 辅助修改版本。原程序、角色、配件、表情及界面素材的权利归各自权利人所有。
+> 💡 **点击下方语言栏即可在当前页面直接切换阅读（无需跳转页面）**  
+> Click a language bar below to switch inline · 下の言語バーをクリックするとこのページ内で直接切り替えられます
 
-当前正式版为 **Helper v1.0.6.3**，适配官方 WuwaTappo v1.0.6。
+</div>
 
-## v1.0.6.3 更新说明
+---
 
-- **应用内增量补丁更新（`.wtdelta` / `WTDP0002`）**。从本版本开始，后续在「设置 → 程序与更新」检查更新时，Helper 会自动优先拉取对应版本的二进制增量补丁（纯代码/界面改动仅数十 KB，较完整 66 MB 包体减少 99% 以上流量），并在本地合成新版 EXE 及核验 SHA-256；支持 GitHub / GH-Proxy 下载源，且在无匹配补丁或异常时自动无缝回退整包下载。
-- **社区排行榜升级至欧气榜 v2（0–100 欧气指数）**。客户端同步升级为 `X-Wuwa-Schema: 2`，榜单新增金/紫/蓝/绿各品质出货数量与占比条显示。
-- **Webhook 新增开箱事件推送（`event: "chest"`）**。在已配置 ServerChan 风格生命周期 Webhook 时，开出高品质宝箱将同步推送结构化事件，方便对接外部 Bot / 通知渠道。
+<details open>
+<summary><h2>🇨🇳 简体中文（点击展开 / 收起）</h2></summary>
 
-## v1.0.6.2 更新说明
+> [!IMPORTANT]
+> **完全免费开源，仅供娱乐使用，创作者概不负责。**  
+> 本项目为 WuwaTappo 1.0.6 的非官方辅助增强版本，与库洛游戏不存在官方关联；原程序、角色、配件、表情及素材权利归各自权利人所有。若你通过任何渠道付费购得本工具，请立即申请退款。
 
-- **通用生命周期 Webhook / 推送（兼容 ServerChan 与云挂机自动接管）**。在「设置 → 程序与更新 → 生命周期 Webhook / 推送」中填入 ServerChan（`https://sctapi.ftqq.com/...send`）或兼容该格式的第三方 Webhook 链接（如支持该协议的 Bot / 云挂机服务），即可在桌宠启动（`event: "start"`）与退出（`event: "exit"`）时自动推送通知，实现桌面端上线自动让位、退出后由云端/Bot 自动接管；推送链接仅用 Windows DPAPI 加密保存在本机，不随配置导出，支持一键发送 `ping` 测试连通性。
-- **开箱稳定性修复**。修复 1.0.6 环境下自动开箱互斥状态误判及账本同步异常的问题。
+### ✨ v1.0.6.3 重点更新
 
-## v1.0.6.1 更新说明
+- 🌐 **三语完整支持（简体中文 / 日本語 / English）**：首次启动与「设置 → 程序与更新 → 显示语言」现已支持 **日本語**，覆盖官方 1.0.6 原生界面、全部 Helper 控件、排行榜、Webhook、主题交互、拉海洛方块小游戏、国际服登录窗口、录制 TXT 与免责说明。
+- ⚡ **三层智能更新引擎（免重启热更 + 增量补丁 + 整包兜底）**：
+  - **前端免重启热更新（`*-hotui-*.js`）**：纯界面/前端脚本更新仅约百 KB，下载校验后原地重载，**不关桌宠、不断线、零重启生效**。
+  - **二进制增量补丁（`.wtdelta` / `WTDP0002`）**：含底层/内核改动时优先拉取几十 KB ～ 2 MB 差分补丁（较 66 MB 完整包节省 **97%～99.9%** 流量），本机毫秒级合成并核验 SHA-256，更新重启自动跳过退出通知防顶号。
+  - **整包自动兜底**：无对应补丁或任意校验异常时自动无缝回退整包下载，支持 GitHub 与 GH-Proxy 下载源。
+- 🏆 **社区排行榜欧气榜 v2（Helper × Native 联合开发）**：由核武柒 & Daniel_兔兔联合开发，升级至 `X-Wuwa-Schema: 2`（0–100 欧气指数）并新增金/紫/蓝/绿各品质出货数量与占比条；仅公开游戏昵称与遮罩 UID，绝不上传官方登录 Token、Cuid 或 Cookie。
+- 🔔 **开放式生命周期 Webhook / 推送（兼容 ServerChan）**：支持 ServerChan（`sctapi.ftqq.com/...send`）或兼容该格式的第三方 Bot / 云挂机服务，支持 `start`、`exit`、`chest`（开箱出金/紫播报）与 `ping` 连通测试；链接使用 Windows DPAPI 本机加密保存，不随配置导出。
+- 🎯 **完整适配官方 WuwaTappo v1.0.6**：兼容国服（CN）与国际服（Global）独立会话、官方原生随机换装/输入随机表情、DualSense 原生输入与过期会话保护。
 
-- **适配官方 WuwaTappo v1.0.6**。完整适配官方 1.0.6 国服与国际服（含预设更新、随机换装、输入触发随机表情、置顶/禁用指针监控、DualSense 原生输入及新角色/新系列筛选项）。
-- **重复功能优先采用官方实现**。移除与官方重复的 Helper 自动发表情设置，直接使用官方原生的「输入触发随机表情」和「随机换装」；并采用官方 1.0.6 的过期会话保护逻辑。
-- 完整保留 Helper 原有的全部功能（键鼠/手柄映射与录制、联机位置记忆与历史房间、图鉴试装、飞行雪绒播放器、主题包、社区排行榜与在线更新）。
+---
 
-## v1.0.5.7 更新说明
+### 📦 下载与安装（v1.0.6.3）
 
-> **重磅更新来袭！Helper X Native，为大家献上：应用内排行榜欧非程度统计！**
-> By 核武柒 & Daniel_兔兔联合开发
->
-> 授权获取你的抽卡信息后，将你的开箱数据同步到我们的服务器，与全国，甚至来自世界各地（万一呢？）的酷狗们一起竞争榜单！
-> 需要的数据将会在允许的时候公示，可随时退出排行榜。
-> 排行榜赛季将按月刷新，欢迎各位参与！
+> [!NOTE]
+> 启动或升级前，请先从 Windows 系统托盘完全退出正在运行的 WuwaTappo 或旧版 Helper，并确保系统保留 **Microsoft Edge WebView2 Runtime**。
 
-- **应用内社区排行榜（欧气榜 / 收集榜）**。在「设置 → 程序与更新 → 社区排行榜（第三方）」明确同意授权后即可参与国服 / 国际服月度欧气榜与全图鉴收集榜，并与 WuwaTappoNative 数据互通合并；公开展示仅使用游戏昵称与遮罩 UID，绝不上传官方登录 Token、Cuid、设备标识或 Cookie，可随时暂停同步或一键退出。
-- **登录 Token 一键复制工具**。在设置中支持一键将当前账号登录 Token 复制到本机剪贴板，全程仅在本机完成、绝不联网上传。
-- **界面精简**。移除「桌宠明信片」功能，保持界面简洁轻量。
+| 发行文件 | 说明 | GitHub 下载 | GH-Proxy 备用 |
+| :--- | :--- | :---: | :---: |
+| **完整版单文件 EXE** | 推荐：免安装单文件，含国服/国际服、全部功能与在线更新 | [下载 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3.exe) |
+| **轻量版 Lite EXE** | 仅保留基础辅助（`+10000`、低保、自动开箱、合成提醒） | [下载 Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Lite.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Lite.exe) |
+| **标准安装程序 Setup** | 自动创建开始菜单/桌面快捷方式与文档目录 | [下载 Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Setup.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Setup.exe) |
+| **绿色便携压缩包** | 含完整版单文件、多语言 README 与全套使用文档 | [下载 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Portable.zip) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Portable.zip) |
+| **SHA-256 校验清单** | 核验全部发布文件完整性 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/SHA256SUMS.txt) | — |
 
-## v1.0.5.6 更新说明
+**可选主题包（所有 v1.0.5.2+ 版本通用，也可在完整版「外观主题」内直接在线下载）：**
+- [爱弥斯 `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/aemeath.wttheme) · [达妮娅 `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/denia.wttheme) · [弗洛洛 `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/phrolova.wttheme)
 
-- **体积再缩减与缓存清理**。内嵌主程序与依赖库改为流式压缩，完整版单文件进一步降至约 66 MiB、Lite 版降至约 64 MiB；启动后自动后台清理过期旧版运行缓存与旧更新包。
-- **应用内更新进度条**。检查并下载更新时实时显示下载百分比和已下载大小。
-- **主题包在线下载与卸载**。在「外观主题」可直接在线下载并校验安装三个官方主题包，也支持一键卸载已导入的主题包。
-- **飞行雪绒播放器升级**。新增音量与静音、顺序／单曲／随机三种播放模式、迷你进度条，并支持重启自动记忆已选本机音乐文件夹。
-- **历史房间升级**。支持按房间号/备注实时搜索、一键复制房间号、删除单条记录，并修复英文模式下房间备注被误翻译的问题。
-- **鸣潮专属自定义 9 键与摘要**。支持自定义 9 个面板/录制键位（含 `Shift`、鼠标中键与侧键），录制完成后提供 APM 摘要和一键复制。
-- **配置备份与恢复**。在「程序与更新」可一键导出/导入 Helper 本地设置（不含任何账号登录凭据）。
-- **明信片主题联动**。明信片适配四套主题配色、支持寄语自动换行、自定义背景融合及日期/计数印章。
+> 查看 [全部历史版本](https://github.com/Fantasicrap/Wuwatappo_Helper/releases) · [完整更新记录](CHANGELOG.md) · [详细使用说明](docs/使用说明.md)
 
-## v1.0.5.5 更新说明
+---
 
-- **国服与国际服去重瘦身**。完整版不再内嵌两份完整程序，改为共享一份主程序并通过内置差分包按需流式还原国际服程序（全程核验 SHA-256），安装包与单文件体积缩减近一半（约 80 MiB）。国服与国际服的账号会话继续完全隔离。
-- **历史房间备注与置顶**。在完整版「联机 → 历史房间」为房间添加备注或置顶。备注和置顶按账号保存在本机，置顶房间会保留在最近 100 条记录之外。
-- **桌宠明信片**。在「图鉴试装」中可展开「桌宠明信片」，输入寄语并导出当前装扮的 PNG 明信片。
-- **主题互动提示**。在「外观主题」切换到爱弥斯、达妮娅或弗洛洛时，可以看到当前主题的一条互动提示。
-- 本次为可选更新，可在完整版的「程序与更新」手动检查。
+### 🧩 完整版 vs 轻量版
 
-## v1.0.5.4 更新说明
+| 版本 | 包含功能 |
+| :--- | :--- |
+| **完整版（Full）** | 国服/国际服双区服独立会话、三语切换、键鼠与手柄映射及 TXT 录制、联机管理/历史房间/位置记忆、图鉴试装、库存分享长图、三套可选主题包（隧者兵装 / 飞行雪绒播放器 / 拉海洛方块 / i弗TV）、社区排行榜、Webhook 推送、配置备份恢复、三层应用内更新 |
+| **轻量版（Lite）** | 保留官方桌宠完整功能，仅加入本地 `+10000`、低保自动补点、延迟 5 秒自动开箱、平阶/升阶合成提醒；不启动手柄服务与本地 HTTP 服务 |
 
-- 修复国际服账号登录窗口拦截第三方登录弹窗的问题，库洛登录页可以打开 Google 登录窗口。加入页面重载和登录帮助。
-- 英文登录按钮、提示和错误信息支持换行。独立登录窗口会按当前显示器的可用高度调整。
-- 本次为可选更新，可在完整版的「程序与更新」手动检查。
+---
 
-## v1.0.5.3 更新说明
+### 🚀 核心功能一览
 
-- **区服选择**。完整版在「设置 → 账号与兑换 → 登录区服」提供国服（CN）和国际服（Global）。确认切换后桌宠会重启。国服继续使用原有登录机制，国际服通过库洛通行证登录，随后选择游戏服务器和角色。两个区服使用独立的本地会话，切换区服不会注销另一区服。
-- **国际服登录**。Helper 在单独的 WebView2 窗口打开库洛登录页，自己的窗口消费这次登录回调，不更改系统的 `wuwa-buddy` 协议注册。区服切换的思路参考了 [WuwaTappoNative PR #1](https://github.com/DanielToyama/WuwaTappoNative/pull/1)。
-- **中英文切换**。首次启动可选简体中文或 English，弹窗会立即切换到所选语言。确认后保存，之后在「设置 → 程序与更新 → 显示语言」可随时修改。原版界面、Helper 功能与说明、独立小游戏、库存分享图和录制 TXT 都接入语言选择。登录页的第三方内容由库洛提供。
-- **英文气泡**。达妮娅和 i弗TV 的预设台词随语言切换，自定义台词保留原文。英文长句会换行并适当延长显示，鼠标按键使用简写。
-- **开机启动**。已开启开机启动的用户手动运行新版完整版后，Helper 会把自己的旧计划任务迁移到新版 EXE。若 Windows 提示授权，确认后才会写入。未开启开机启动的用户继续保持关闭。
+- **基础辅助与合成提醒**：本地 `+10000`（带防连点）、余额低于 `10000` 自动低保补点、宝箱到期延迟 5 秒自动领取、平阶（5 重复）/ 升阶（10 重复）独立合成提醒。
+- **键鼠与手柄映射及录制**：支持 26 键、可自定义 9 键的「鸣潮专属」、手柄（Xbox / PS / Nintendo / 通用 + SDL3 原生采集与校准）与输入气泡四种模式，支持 `Ctrl+Alt+F10` 录制、APM 摘要复制与 TXT 导出。详见 [手柄使用说明](docs/手柄使用说明.md)。
+- **联机管理与历史房间**：快捷键「仅显示自己」、逐人显隐、横排/纵排/自定义位置记忆、按账号保存最近 100 个历史房间（支持搜索、备注与置顶）。详见 [联机位置记忆](docs/联机位置记忆.md)。
+- **库存分享长图与图鉴试装**：一键生成按角色/配件/表情分组的高清库存长图（含稀有度占比饼图与官方参考概率）；本地图鉴试装支持随时预览任意装扮与六槽表情。详见 [库存稀有度](docs/库存稀有度.md) · [图鉴试装](docs/图鉴试装.md)。
+- **外观主题与专属互动**：支持在设置内直接在线下载、导入或卸载主题包，均支持自定义面板背景与署名展示。详见 [主题说明](docs/主题.md) · [i弗TV 说明](docs/i弗TV.md)：
+  - **爱弥斯**：小爱粉配色、装备爱弥斯触发「隧者兵装」伴飞/激光/大剑动效、点击计数栏星星打开「飞行雪绒播放器」（支持本地音乐文件夹、音量与播放模式）。
+  - **达妮娅**：珍珠雾紫配色、生日蛋糕、虚质之手、拟态泡泡、剪纸小人宝箱提醒，以及独立窗口小游戏「拉海洛方块」。
+  - **弗洛洛**：彼岸绯红配色、专属「i弗TV」（BE/HE 动画分支、缚誓之核掉落与拾取、自定义按键台词气泡）。
+- **配置备份、Token 工具与按需运行**：支持一键导出/导入本地设置 JSON（严格不含登录凭据）；提供纯本地剪贴板 Token 复制按钮；收起映射与隐藏桌宠时自动按需降耗并定期清理旧版缓存。详见 [按需运行优化说明](docs/按需运行优化说明.md)。
 
-## 已实现功能
+> **导出文件默认位置**：录制的 TXT 与库存分享 PNG 均走 WebView2 下载通道，默认保存在 Windows「下载」文件夹（`%USERPROFILE%\Downloads`）。
 
-- ✅ **键鼠与手柄映射** — 支持 26 键、鸣潮专属、手柄三种界面，也可切换到输入气泡。支持指定输入范围录制及 TXT 导出。
-- ✅ **联机管理** — 可用快捷键切换「仅显示自己」，支持逐人显隐、历史房间，以及横排、纵排和记忆自定义位置。见[联机位置记忆](docs/联机位置记忆.md)。
-- ✅ **库存长图与合成提醒** — 按角色、配件和表情分区导出 PNG，附稀有度占比和官方参考概率。可独立开启平阶、升阶提醒。
-- ✅ **图鉴试装与表情** — 可在本机试装角色、配件及六槽表情，支持快捷键和按键自动表情。见[图鉴试装](docs/图鉴试装.md)。
-- ✅ **弗洛洛主题** — 彼岸绯红配色、自定义背景与两枚波纹宝箱。专属 i弗TV 含 BE／HE 分支、配件动画、道具掉落和自定义台词。[主题与素材署名](docs/主题.md#弗洛洛主题) · [i弗TV 说明](docs/i弗TV.md)
-- ✅ **爱弥斯主题与飞行雪绒播放器** — 粉色界面、可自定义背景、输入气泡与波纹宝箱。选中爱弥斯主题后，可在「外观主题」开启专属隧者兵装，支持六套已核对的爱弥斯外观。点计数栏的星星打开播放器。见[主题说明](docs/主题.md)。
-- ✅ **达妮娅主题** — 珍珠雾紫界面、生日蛋糕、拟态泡泡与闲置动画。两枚宝箱分别显示浮金波纹和铸潮波纹。点击计数栏星星可在独立窗口选择「经典下落」「拉海洛方块」或「拉海洛方块・逆转」。[主题与素材署名](docs/主题.md#达妮娅主题)
-- ✅ **桌面辅助** — 默认显示器、可自定义快捷键与冲突提醒、本地点击数、防连点、延迟 5 秒自动领取宝箱。
-- ✅ **低保与轻量版** — 可在余额低于 10000 时自动触发一次本地 `+10000`。Lite 单文件只加入基础辅助功能。
-- ✅ **应用内更新** — 官方升版时由 Helper 接管更新提示。从 GitHub 查找匹配的正式版，可选 GH-Proxy 加速下载，校验后安装。
-- ✅ **按需运行** — 收起映射时停止补充采集，隐藏的联机桌宠按需卸载图片。见[运行优化说明](docs/按需运行优化说明.md)和[内存测试](docs/内存优化测试说明.md)。
+---
 
-新版设置把 `+10000`、低保、自动开箱和合成提醒放在「基础辅助」，其余设置按用途折叠。联机页集中显示「仅显示自己」、恢复显隐和排列选项。见[界面导航](docs/使用说明.md#新版界面导航)。
+### 🛠️ 从本地原件自行构建
 
-## 下载
-
-**GitHub 正式下载** · v1.0.5.7 [完整版单文件 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7.exe) · [Lite 单文件 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7-Lite.exe) · [安装包](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7-Setup.exe) · [免安装 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7-Portable.zip) · [SHA-256 校验](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/SHA256SUMS.txt)
-
-**主题包** · [爱弥斯](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/aemeath.wttheme) · [达妮娅](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/denia.wttheme) · [弗洛洛](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/phrolova.wttheme)
-
-> 启动前请从托盘完全退出旧版。主题包和播放器需要完整版。
-
-支持主题包的完整版默认使用原版暖色。进入「设置 → 互动与表情 → 外观主题 → 导入主题包」，选择单独下载的 `aemeath.wttheme`、`denia.wttheme`、`phrolova.wttheme`，导入后立即切换。爱弥斯包内的《远航星的告别》《小小奇迹》《星炬不熄》经授权分发，最终权利归歌曲作者和库洛游戏公司所有。见[主题包说明](docs/主题.md)。
-
-公开主题包默认使用各主题的背景配色。导入后可在「面板背景 → 选择图片」使用自己的图片。
-
-**中国大陆备用下载（第三方 GH-Proxy）** · v1.0.5.7 [完整版](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7.exe) · [Lite](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.5.7/Wuwatappo_Helper-1.0.5.7-Lite.exe)
-
-[上一版 v1.0.5.6](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.5.6) · [旧版完整包 v1.0.4.5](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.4.5) · [更新记录](CHANGELOG.md)
-
-[最新正式发布](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/latest) · [历史版本](https://github.com/Fantasicrap/Wuwatappo_Helper/releases) · [使用说明](docs/使用说明.md)
-
-## 应用内更新
-
-Helper 版本号的前三段对应官方桌宠版本，第四段是 Helper 的修订号。v1.0.4.3 是首个带应用内更新的版本，v1.0.4.2 及更早版本需要手动替换一次。
-
-- **只更新第四段**。例如 `1.0.4.4` → `1.0.4.5`，完整版可在设置的「程序与更新」点「检查更新」。下载并校验后，点「重启并更新」。轻量版通过上方链接手动更新。
-- **官方先升版**。例如官方发布 `1.0.5`，Helper 会接管官方更新提示，等待 GitHub 上前三段匹配的 `1.0.5.X` 正式版。适配版未发布时，当前 Helper 可以继续运行，在线功能以服务器的实际兼容性为准。
-- **上次退出前未检查这次升版**。下次启动时自动查 GitHub。如果已经有适配版，后台下载、校验，然后退出桌宠并启动新版。上次已经检查过这次升版，可以在设置里再次手动检查。
-- **下载较慢时**。v1.0.4.4 起可在设置的「更新下载源」选「GH-Proxy（尝试）」。选择保存在本机，手动检查和启动时自动更新都会使用。镜像下载或校验失败时会改用 GitHub；检查新版本和读取可信 SHA-256 仍需要访问 GitHub API。
-- **下载或安装失败**。设置会提供「去 GitHub 下载」，也可以重试。完整版与 Lite 均把新版保存为同目录下带版本号的 EXE。
-
-## 完整版与轻量版
-
-两个版本都适配官方 WuwaTappo v1.0.5。启动或切换版本前，请从托盘完全退出当前运行的桌宠。
-
-- **完整版**包含基础辅助、联机管理、映射与录制、图鉴试装、库存分享和可导入的主题包，支持应用内更新。隧者兵装和 i弗TV 分别随爱弥斯和弗洛洛主题启用。
-- **轻量版**保留官方桌宠功能，Helper 只增加手动 `+10000`、低保、延迟 5 秒自动开箱和平阶／升阶合成提醒。轻量版无需启动 Helper 的键鼠补充采集、SDL3 手柄服务或本地 HTTP 服务。
-
-低保默认关闭。开启后，登录且在线时如果剩余点击数低于 10000，会走现有的本地 `+10000` 流程。每次处于低余额时只加一次，余额恢复到 10000 或以上后才重新等待下一次触发。
-
-## 历史房间与原版图标
-
-房间号旁新增“历史房间”，未进入房间时也可从加入区域打开。按当前账号保存本机成功加入、创建或恢复过的最近 100 个房间，点击 ID 即可进入。已在该房间会提示“你已经在该房间”；在其他房间时先等待退出成功再加入，退出失败会停止操作。账号切换会关闭历史列表并停止后续切换步骤，记录不跨账号混用。
-
-只在服务器返回有效房间成员快照、确认当前账号在房间后记录；无效、已满或关闭的房间仍由官方接口校验。历史保存在本机应用偏好中，不从服务器追溯旧记录，也不会随单 EXE 分享给别人。详细行为见[使用说明](docs/使用说明.md#历史房间)。
-
-EXE、安装程序和安装后的快捷方式使用原版六档图标（16/24/32/48/64/256 像素），构建时从原件提取并逐帧核验。
-
-## 手柄显示与录制
-
-新增完整手柄外形的交互显示：十字键、面键、肩键、双摇杆和扳机放在对应位置，沿用桌宠的暖色圆润画风。Share / Options 在图上简写为 − / ≡，悬停提示与 TXT 保留完整名称。设备校准和诊断收在“选项”。
-
-- 点击键盘工具栏的“手柄”，支持 Xbox、PS、Nintendo、通用布局；按键按下/松开高亮，双摇杆二维位置、扳机进度实时显示。
-- SDL3 接入 XInput、PS HID 和通用摇杆，按实际连接模式适配北通鲲鹏/阿修罗、飞智、盖世小鸡、八位堂等设备；支持热插拔和设备选择。
-- 保留同一轮采集内的按下与松开，短按可见高亮；断线重连清除旧状态，录制按真实事件时间记录。
-- 提供按键/方向帽/轴学习、轴反向、中心/扳机范围校准、独立摇杆与扳机死区，按设备保存配置。
-- 明确开始后录制当前手柄，可用 Ctrl+Alt+F10 开始/结束；结束后导出中文 TXT。断连、切换或隐藏会自动结束并保留导出。
-- 仍可分享一个 EXE，SDL 已内嵌，启动后释放到当前用户运行缓存。需要 .NET Framework 4.x、WebView2；请先退出旧版再启动。
-
-**实体 Xbox / PS / 北通手柄及真实游戏尚未实测。** 已验证 SDL 原生初始化、模拟输入、校准、断连停止、界面切换和 TXT 下载，兼容范围按接口与模式说明，不代表每个型号已认证。详见[手柄使用说明](docs/手柄使用说明.md)。本功能用于显示和记录，不改变游戏键位，不包含回放。
-
-## 桌面键盘与鸣潮专属录制
-
-- 小人面前新增 26 个字母键的 QWERTY 键盘，额外显示空格和鼠标左右键，宽度与桌宠画布一致，使用圆润键帽、奶油色底板和原界面的暖色描边；按下高亮，松开恢复。
-- 可切换为“鸣潮专属”：显示 1/2/3、Q/E/R、空格、鼠标左右键。计数器左侧的键盘图标可展开／收起，重新展开会恢复上次模式；设置中也可关闭键盘。
-- 点击“开始录制”或按 **Ctrl+Alt+F10** 开始，再次触发结束。这个独立快捷键可在设置中修改，并参加已有冲突检测。
-- **只录 1/2/3、Q/E/R、空格、鼠标左右键**。录制状态和时长始终在键盘下显示；没有自动开始或后台隐藏录制。
-- 结束后点击“导出 TXT”。内容包含相对时间、按下/松开、按住时长。记录仅在本机内存中保留，不会自动上传；“清除”、退出或新一轮录制会清理上一轮数据。
-- 键盘高亮复用原程序的 `key-press` / `key-release`；鼠标使用启动器本地通道，不可用时回退原程序的 `mouse-button` 事件。隔离浏览器已测试布局、事件适配和导出；真实游戏中的原生全局事件仍待实测。
-
-## 库存分享
-
-- 同版本修复：角色、配件和表情的图下注明各自的官方素材名称，不再把配件、表情统一显示为角色名；官方名称缺失时明确标注未加载。
-- 一键读取当前账号已拥有的完整库存，按角色、配件、表情分区，每行 5 个。
-- 使用原程序的背景纹理、四种稀有度底图和库存图片：Epic 彩色、Rare 紫色、Uncommon 蓝色、Common 绿色。
-- 各分类内按稀有度从高到低、系列名称、角色名排序；名称按中文拼音自然顺序排列，同名按素材 ID 保持稳定顺序。
-- 显示拥有数量、角色名和系列名；支持预览、保存 PNG、复制图片和取消生成。
-- 不受当前筛选条件或滚动位置影响；素材加载失败会明确标记；特别大的库存会分段导出。
-
-## 库存稀有度饼图
-
-库存长图按拥有件数统计 Common、Uncommon、Rare 和 Epic，旁边显示官方参考概率 90%、9.5%、0.49%、0.01%。详见[库存稀有度](docs/库存稀有度.md)。
-
-## 六槽表情快捷键
-
-Ctrl+Alt+1～6 发送表情菜单中对应槽位当前装备的表情，无需展开菜单；更换装备后自动跟随。可在快捷键设置中逐项修改或禁用，支持冲突提醒，保留旧版自定义键位。复用原版鼠标发送流程，离线仅本地显示，联机送达仍由官方连接决定。
-
-## 其他功能
-
-- 默认显示器：保存启动时优先使用的屏幕，支持立即切换、断开回退主屏和重连恢复；保留临时切屏快捷键。详见[使用说明](docs/使用说明.md#默认显示器)。
-- 设置面板请求取消置顶、显示在任务栏，点击外部保留面板，保留关闭按钮。
-- 保留自动宝箱开关：默认关闭，倒计时结束至少等 5 秒，检查领取条件，失败后退避重试。
-- 联机页的「仅显示自己」只影响本机显示，后来加入、重连、换房和重启都会遵循该设置。关闭后可逐人显隐。新版的「恢复显示全部」（旧版称「一键可见」）同时清除逐人隐藏。
-- 自定义刷新、游戏模式、屏幕切换和桌宠显隐快捷键，提供冲突提醒，保留 PrtScr 截图键。
-- 本地“+10000”按钮增加防连点保护：间隔至少 0.5 秒，保存未完成时重复点击会被忽略，不会积攒待执行点击；面板普通刷新合并为每秒最多 5 次。本地显示变化不代表服务器已接受或已发放奖励。
-- 显隐、游戏模式及切屏保留官方 1.0.5 的原生快捷键机制；不再套用 1.0.2 的取消注册机器码补丁。若 F7/F8/F9 与其他软件冲突，请在官方快捷键区域修改或清空。
-
-## 安装与使用
-
-1. 退出正在运行的 WuwaTappo 或旧版修改程序。
-2. 下载并运行 `Wuwatappo_Helper-1.0.5.6.exe`（完整版）或 `Wuwatappo_Helper-1.0.5.6-Lite.exe`（轻量版）。也可选用完整版安装包或免安装 ZIP。
-3. 登录并打开库存，等库存加载结束后点击“分享库存长图”。
-4. 生成完成后点击“保存 PNG”或“复制图片”。
-
-完整版包含联机管理、输入映射与录制、库存分享、图鉴试装和主题包导入。轻量版提供官方桌宠、基础辅助和合成提醒。请保留 Windows WebView2 Runtime，升级前先退出程序。
-
-## 导出文件的保存位置
-
-TXT 和库存 PNG 均通过内置 WebView2 下载，程序没有固定保存目录。未改下载位置时，通常在 Windows“下载”文件夹（`%USERPROFILE%\Downloads`）；如果“下载”已迁移或另存时选择了其他目录，以实际位置为准。
-
-- 手柄 TXT：点击“导出手柄 TXT”后保存，文件名为 `Wuwa-手柄录制-<时间戳>.txt`。
-- 鸣潮专属 TXT：点击“导出 TXT”后保存，文件名为 `Wuwa-操作录制-<时间戳>.txt`，可直接用记事本查看。
-- 分享图片：在长图预览中点击“保存 PNG”，文件名为 `WuwaTappo-库存-<时间戳>.png`；分段图片需分别保存。
-- “结束录制”“生成长图”不会自动保存文件；“复制图片”只写入剪贴板。
-
-详细查找方法和注意事项见[使用说明：保存位置](docs/使用说明.md#txt-与分享图片保存在哪里)。
-
-## 验证与限制
-
-已完成隔离逻辑测试、排序及五列分页测试、使用原版底图的离线 PNG 排版检查、JavaScript 语法检查和 EXE 资源独立解压核验。安装包测试使用独立目录，比对安装文件和免安装包内的 EXE。
-
-新增键盘已通过隔离浏览器测试：26 键布局与尺寸、按键高亮、九键录制、控件点击排除、TXT 实际下载及生命周期清理。原生窗口遮盖、系统全局事件在真实游戏中的完整性、WebView 中保存与复制、真实账号宝箱领取尚未经自动化实机验证。离线测试图片是示例素材，不是用户账号库存。程序更新后需要重新适配，不能将本补丁直接用于其他原件。
-
-本版本只适配以下原始文件：
+仓库仅包含补丁与打包脚本，不提交官方解包代码、素材或任何账号数据。构建前请准备已核验的官方原件：
 
 ```text
-WuwaTappo.exe 1.0.5 / 79,170,272 bytes
-SHA-256: 06a7222645e5da3a86baeaea3bb61a1f63c0408df1e21d5b985a9eb01054b7ae
+WuwaTappo.exe 1.0.6
+SHA-256: 6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96
 ```
-
-## 从本地原件构建
-
-仓库包含辅助补丁与打包脚本，不提交原程序的解包代码、图片、账号文件或本机配置。
-
-需要 Windows、Node.js 22 或更新版本、pnpm、PowerShell 7、Inno Setup 6（或兼容版本）、Windows .NET Framework C# 编译器，以及摘要匹配的 SDL3 3.4.18 x64 运行库（准备方法见[手柄说明](docs/手柄使用说明.md#开发构建与核验)）。
 
 ```powershell
-pnpm install --frozen-lockfile
-pwsh -File scripts/build.ps1 -SourceExe 'F:\WuwaTappo\WuwaTappo.exe' -IsccPath 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+# 1. 生成国服 / 国际服 / Lite 载荷
+node patches/v103/build-preview.cjs --v106
+node patches/v103/build-preview.cjs --v106 --global
+node patches/v103/build-preview.cjs --v106 --lite
+
+# 2. 编译完整版与 Lite 版单文件 EXE（需 Windows .NET Framework 4.x csc.exe 与 SDL3 3.4.18 x64）
+pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -SdlPath "<SDL3.dll 路径>"
+pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite
+
+# 3. 打包安装程序、便携 ZIP 与 SHA256SUMS.txt（需 Inno Setup 6）
+pwsh -File scripts/package.ps1 -IsccPath "<ISCC.exe 路径>" -OutputDirectory dist\out
+
+# 4. 可选：为新版本生成二进制增量补丁 (.wtdelta) 或前端免重启热更新包 (-hotui-)
+node scripts/build-helper-patch.cjs "<旧版.exe>" "<新版.exe>" "dist\out\Wuwatappo_Helper-<新版>-from-<旧版>.wtdelta"
+node scripts/build-helper-hotui.cjs "<新版>" "<旧EXE版>" dist\out
 ```
 
-脚本会核验原件摘要，提取构建所需资源并运行检查，默认输出完整版和 Lite EXE、安装包、免安装 ZIP、三个主题包及 SHA-256 校验文件到 `dist/local-1.0.5.6/`。迁移专项回归使用 `node scripts/test-v103-suite.cjs --ui`，需先构建。
-
-安装 Edge 后，首次视觉回归先运行 `node scripts/prepare-ui-fixtures.cjs` 获取固定的公开测试素材，再运行 `pnpm test:migration`。逻辑测试使用仓库内的最小公开目录样本，视觉测试使用六个系列人物和三件配件。测试使用独立临时配置，不读取用户真实操作。安装包文件测试入口为 `pwsh -File scripts/test-package.ps1 -DistributionDirectory ./dist/local-1.0.5.6`。
-
-### 发布流程
-
-在 Windows 本地用已核验的官方原件打包。以默认分支的发布提交创建对应版本的 GitHub Release 草稿，上传完整版和 Lite EXE、安装包、免安装 ZIP、三个 `.wttheme` 文件及 `SHA256SUMS.txt`。在 Actions 中运行 **Verify and publish release**，填写草稿 ID。工作流核对版本、目标提交和附件 SHA-256 后公开发布。
-
-包含默认歌单的发行版须在发布说明中注明：歌曲版权归原创作者及相关权利人所有。如有侵权，请通过 [GitHub Issues](https://github.com/Fantasicrap/Wuwatappo_Helper/issues) 联系下架。
-
 详见 [免责声明](DISCLAIMER.txt) 与 [第三方说明](THIRD_PARTY_NOTICES.md)。
+
+</details>
+
+---
+
+<details>
+<summary><h2>🇯🇵 日本語（クリックで展開 / 折りたたみ）</h2></summary>
+
+> [!IMPORTANT]
+> **完全無料・オープンソース。娯楽目的専用であり、制作者は一切の責任を負いません。**  
+> 本プロジェクトは『鳴潮』デスクトップマスコット「WuwaTappo 1.0.6」の非公式補助改変版であり、KURO GAMES とは一切の公式関係がありません。オリジナルプログラム・キャラクター・アクセサリー・スタンプ・その他素材の権利は各権利者に帰属します。有料で購入された場合は直ちに販売元へ返金を申請してください。
+
+### ✨ v1.0.6.3 の主な新機能
+
+- 🌐 **3言語フル対応（簡体字中国語 / 日本語 / 英語）**：初回起動時の言語選択および「設定 → アプリと更新 → 言語」で **日本語** を選択可能に。公式 1.0.6 の日本語 UI に加え、Helper の全メニュー・ランキング・Webhook・テーマ演出・ミニゲーム「ラハイロイ・ブロック」・グローバル版ログイン画面・操作記録 TXT・免責事項まで完全日本語化しました。
+- ⚡ **3段階スマートアップデートエンジン（再起動不要ホット更新 + 差分パッチ + フル版フォールバック）**：
+  - **UI ホットアップデート（`*-hotui-*.js`）**：UI・スクリプトのみの変更時は約 130 KB をダウンロード・SHA-256 検証し、**アプリを再起動せず・公式接続を切らずに即時反映**。
+  - **バイナリ差分パッチ（`.wtdelta` / `WTDP0002`）**：ネイティブコード変更時は数十 KB ～ 2 MB の差分のみ取得（フル約 66 MB 比 **97%～99.9% 削減**）し、ローカルでミリ秒合成＆SHA-256 検証。更新再起動時は終了 Webhook を自動スキップしクラウド放置との競合を防止。
+  - **自動フォールバック**：対応パッチが無い場合や検証失敗時は自動でフル版 EXE ダウンロードに切り替え（GitHub / GH-Proxy 対応）。
+- 🏆 **コミュニティランキング Luck Index v2（Helper × Native 共同開発）**：`X-Wuwa-Schema: 2`（0–100 の幸運指数）に対応し、金・紫・青・緑のレア度内訳バーを表示。公開されるのはゲームニックネームと伏せ字 UID のみで、公式ログイン Token・Cuid・Cookie は一切送信しません。
+- 🔔 **汎用ライフサイクル Webhook / 通知（ServerChan 互換）**：ServerChan や互換 Bot・外部連携サービスへ `start` / `exit` / `chest`（宝箱開封通知） / `ping` を送信可能。URL は Windows DPAPI でローカル暗号化され、設定エクスポートには含まれません。
+- 🎯 **公式 WuwaTappo v1.0.6 完全対応**：中国版（CN）・グローバル版（Global）の独立セッション切替、公式ランダム着せ替え／入力連動ランダムスタンプ、DualSense ネイティブ入力に完全対応。
+
+---
+
+### 📦 ダウンロードと導入（v1.0.6.3）
+
+> [!NOTE]
+> 起動または更新前に、タスクバー通知領域（システムトレイ）から既存の WuwaTappo / 旧版 Helper を完全に終了してください。**Microsoft Edge WebView2 Runtime** が必要です。
+
+| 配布ファイル | 説明 | GitHub | GH-Proxy ミラー |
+| :--- | :--- | :---: | :---: |
+| **フル版 単体 EXE** | おすすめ：インストール不要、全機能・CN/Global・アプリ内更新対応 | [EXE を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3.exe) |
+| **軽量版 Lite EXE** | 基本補助（`+10000`・自動補充・自動宝箱開封・合成通知）のみ | [Lite を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Lite.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Lite.exe) |
+| **インストーラー Setup** | スタートメニュー／デスクトップショートカットを自動作成 | [Setup を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Setup.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Setup.exe) |
+| **ポータブル ZIP** | フル版 EXE・多言語 README・ドキュメント同梱 | [ZIP を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Portable.zip) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Portable.zip) |
+| **SHA-256 チェックサム** | 全配布ファイルの整合性検証用 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/SHA256SUMS.txt) | — |
+
+**任意テーマパック（v1.0.5.2 以降すべて共通・アプリ内「外観テーマ」から直接オンライン取得も可能）：**
+- [エイメス `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/aemeath.wttheme) · [ダーニャ `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/denia.wttheme) · [フローヴァ `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/phrolova.wttheme)
+
+> [過去の全リリース](https://github.com/Fantasicrap/Wuwatappo_Helper/releases) · [更新履歴 (CHANGELOG)](CHANGELOG.md) · [単独の日本語 README](README.ja.md)
+
+---
+
+### 🧩 フル版 vs Lite 版
+
+| エディション | 機能内容 |
+| :--- | :--- |
+| **フル版（Full）** | CN / Global 独立セッション、3言語対応、キーボード・コントローラー入力表示＆TXT 記録、マルチ管理・ルーム履歴・配置記憶、図鑑ローカル試着、所持品ロング画像シェア、3種テーマパック（エクソストライダー兵装／スノーフラッフ音楽プレーヤー／ラハイロイ・ブロック／フローヴァTV）、コミュニティランキング、Webhook 通知、設定バックアップ＆復元、3段階アプリ内更新 |
+| **軽量版（Lite）** | 公式機能に加え、ローカル `+10000`・自動補充・5秒遅延自動宝箱開封・同レア度／上位合成通知のみを搭載（コントローラーサービスやローカル HTTP サーバーを起動しない省リソース構成） |
+
+---
+
+### 🚀 主な機能
+
+- **クイック補助＆合成通知**：ローカルクリック `+10000`（連打防止付き）、残数 10,000 未満時の自動補充、宝箱解放 5 秒後の自動受取、重複 5 個（同レア度）／10 個（上位）合成通知。
+- **デスクトップ入力表示＆操作記録**：26キー・カスタマイズ可能な「鳴潮専用 9 キー」・コントローラー（Xbox / PS / Nintendo / 汎用 SDL3 ＆ キャリブレーション）・入力吹き出しの 4 モード。`Ctrl+Alt+F10` で記録開始／終了、APM サマリーコピーと TXT 出力に対応。
+- **マルチ管理＆ルーム履歴**：「自分のみ表示」ショートカット、個別表示／非表示、横並び／縦並び／カスタム位置記憶、アカウント別直近 100 件のルーム履歴（検索・メモ・ピン留め対応）。
+- **所持品シェア＆図鑑試着**：キャラクター・アクセサリー・スタンプ別にまとめたロング PNG 画像を出力（レア度円グラフ＆公式確率比較付き）。図鑑試着では未所持を含む外観と最大 6 枠のスタンプをローカルで自由に試着可能。
+- **外観テーマ＆専用演出**（各テーマでカスタムパネル背景設定・オンライン取得／アンインストールに対応）：
+  - **エイメス（Aemeath）**：ソフトピンク配色、装備時の「エクソストライダー兵装」随伴飛行／レーザー／大剣演出、カウンター星アイコンから開く「スノーフラッフ・プレーヤー」（ローカル音楽フォルダ・音量・リピート／シャッフル対応）。
+  - **ダーニャ（Denia）**：パールバイオレット配色、バースデーケーキ、虚質の手、擬態シャボン玉、切り紙人形の宝箱通知、独立ウィンドウのミニゲーム「ラハイロイ・ブロック」。
+  - **フローヴァ（Phrolova）**：彼岸クリムゾン配色、専用「フローヴァTV」（BE/HE 演出分岐・誓いの核ドロップ＆回収・キー別カスタムセリフ吹き出し）。
+- **設定バックアップ＆省メモリ運用**：ログイン情報を一切含まない設定 JSON のエクスポート／インポート、ローカルクリップボード専用 Token コピー、非表示時のオンデマンド省メモリ＆旧キャッシュ自動清掃。
+
+> **出力ファイルの保存先**：操作記録 TXT および所持品 PNG は WebView2 のダウンロード機能を利用するため、既定では Windows の「ダウンロード」フォルダ（`%USERPROFILE%\Downloads`）に保存されます。
+
+---
+
+### 🛠️ ソースからのビルド
+
+Windows 上で検証済みの公式 `WuwaTappo.exe` 1.0.6（SHA-256: `6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96`）、Node.js 22+、PowerShell、.NET Framework 4.x `csc.exe`、SDL3 3.4.18 x64、Inno Setup 6 を用いてビルドできます。詳細は [免責事項](DISCLAIMER.txt) および [サードパーティ表記](THIRD_PARTY_NOTICES.md) をご覧ください。
+
+</details>
+
+---
+
+<details>
+<summary><h2>🇺🇸 English（Click to expand / collapse）</h2></summary>
+
+> [!IMPORTANT]
+> **Free and open source. For entertainment only. The creators accept no liability for its use.**  
+> This is an unofficial Windows companion modification for WuwaTappo 1.0.6 and is not affiliated with KURO GAMES. Original executables, characters, accessories, emotes, and assets belong to their respective rights holders. If you paid for a copy, request a refund from the seller immediately.
+
+### ✨ What's New in v1.0.6.3
+
+- 🌐 **Full Trilingual UI (`简体中文` / `日本語` / `English`)**: Added complete **Japanese** support alongside Simplified Chinese and English across the first-launch picker, Settings → Language, official 1.0.6 menus, all Helper panels, Community Leaderboard, Webhook UI, theme interactions, Lahai-Roi Blocks mini-game, Global sign-in window, recording TXT exports, and Disclaimer.
+- ⚡ **Three-Tier In-App Update Engine (Zero-Restart Hot-UI + Binary Delta + Full Fallback)**:
+  - **Zero-Restart UI Hot-Update (`*-hotui-*.js`)**: Pure UI/JS updates download ~130 KB, verify GitHub's official SHA-256 digest, and reload the panel live **without closing the desktop pet or dropping your session**.
+  - **Incremental Binary Patch (`.wtdelta` / `WTDP0002`)**: Code/binary updates download a tiny block-copy + Deflate patch (tens of KB to ~2 MB instead of ~66 MB — **97%–99.9% bandwidth saved**), reconstruct the new EXE locally in milliseconds with strict SHA-256 verification, and skip the `exit` webhook during update restarts.
+  - **Seamless Full-EXE Fallback**: Automatically falls back to downloading the full executable whenever no matching patch exists or verification fails, supporting both GitHub and GH-Proxy mirrors.
+- 🏆 **Community Leaderboard — Luck Index v2 (Helper × Native)**: Co-developed by 核武柒 & Daniel_兔兔. Upgraded to `X-Wuwa-Schema: 2` (0–100 Luck Index) with a gold/purple/blue/green rarity count ratio bar. Only game nicknames and masked UIDs are shown publicly; official login tokens, Cuid, and cookies are never uploaded.
+- 🔔 **Open Lifecycle & Chest Webhook (ServerChan-Compatible)**: Enter a ServerChan (`sctapi.ftqq.com/...send`) or compatible third-party webhook URL to emit `start`, `exit`, `chest`, and `ping` events. URLs are encrypted locally via Windows DPAPI and excluded from config exports.
+- 🎯 **Full Official WuwaTappo v1.0.6 Support**: Isolated China (CN) and Global sessions, official random outfit & input-triggered random emote support, native DualSense input, and stale-session protection.
+
+---
+
+### 📦 Download & Installation (v1.0.6.3)
+
+> [!NOTE]
+> Exit WuwaTappo or any older Helper from the Windows system tray before launching or upgrading. Keep **Microsoft Edge WebView2 Runtime** installed.
+
+| Artifact | Description | GitHub | GH-Proxy Mirror |
+| :--- | :--- | :---: | :---: |
+| **Full Single-File EXE** | Recommended: portable single EXE with all features, CN/Global, and in-app updates | [Download EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3.exe) |
+| **Lite Single-File EXE** | Lightweight build with only quick actions (`+10000`, auto-refill, auto-chest, synthesis alerts) | [Download Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Lite.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Lite.exe) |
+| **Windows Setup Installer** | Standard installer with Start Menu / Desktop shortcuts and documentation | [Download Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Setup.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Setup.exe) |
+| **Portable ZIP** | Full EXE bundled with multilingual READMEs and full documentation | [Download ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Portable.zip) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Portable.zip) |
+| **SHA-256 Checksums** | Verify integrity of every release file | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/SHA256SUMS.txt) | — |
+
+**Optional Theme Packs (compatible across all v1.0.5.2+ releases; also downloadable directly inside Appearance themes):**
+- [Aemeath `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/aemeath.wttheme) · [Denia `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/denia.wttheme) · [Phrolova `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/phrolova.wttheme)
+
+> [All Releases](https://github.com/Fantasicrap/Wuwatappo_Helper/releases) · [Changelog](CHANGELOG.md) · [Standalone English README](README.en.md)
+
+---
+
+### 🧩 Full vs Lite Edition
+
+| Edition | Features |
+| :--- | :--- |
+| **Full** | Isolated CN / Global accounts, trilingual UI, keyboard & SDL3 controller displays + TXT recording, multiplayer room history & saved pet positions, local Collection previews, inventory sharing PNGs, 3 optional theme packs (Exostrider Armament, Snowfluff Player, Lahai-Roi Blocks, Phrolova TV), Community Leaderboard, ServerChan-compatible Webhook, settings backup/restore, and three-tier in-app updates |
+| **Lite** | Original pet plus local `+10000` top-up, optional automatic refill, 5-second delayed auto-chest claiming, and same-rarity / upgrade synthesis alerts — without running the controller service or local HTTP host |
+
+---
+
+### 🚀 Core Features
+
+- **Chests & Synthesis**: Auto-open chests 5 seconds after they unlock, plus independent switches for same-rarity (5 duplicates) and rarity-upgrade (10 duplicates) synthesis alerts.
+- **Input Display & Recording**: Switch between 26-letter QWERTY, customizable 9-key Wuthering Waves layout, SDL3 controller overlay (Xbox / PS / Nintendo / Generic with full calibration), or compact input bubbles. Press `Ctrl+Alt+F10` to record, copy APM summaries, and export TXT logs.
+- **Multiplayer & Room History**: Toggle self-only visibility, hide individual peers, arrange pets horizontally/vertically or keep custom positions, and search/note/pin up to 100 recent rooms per account.
+- **Inventory Sharing & Collection Previews**: Export grouped inventory PNGs with rarity breakdown charts vs official rates; preview any character, accessory, and 6-slot emote bar locally without modifying cloud state.
+- **Optional Themes**: Download, import, or uninstall `.wttheme` packs directly in Settings, each with custom panel backgrounds and asset credits:
+  - **Aemeath**: Soft pink palette, Exostrider Armament companion effects, and the Snowfluff music player (with local music folder persistence, volume, and repeat/shuffle modes).
+  - **Denia**: Pearl-violet palette, birthday cake, void hand, mimic bubbles, paper-figure chest alerts, and the standalone Lahai-Roi Blocks mini-game.
+  - **Phrolova**: Crimson palette, Phrolova TV (BE/HE branches, Oathbound Core drops, and custom key-bound dialogue bubbles).
+- **Backup, Local Token Copy & Low-Footprint Runtime**: Export/import local Helper preferences as JSON (strictly excluding sign-in credentials), copy the local login token directly to clipboard without uploading, and automatically unload hidden resources and prune outdated caches.
+
+> **Export Location**: Recorded TXT files and inventory PNGs save to WebView2's download folder (by default Windows **Downloads**, `%USERPROFILE%\Downloads`).
+
+---
+
+### 🛠️ Build from Source
+
+Requires Windows, Node.js 22+, PowerShell, .NET Framework 4.x `csc.exe`, verified official `WuwaTappo.exe` 1.0.6 (`SHA-256: 6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96`), SDL3 3.4.18 x64, and Inno Setup 6. See [Disclaimer](DISCLAIMER.txt) and [Third-Party Notices](THIRD_PARTY_NOTICES.md).
+
+</details>

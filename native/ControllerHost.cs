@@ -26,7 +26,7 @@ static class HelperHost {
  static string gameRuntime, gameProfile;
  static string regionFile, loginProfile, languageFile;
  static readonly object languageLock=new object();
- static volatile bool gameEnglish;
+ static volatile string gameLocale="zh";
  static volatile string nextRegion;
  static long regionSwitchUntil;
 #endif
@@ -216,12 +216,12 @@ static class HelperHost {
   status=404;body="{}";
 #endif
  }
- else if(!Lite&&(parts[1]=="/theme-packs/import"||parts[1]=="/denia-blocks/open"||parts[1]=="/denia-blocks/open?lang=en")){
+ else if(!Lite&&(parts[1]=="/theme-packs/import"||parts[1]=="/denia-blocks/open"||parts[1]=="/denia-blocks/open?lang=en"||parts[1]=="/denia-blocks/open?lang=ja"||parts[1]=="/denia-blocks/open?lang=jp")){
   if(!UpdateOrigin(origin)){status=403;body="{}";}
   else if(parts[0]!="POST"||!actionHeader){status=405;body="{}";}
   else if(parts[1]=="/theme-packs/import")body=Serializer().Serialize(ThemePackages.Pick());
 #if !HELPER_LITE
-  else {gameEnglish=parts[1].EndsWith("?lang=en",StringComparison.Ordinal);body=Serializer().Serialize(new { accepted = OpenDeniaGame() });}
+  else {gameLocale=parts[1].EndsWith("?lang=en",StringComparison.Ordinal)?"en":((parts[1].EndsWith("?lang=ja",StringComparison.Ordinal)||parts[1].EndsWith("?lang=jp",StringComparison.Ordinal))?"jp":"zh");body=Serializer().Serialize(new { accepted = OpenDeniaGame() });}
 #else
   else {status=404;body="{}";}
 #endif
@@ -247,7 +247,8 @@ static class HelperHost {
 #if HELPER_LITE
   return page;
 #else
-  return gameEnglish?page.Replace("<html lang=\"zh-CN\">","<html lang=\"en\">"):page;
+  string htmlLang=gameLocale=="en"?"en":(gameLocale=="jp"?"ja":"zh-CN");
+  return htmlLang=="zh-CN"?page:page.Replace("<html lang=\"zh-CN\">","<html lang=\""+htmlLang+"\">");
 #endif
  }
  static bool OpenDeniaGame(){
@@ -255,7 +256,7 @@ static class HelperHost {
   return false;
 #else
   return gameRuntime!=null&&ThemePackages.HasEffect("denia","blocks")&&DeniaGameWindow.Show(
-   "http://127.0.0.1:"+Port+"/denia-blocks",gameProfile,()=>Extract("WebView2Loader.dll",gameRuntime),gameEnglish);
+   "http://127.0.0.1:"+Port+"/denia-blocks",gameProfile,()=>Extract("WebView2Loader.dll",gameRuntime),gameLocale);
 #endif
  }
  static string RegionAction(string method,string path){
@@ -268,11 +269,13 @@ static class HelperHost {
     try {
      if(method=="GET"&&fields.Length==3){
       string locale=File.Exists(languageFile)?File.ReadAllText(languageFile).Trim():null;
-      return Serializer().Serialize(new {locale=locale=="zh"||locale=="en"?locale:null});
+      if(locale=="ja")locale="jp";
+      return Serializer().Serialize(new {locale=locale=="zh"||locale=="en"||locale=="jp"?locale:null});
      }
-     if(method=="POST"&&fields.Length==4&&(fields[3]=="zh"||fields[3]=="en")){
+     if(method=="POST"&&fields.Length==4&&(fields[3]=="zh"||fields[3]=="en"||fields[3]=="jp"||fields[3]=="ja")){
+      string normalized=fields[3]=="ja"?"jp":fields[3];
       string staged=languageFile+".tmp";
-      File.WriteAllText(staged,fields[3]);
+      File.WriteAllText(staged,normalized);
       if(File.Exists(languageFile))File.Replace(staged,languageFile,null);
       else File.Move(staged,languageFile);
       return "{\"accepted\":true}";
@@ -308,7 +311,7 @@ static class HelperHost {
 #endif
  }
  static string ReadResourceText(string name){using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))using(var r=new StreamReader(s,Encoding.UTF8))return r.ReadToEnd();}
- static string ResourceText(string name){return name=="controller-ui.js"?UiModule.Value:ReadResourceText(name);}
+ static string ResourceText(string name){return name=="controller-ui.js"?(HelperUpdate.HotUiContent??UiModule.Value):ReadResourceText(name);}
  const string GlobalDeltaResource="global/WuwaTappo.delta";
  static bool HasGlobalResource(){var asm=Assembly.GetExecutingAssembly();return asm.GetManifestResourceInfo(GlobalDeltaResource)!=null||asm.GetManifestResourceInfo("global/WuwaTappo.exe")!=null;}
  static string ExtractPayload(bool global,string folder){
@@ -428,7 +431,7 @@ static class HelperHost {
 #endif
  if(!probe&&!Lite){
 #if !HELPER_LITE
- HangBridge.NotifyDesktopExit();
+ if(!HelperUpdate.IsRestarting) HangBridge.NotifyDesktopExit();
 #endif
  HelperUpdate.Handoff();}return 0;
  }catch(Win32Exception ex){if(ElevationCancelled(ex)){if(!args.Contains("--probe"))MessageBox.Show("已取消 Windows 权限确认，桌宠未启动。需要使用时，请重新运行 Helper 并确认系统提示。","Wuwatappo Helper");return 3;}if(args.Contains("--probe")){Console.Error.WriteLine(ex.Message);return 1;}MessageBox.Show("启动失败："+ex.Message,"Wuwatappo Helper");return 1;}catch(Exception ex){if(args.Contains("--probe")){Console.Error.WriteLine(ex.Message);return 1;}MessageBox.Show("启动失败："+ex.Message,"Wuwatappo Helper");return 1;}finally{running=false;

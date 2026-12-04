@@ -206,8 +206,9 @@ static class GlobalSignInWindow
     static void Show(string id, string locale, string profile)
     {
         bool english = locale == "en";
+        bool japanese = locale == "jp" || locale == "ja";
         var workArea = Screen.FromPoint(Cursor.Position).WorkingArea;
-        using (var form = new Form { Text = english ? "Wuwatappo Helper · Global sign-in" : "Wuwatappo Helper · 国际服登录",
+        using (var form = new Form { Text = english ? "Wuwatappo Helper · Global sign-in" : (japanese ? "Wuwatappo Helper · グローバル版ログイン" : "Wuwatappo Helper · 国际服登录"),
             Width = 660, Height = 735, Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
             AutoScaleMode = AutoScaleMode.Dpi, StartPosition = FormStartPosition.Manual, Location = workArea.Location })
         using (var timeout = new System.Windows.Forms.Timer { Interval = 600000 })
@@ -216,8 +217,8 @@ static class GlobalSignInWindow
             var footer = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true,
                 FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(10, 3, 10, 3),
                 BackColor = Color.FromArgb(247, 241, 231) };
-            var help = new Button { Text = english ? "Sign-in help" : "登录帮助", AutoSize = true };
-            var retry = new Button { Text = english ? "Reload page" : "重新加载", AutoSize = true, Visible = false };
+            var help = new Button { Text = english ? "Sign-in help" : (japanese ? "ログインヘルプ" : "登录帮助"), AutoSize = true };
+            var retry = new Button { Text = english ? "Reload page" : (japanese ? "再読み込み" : "重新加载"), AutoSize = true, Visible = false };
             foreach (var button in new[] { help, retry })
             {
                 button.Font = SystemFonts.MessageBoxFont;
@@ -234,11 +235,15 @@ static class GlobalSignInWindow
             form.Load += (sender, args) => FitWindow(form, workArea, workArea);
             string googleNotice = english
                 ? "If Google rejects sign-in in this window, use an email linked to your KURO account in Helper, or sign in through the official Global client in your default browser."
-                : "如果 Google 拒绝在当前窗口登录，可以用已绑定库洛账号的邮箱登录 Helper，也可以在官方国际服客户端里通过默认浏览器登录。";
+                : (japanese
+                    ? "このウィンドウ内で Google ログインが拒否される場合は、KURO アカウントに連携済みのメールアドレスでログインするか、公式グローバル版クライアント経由で既定のブラウザからログインしてください。"
+                    : "如果 Google 拒绝在当前窗口登录，可以用已绑定库洛账号的邮箱登录 Helper，也可以在官方国际服客户端里通过默认浏览器登录。");
             help.Click += (sender, args) => MessageBox.Show(form,
                 (english
                     ? "If KURO shows 20003, make sure your network can reach KURO's login service, then click Sign in again.\n\n"
-                    : "库洛页面提示 20003 时，请确认当前网络可以访问库洛登录服务，再点「重新登录」。\n\n") + googleNotice,
+                    : (japanese
+                        ? "KURO ページに 20003 が表示された場合は、ネットワークが KURO ログインサービスへ接続可能か確認し、再度ログインをお試しください。\n\n"
+                        : "库洛页面提示 20003 时，请确认当前网络可以访问库洛登录服务，再点「重新登录」。\n\n")) + googleNotice,
                 form.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             form.FormClosed += (sender, args) => Finish(id, null);
             timeout.Tick += (sender, args) => form.Close();
@@ -292,7 +297,7 @@ static class GlobalSignInWindow
                     };
                     core.NavigationCompleted += (source, args) =>
                         retry.Visible = !args.IsSuccess && args.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled;
-                    string lang = english ? "en" : "zh-Hans";
+                    string lang = english ? "en" : (japanese ? "ja" : "zh-Hans");
                     string loginUrl = "https://" + LoginHost + "/login/?state=" + id + "&scheme=wuwa-buddy&lang=" + lang;
                     retry.Click += (source, args) => core.Navigate(loginUrl);
                     core.Navigate(loginUrl);

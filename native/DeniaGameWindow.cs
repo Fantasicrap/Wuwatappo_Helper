@@ -13,7 +13,12 @@ static class DeniaGameWindow
     static Form window;
     static bool starting;
 
-    internal static bool Show(string address, string profile, Action prepare, bool english)
+    static string WindowTitle(string locale)
+    {
+        return locale == "en" ? "Lahai-Roi Blocks" : (locale == "jp" || locale == "ja" ? "ラハイロイ・ブロック" : Title);
+    }
+
+    internal static bool Show(string address, string profile, Action prepare, string locale)
     {
         lock (Gate)
         {
@@ -29,7 +34,7 @@ static class DeniaGameWindow
                 catch (InvalidOperationException) { window = null; }
             }
             starting = true;
-            var thread = new Thread(() => Run(address, profile, prepare, english));
+            var thread = new Thread(() => Run(address, profile, prepare, locale));
             thread.IsBackground = true;
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
@@ -46,17 +51,22 @@ static class DeniaGameWindow
     }
 
     // Keep preparation outside the method which JIT-compiles WebView2 references.
-    static void Run(string address, string profile, Action prepare, bool english)
+    static void Run(string address, string profile, Action prepare, string locale)
     {
         try
         {
             prepare();
-            RunWebView(address, profile, english);
+            RunWebView(address, profile, locale);
         }
         catch (Exception error)
         {
-            MessageBox.Show((english?"Could not open the game. Check the Microsoft Edge WebView2 Runtime.\n":"无法打开小游戏窗口。请检查 Microsoft Edge WebView2 Runtime。\n") + error.Message,
-                english?"Lahai-Roi Blocks":Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            string openErr = locale == "en"
+                ? "Could not open the game. Check the Microsoft Edge WebView2 Runtime.\n"
+                : (locale == "jp" || locale == "ja"
+                    ? "ミニゲームウィンドウを開けませんでした。Microsoft Edge WebView2 Runtime をご確認ください。\n"
+                    : "无法打开小游戏窗口。请检查 Microsoft Edge WebView2 Runtime。\n");
+            MessageBox.Show(openErr + error.Message,
+                WindowTitle(locale), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         finally
         {
@@ -65,12 +75,12 @@ static class DeniaGameWindow
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    static void RunWebView(string address, string profile, bool english)
+    static void RunWebView(string address, string profile, string locale)
     {
         var bounds = Screen.FromPoint(Cursor.Position).WorkingArea;
         using (var form = new Form
         {
-            Text = english?"Lahai-Roi Blocks":Title, AutoScaleMode = AutoScaleMode.Dpi, MinimumSize = new Size(370, 465),
+            Text = WindowTitle(locale), AutoScaleMode = AutoScaleMode.Dpi, MinimumSize = new Size(370, 465),
             ClientSize = new Size(Math.Min(585, bounds.Width - 36), Math.Min(750, bounds.Height - 70)),
             StartPosition = FormStartPosition.Manual, BackColor = Color.FromArgb(242, 235, 247)
         })
@@ -111,7 +121,12 @@ static class DeniaGameWindow
                 catch (Exception error)
                 {
                     if (form.IsDisposed) return;
-                    MessageBox.Show(form, (english?"Could not load the local game.\n":"无法加载本地小游戏。\n") + error.Message, form.Text,
+                    string loadErr = locale == "en"
+                        ? "Could not load the local game.\n"
+                        : (locale == "jp" || locale == "ja"
+                            ? "ローカルミニゲームを読み込めませんでした。\n"
+                            : "无法加载本地小游戏。\n");
+                    MessageBox.Show(form, loadErr + error.Message, form.Text,
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     form.Close();
                 }

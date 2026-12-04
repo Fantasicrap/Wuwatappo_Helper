@@ -7,15 +7,15 @@ const __wtRegionUi = (() => {
   const sheet=document.createElement('style');
   sheet.id='wt-global-login-css';
   sheet.textContent=`
-.wt-global-login:lang(en){padding:12px;box-sizing:border-box;align-items:safe center;overflow:auto}
-.wt-global-login:lang(en) .login-dialog-card{width:500px;height:auto;min-height:276px;flex:none}
-.wt-global-login:lang(en) .login-dialog-logo{width:min(334px,calc(100% - 136px))}
-.wt-global-login:lang(en) .login-select-content{position:relative;inset:auto;display:grid;justify-items:center;gap:18px;padding:124px 22px 34px}
-.wt-global-login:lang(en) :is(.login-select-tip,.login-select-actions,.login-passport-status){position:static;transform:none;min-width:0;white-space:normal;overflow-wrap:anywhere}
-.wt-global-login:lang(en) .login-select-tip{width:min(100%,361px);line-height:1.35}
-.wt-global-login:lang(en) .login-select-actions{width:min(100%,270px);gap:10px}
-.wt-global-login:lang(en) .login-dialog-button--passport{box-sizing:border-box;display:grid;place-items:center;width:100%;min-height:44px;height:auto;padding:7px 14px 10px;font-size:18px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
-.wt-global-login:lang(en) .login-passport-status{width:100%}
+.wt-global-login:is(:lang(en),:lang(ja)){padding:12px;box-sizing:border-box;align-items:safe center;overflow:auto}
+.wt-global-login:is(:lang(en),:lang(ja)) .login-dialog-card{width:500px;height:auto;min-height:276px;flex:none}
+.wt-global-login:is(:lang(en),:lang(ja)) .login-dialog-logo{width:min(334px,calc(100% - 136px))}
+.wt-global-login:is(:lang(en),:lang(ja)) .login-select-content{position:relative;inset:auto;display:grid;justify-items:center;gap:18px;padding:124px 22px 34px}
+.wt-global-login:is(:lang(en),:lang(ja)) :is(.login-select-tip,.login-select-actions,.login-passport-status){position:static;transform:none;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.wt-global-login:is(:lang(en),:lang(ja)) .login-select-tip{width:min(100%,361px);line-height:1.35}
+.wt-global-login:is(:lang(en),:lang(ja)) .login-select-actions{width:min(100%,270px);gap:10px}
+.wt-global-login:is(:lang(en),:lang(ja)) .login-dialog-button--passport{box-sizing:border-box;display:grid;place-items:center;width:100%;min-height:44px;height:auto;padding:7px 14px 10px;font-size:18px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.wt-global-login:is(:lang(en),:lang(ja)) .login-passport-status{width:100%}
 `;
   document.head.append(sheet);
  }
@@ -52,7 +52,8 @@ const __wtRegionUi = (() => {
   const bytes=crypto.getRandomValues(new Uint8Array(16));
   const state=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
   const path='/region/auth/';
-  const language=__wtLocale.read()==='en'?'en':'zh';
+  const currentLang=__wtLocale.read();
+  const language=currentLang==='en'?'en':(currentLang==='jp'?'jp':'zh');
   if(!(await request(path+'open/'+state+'/'+language,'POST')).accepted)throw Error('Official sign-in window unavailable');
   const expires=Date.now()+600000;
   while(Date.now()<expires){

@@ -81,7 +81,7 @@ export const helperDenia = (() => {
 § .wt-denia-cake:focus-visible{outline:2px solid #7659a1;outline-offset:2px;border-radius:8px}
 § .wt-denia-cake canvas{display:block;width:100%;height:auto;pointer-events:none}
 § .wt-denia-line{position:absolute;top:9%;right:4%;max-width:49%;box-sizing:border-box;padding:3% 4%;border:1px solid #b19aca;border-radius:13px 13px 5px 13px;background:#faf3ffee;color:#54396f;box-shadow:0 2px 6px #684a902f;font:600 clamp(8px,calc(var(--pet-base-size,200px)*.055),16px)/1.25 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere;text-align:center;z-index:14;pointer-events:none}
-§[lang=en] .wt-denia-line{text-wrap:balance}
+§:is([lang=en],[lang=ja]) .wt-denia-line{text-wrap:balance}
 § .wt-denia-messenger{position:absolute;top:50%;left:50%;width:clamp(22px,calc(var(--pet-base-size,200px)*.23),54px);aspect-ratio:1;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #38224db3);pointer-events:none;z-index:2}
 § .wt-denia-knock{position:absolute;top:50%;left:50%;width:12px;aspect-ratio:1;border:1.5px solid #fff1b5;border-radius:50%;box-shadow:0 0 4px #ffecc5;pointer-events:none;z-index:1}
 § .wt-denia-dialogue{display:grid;gap:5px;margin:7px 0;padding:8px 0;border-block:1px solid var(--wt-ui-divider)}

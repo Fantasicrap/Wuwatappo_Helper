@@ -76,16 +76,37 @@ function mountDownloadSource(root,change){
 }
 
 export function mountHelperUpdate(publish,quit){
- let stopped=false,timer,revision=0,saving=false,saveFailed=false;
+ let stopped=false,timer,revision=0,saving=false,saveFailed=false,activeUiRev=null,delegate=null,reloading=false;
  const sourceUi=mountDownloadSource(window.document?.getElementById('wt-us'),setSource);
  const failed=()=>({state:'error',message:'检查更新失败。请确认正在运行完整 Helper，也可以前往 GitHub 下载。'});
  const active=status=>['checking','downloading','applying'].includes(status.state);
+ async function hotReload(nextRev){
+  if(reloading||stopped)return;
+  reloading=true;stopped=true;clearTimeout(timer);
+  try{
+   sourceUi?.remove();
+   const mod=await import('http://127.0.0.1:48642/ui.js?v='+encodeURIComponent(String(nextRev)));
+   if(typeof mod?.mountHelperUpdate==='function'){
+    delegate=mod.mountHelperUpdate(publish,quit);
+   }
+  }catch(err){
+   console.warn('[wt-hot-ui] live reload failed:',err);
+  }
+ }
  async function refresh(){
   clearTimeout(timer);
   const current=++revision;
   let status;
   try{status=await updateRequest('status')}catch{status=failed()}
   if(stopped||current!==revision)return;
+  if(typeof status.uiRevision==='number'){
+   if(activeUiRev===null)activeUiRev=status.uiRevision;
+   else if(status.uiRevision>activeUiRev){
+    publish(status);
+    await hotReload(status.uiRevision);
+    return;
+   }
+  }
   const prog=formatUpdateProgress(status);
   publish(prog?{...status,message:(globalThis.__wtTranslate?.(status.message)||status.message)+' ('+prog.label+')'}:status);
   if(sourceUi){
@@ -106,6 +127,7 @@ export function mountHelperUpdate(publish,quit){
  refresh();
  return {
   async click(status){
+   if(delegate)return delegate.click(status);
    if(saving)return;
    try{
     if(status.state==='ready')await installHelperUpdate(quit);
@@ -114,10 +136,14 @@ export function mountHelperUpdate(publish,quit){
    }catch{if(!stopped)publish(failed())}
   },
   async open(){
+   if(delegate)return delegate.open();
    try{if((await updateRequest('release',true)).accepted)return}catch{}
    window.open('https://github.com/Fantasicrap/Wuwatappo_Helper/releases','_blank','noopener,noreferrer');
   },
-  stop(){stopped=true;clearTimeout(timer);sourceUi?.remove()}
+  stop(){
+   if(delegate){delegate.stop();delegate=null;return}
+   stopped=true;clearTimeout(timer);sourceUi?.remove();
+  }
  };
 }
 

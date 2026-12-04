@@ -39,3 +39,26 @@ This unofficial Helper is not affiliated with Wuwa Tappo's creators or rights ho
 Inventory images are generated from the current account's inventory. The Helper does not automatically upload or share them. Follow applicable laws when using the project.
 
 Read this notice before confirming. Closing the window or choosing Exit cancels startup.
+
+--- JA ---
+
+Wuwatappo_Helper 利用規約・免責事項
+
+GitHub プロジェクト：https://github.com/Fantasicrap/Wuwatappo_Helper
+
+本 Helper プラグインは完全オープンソース・無料で提供されており、購入・有料アクティベーション・有料アンロックは一切不要です。
+万が一いずれかの経路で有料購入された場合は、直ちに販売元へ返金を申請してください。
+
+娯楽目的での利用に限定され、制作者は一切の責任を負いません。
+
+デスクトップマスコット「WuwaTappo」を制作された KURO GAMES 公式様、ならびに PR #4 の貢献者・共同制作者 DanielToyama 氏をはじめ、PR 提出・共同制作・不具合報告・テストにご協力くださったすべてのユーザーの皆様に感謝申し上げます。
+貢献者ページ：https://github.com/DanielToyama
+PR #4：https://github.com/Fantasicrap/Wuwatappo_Helper/pull/4
+
+本プロジェクトは非公式の補助改変版であり、WuwaTappo の原作者および関連権利者とは一切の公式関係がありません。
+オリジナルプログラム、名称、キャラクター、アクセサリー、スタンプ、背景およびその他素材の権利は各権利者に帰属します。
+ご自身の判断と責任においてご利用ください。将来の公式アップデートへの対応や、ローカル状態変更のサーバー側受理は保証いたしません。
+所持品シェア画像機能は現在のアカウントの所持品のみを出力するものであり、画像を自動アップロードまたは外部送信することはありません。
+違法・規約違反行為への使用はご遠慮ください。
+
+続行前に上記内容をご確認ください。同意するとデスクトップマスコットを起動します。ウィンドウを閉じるか「終了」を選択すると起動をキャンセルします。

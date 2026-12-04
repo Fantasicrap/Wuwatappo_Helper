@@ -74,6 +74,17 @@ static class CacheCleanup
         foreach (string dir in Directory.GetDirectories(updateRoot))
         {
             var info = new DirectoryInfo(dir);
+            if (String.Equals(info.Name, "hot-ui", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (string hotDir in Directory.GetDirectories(info.FullName))
+                {
+                    var hotInfo = new DirectoryInfo(hotDir);
+                    Version hotVer;
+                    if (Version.TryParse(hotInfo.Name, out hotVer) && hotVer != currentVersion && TryDeleteDirectory(hotInfo.FullName))
+                        removed++;
+                }
+                continue;
+            }
             var match = UpdateFolder.Match(info.Name);
             Version parsed;
             if (!match.Success || !Version.TryParse(match.Groups[1].Value, out parsed)) continue;

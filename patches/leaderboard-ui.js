@@ -1,4 +1,5 @@
 const wtHostBase='http://127.0.0.1:48642';
+const wtTr=s=>globalThis.__wtTranslate?.(s)||s;
 
 async function wtHostJson(path,body){
  const init={method:body===undefined?'GET':'POST',headers:{'X-Wuwa-Action':'1'},cache:'no-store'};
@@ -257,17 +258,17 @@ function wtOpenBoardModal(doc,initialRegion){
    const data=await wtHostJson('/leaderboard/boards?board='+encodeURIComponent(board)+'&region='+encodeURIComponent(region));
    if(!data||data.ok===false){metaLine.textContent=(data&&data.error)||'榜单加载失败';return}
    const entries=Array.isArray(data.entries)?data.entries:[];
-   metaLine.textContent=(data.seasonId?('赛季 '+data.seasonId+' · '):'')+'共 '+(data.total||entries.length)+' 人上榜'+(data.updatedAt?(' · 更新 '+String(data.updatedAt).slice(0,19).replace('T',' ')):'');
+   metaLine.textContent=(data.seasonId?(wtTr('赛季 '+data.seasonId)+' · '):'')+wtTr('共 '+(data.total||entries.length)+' 人上榜')+(data.updatedAt?(' · '+wtTr('更新 ')+String(data.updatedAt).slice(0,19).replace('T',' ')):'');
    if(data.self){
     selfRow.style.display='block';
     const s=data.self;
-    const rankTxt=s.rank?('第 '+s.rank+' 名'):'未入榜（样本不足）';
+    const rankTxt=s.rank?wtTr('第 '+s.rank+' 名'):wtTr('未入榜（样本不足）');
     const scoreTxt=board==='luck'
-     ? ('欧气指数 '+(s.luckIndex!=null?s.luckIndex:s.score)+(s.rawAverage!=null?' (均权 '+s.rawAverage+')':'')+' · '+(s.chestCount||0)+' 箱')
-     : ('收集 '+s.score+'% · '+(s.ownedCount||0)+' 件');
+     ? (wtTr('欧气指数 '+(s.luckIndex!=null?s.luckIndex:s.score))+(s.rawAverage!=null?' ('+wtTr('均权 '+s.rawAverage)+')':'')+' · '+wtTr((s.chestCount||0)+' 箱'))
+     : (wtTr('收集 '+s.score+'%')+' · '+wtTr((s.ownedCount||0)+' 件'));
     selfRow.replaceChildren();
     const selfTxt=doc.createElement('div');
-    selfTxt.textContent='我的排名：'+rankTxt+' · '+(s.nickname||'')+' ('+(s.maskedUid||'')+') · '+scoreTxt;
+    selfTxt.textContent=wtTr('我的排名：')+rankTxt+' · '+(s.nickname||'')+' ('+(s.maskedUid||'')+') · '+scoreTxt;
     selfRow.append(selfTxt);
     if(board==='luck'&&s.rarityCounts){
      const rc=s.rarityCounts;
@@ -276,7 +277,7 @@ function wtOpenBoardModal(doc,initialRegion){
      const bar=makeRarityBar(rc,false);
      if(bar){bar.style.width='90px';sub.append(bar)}
      const lbl=doc.createElement('span');
-     lbl.textContent='金 '+(rc.epic||0)+' · 紫 '+(rc.rare||0)+' · 蓝 '+(rc.uncommon||0)+' · 绿 '+(rc.common||0);
+     lbl.textContent=wtTr('金 '+(rc.epic||0)+' · 紫 '+(rc.rare||0)+' · 蓝 '+(rc.uncommon||0)+' · 绿 '+(rc.common||0));
      sub.append(lbl);
      selfRow.append(sub);
     }
@@ -289,11 +290,11 @@ function wtOpenBoardModal(doc,initialRegion){
     const row=doc.createElement('div');
     row.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:12px;border-bottom:1px dashed var(--wt-ui-divider,#ead7bf)'+(item.isSelf?';background:var(--wt-ui-field,#fff5e4);font-weight:600':'');
     const r=doc.createElement('span');r.style.cssText='width:34px;flex:none;font-variant-numeric:tabular-nums';r.textContent='#'+item.rank;
-    const n=doc.createElement('span');n.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';n.textContent=(item.nickname||'漂泊者')+' ('+(item.maskedUid||'')+')';
+    const n=doc.createElement('span');n.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';n.textContent=(item.nickname||wtTr('漂泊者'))+' ('+(item.maskedUid||'')+')';
     const sc=doc.createElement('span');sc.style.cssText='flex:none;font-variant-numeric:tabular-nums';
     sc.textContent=board==='luck'
-     ? ((item.luckIndex!=null?item.luckIndex:item.score)+'分 · '+(item.chestCount||0)+'箱')
-     : (item.score+'% ('+(item.ownedCount||0)+'件)');
+     ? (wtTr((item.luckIndex!=null?item.luckIndex:item.score)+'分')+' · '+wtTr((item.chestCount||0)+'箱'))
+     : (item.score+'% ('+wtTr((item.ownedCount||0)+'件')+')');
     row.append(r,n);
     if(board==='luck'&&item.rarityCounts){
      const bar=makeRarityBar(item.rarityCounts,false);
@@ -445,13 +446,13 @@ export function mountLeaderboardAndHang(root){
   lbBadge.textContent=paused?'已暂停':(st.risk==='risk_pending'?'待复核':'参与中');
   const self=st.self||{};
   const infoParts=[];
-  infoParts.push((st.nickname||'漂泊者')+' ('+(st.maskedUid||'')+')');
-  infoParts.push('赛季 '+(st.seasonId||''));
-  infoParts.push('本月开箱 '+(self.chestCount!=null?self.chestCount:(st.localChestCount||0))+' 次');
-  if(self.collectionCount>0)infoParts.push('收集度 '+self.collectionPercent+'%');
-  else if(st.localCollectionCount>0)infoParts.push('本地图鉴 '+st.localCollectionCount+' 件');
-  if(self.luckIndex!=null)infoParts.push('欧气指数 '+self.luckIndex);
-  else if(self.luckScore!=null)infoParts.push('欧气分 '+self.luckScore);
+  infoParts.push((st.nickname||wtTr('漂泊者'))+' ('+(st.maskedUid||'')+')');
+  infoParts.push(wtTr('赛季 '+(st.seasonId||'')));
+  infoParts.push(wtTr('本月开箱 '+(self.chestCount!=null?self.chestCount:(st.localChestCount||0))+' 次'));
+  if(self.collectionCount>0)infoParts.push(wtTr('收集度 '+self.collectionPercent+'%'));
+  else if(st.localCollectionCount>0)infoParts.push(wtTr('本地图鉴 '+st.localCollectionCount+' 件'));
+  if(self.luckIndex!=null)infoParts.push(wtTr('欧气指数 '+self.luckIndex));
+  else if(self.luckScore!=null)infoParts.push(wtTr('欧气分 '+self.luckScore));
   lbBody.textContent=infoParts.join(' · ');
   if(st.lastError)lbOut.textContent=st.lastError;
   if(!paused&&!st.localCollectionCount&&!(self.collectionCount>0)){

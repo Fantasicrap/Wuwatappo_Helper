@@ -372,9 +372,12 @@ function groupSettings(source){
  return source.slice(0,panelCall.start)+content+source.slice(panelCall.end);
 }
 if(v105){
- const localeCode=read('helper-locale.js').replace('__WT_LOCALE_MESSAGES__',JSON.stringify(readText('helper-en.txt'))).replace('__WT_LOCALE_ENDPOINT__',JSON.stringify(lite?null:'http://127.0.0.1:48642/region/language'));
+ const localeCode=read('helper-locale.js')
+  .replace('__WT_LOCALE_MESSAGES__',JSON.stringify(readText('helper-en.txt')))
+  .replace('__WT_LOCALE_MESSAGES_JP__',JSON.stringify(readText('helper-jp.txt')))
+  .replace('__WT_LOCALE_ENDPOINT__',JSON.stringify(lite?null:'http://127.0.0.1:48642/region/language'));
  common=editFunction(common,'getInitialAppLocale',()=>localeCode+'\nfunction getInitialAppLocale(){return __wtLocale.read()}');
- common=common.replace(/GLOBAL_LOCALE_OPTIONS=\[[^\]]+\]/,'GLOBAL_LOCALE_OPTIONS=[{locale:"zh",label:"简体中文"},{locale:"en",label:"English"}]');
+ common=common.replace(/GLOBAL_LOCALE_OPTIONS=\[[^\]]+\]/,'GLOBAL_LOCALE_OPTIONS=[{locale:"zh",label:"简体中文"},{locale:"en",label:"English"},{locale:"jp",label:"日本語"}]');
  common=editFunction(common,'setAppLocale',source=>once(source,'emitSettingsLocale(e)}','emitSettingsLocale(e);return __wtLocale.remember(e)}'));
  common=once(common,'i18n=createI18n({legacy:!1,locale:initialLocale,messages});','i18n=createI18n({legacy:!1,locale:initialLocale,messages});\nconst __wtSetDocumentLocale=__wtLocale.install(document,initialLocale);watch(()=>i18n.global.locale.value,__wtSetDocumentLocale);globalThis.__wtTranslate=value=>__wtLocale.translate(value,i18n.global.locale.value);\n');
  common+='\nglobalThis.__wtLaunchLanguage={restore:__wtLocale.restore,current:()=>i18n.global.locale.value,select:setAppLocale,apply:locale=>{applyAppLocaleLocally(locale);return emitSettingsLocale(locale).catch(console.warn)}};\n';

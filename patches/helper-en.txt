@@ -660,3 +660,84 @@ A/D 或 ←/→ 移动　R 或 ↑ 旋转|A/D or ←/→: Move · R or ↑: Rota
 复制摘要失败，请使用导出 TXT|Could not copy summary. Use Export TXT instead.
 次按键|presses
 平均节奏：|Average pace:
+社区第三方排行榜|Community Leaderboard (3rd-party)
+数据来自社区第三方收集，不代表库洛官方数据。仅展示游戏昵称与遮罩 UID。|Community-collected third-party data (not official KURO GAMES data). Only game nicknames and masked UIDs are shown.
+欧气榜|Luck Board
+收集榜|Collection Board
+国服 (cn)|China (CN)
+国际服 (global)|Global
+正在加载榜单…|Loading leaderboard…
+榜单加载失败|Failed to load leaderboard
+未入榜（样本不足）|Unranked (insufficient samples)
+我的排名：|My rank: 
+更新 |Updated 
+暂无上榜数据|No ranked entries yet
+漂泊者|Rover
+社区排行榜（第三方）|Community Leaderboard (3rd-party)
+数据来自社区第三方收集，不代表库洛官方数据|Community-collected third-party data; not affiliated with KURO GAMES
+高级：自定义排行榜服务地址|Advanced: Custom leaderboard server URL
+保存|Save
+登录 Token 工具|Login Token Tool
+仅复制到本机剪贴板，绝不上传；请勿将 Token 泄露给陌生人|Copied to local clipboard only, never uploaded. Keep your token private.
+一键复制 Token|Copy Token
+未检测到登录 Token，请先登录账号并等待状态刷新后再试。|No login token detected. Sign in and wait for status refresh, then try again.
+已复制当前账号登录 Token 到剪贴板（请注意保密）。|Copied current account login token to clipboard (keep it private).
+复制失败，请重试。|Copy failed. Try again.
+生命周期 Webhook / 推送（兼容 ServerChan）|Lifecycle Webhook / Push (ServerChan-compatible)
+可选：填入 ServerChan（sctapi.ftqq.com/...send）或兼容该格式的 Webhook 链接，在桌宠启停时发送通知或联动外部服务。链接使用本机 DPAPI 加密保存，不随配置导出。|Optional: Enter a ServerChan (sctapi.ftqq.com/...send) or compatible Webhook URL to notify or integrate external services on start/exit/chest events. Encrypted locally with Windows DPAPI and excluded from backups.
+粘贴推送 URL（支持 {event} 占位符）|Paste Webhook URL (supports {event} placeholder)
+粘贴推送 URL（如 ServerChan 或自定义 Webhook）|Paste Webhook URL (e.g. ServerChan or custom Webhook)
+保存链接|Save URL
+启动时推送 (start)|Push on start (start)
+退出时推送 (exit)|Push on exit (exit)
+开箱时推送 (chest)|Push on chest (chest)
+发送测试 (ping)|Send test (ping)
+清除链接|Clear URL
+未连接|Disconnected
+无法连接 Helper 排行榜宿主服务。|Could not connect to the Helper leaderboard host service.
+未登录|Not signed in
+请先登录 Tappo 账号，登录后将自动识别身份。|Sign in to your WuwaTappo account first; your identity will be detected automatically.
+未绑定角色|No character bound
+当前账号尚未绑定游戏角色（UID=0），暂不能参与排行榜。|No in-game character bound (UID=0). Cannot join the leaderboard yet.
+已关闭|Disabled
+已隐藏排行榜参与（不联网、不记录开箱账本）。|Leaderboard disabled (no network calls, no chest ledger recorded).
+重新启用排行榜|Re-enable leaderboard
+已同意并启用社区排行榜。|Community leaderboard enabled.
+未参与|Not opted in
+参与将收集：Tappo ID、游戏 UID（公开时仅显示遮罩值）、区服、昵称、图鉴拥有数据与本月开箱记录；绝不上传官方登录 token、Cuid、设备标识或 Cookie。可随时暂停或退出。|Opting in syncs your Tappo ID, masked in-game UID, region, nickname, collection count and monthly chest drops. Official login tokens, Cuid, device IDs and cookies are never uploaded. Pause or withdraw anytime.
+同意并参与|Agree & Join
+已启用社区排行榜。|Community leaderboard enabled.
+暂不参与|Not now
+已暂不参与，随时可在此重新启用。|Declined. You can re-enable it here anytime.
+已暂停|Paused
+待复核|Under review
+参与中|Active
+查看榜单|View Boards
+立即同步|Sync Now
+正在同步…|Syncing…
+同步失败|Sync failed
+同步成功|Synced
+恢复同步|Resume Sync
+暂停同步|Pause Sync
+已恢复同步|Sync resumed
+已暂停上传|Sync paused
+退出排行榜|Withdraw
+已退出排行榜并清除本地账本|Withdrew from leaderboard and cleared local ledger
+推送已开启|Push enabled
+已配置(未开启)|Configured (off)
+未配置|Not configured
+已使用 DPAPI 加密保存推送地址。|Webhook URL saved with local DPAPI encryption.
+留空则完全关闭，不会发送任何请求。|Leave empty to disable completely (zero network requests).
+服务地址已保存|Server URL saved
+请先粘贴推送地址，或点击「清除链接」|Paste a Webhook URL first, or click Clear URL.
+保存失败|Save failed
+正在发送测试推送…|Sending test push…
+测试失败|Test failed
+离线|Offline
+已清除推送地址|Webhook URL cleared
+未读取到登录凭据|Login credentials unavailable
+背包返回空列表|Empty inventory response
+增量补丁校验失败。|Incremental patch verification failed.
+补丁合成后的 Helper 校验失败。|Reconstructed Helper verification failed.
+前端热更新文件 SHA-256 校验失败。|UI hot-update SHA-256 verification failed.
+前端热更新脚本结构无效。|Invalid UI hot-update script format.

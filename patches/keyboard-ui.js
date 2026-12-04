@@ -7,7 +7,7 @@ const __wtKeyboardUi=(()=>{
  const css=`
 .wt-input-ui[hidden]{display:none!important}
 .wt-input-bubble{position:absolute;left:22%;top:43%;transform:translate(-50%,-50%);max-width:42%;box-sizing:border-box;padding:3px 7px;border:1px solid #bf966f;border-radius:12px;background:#fff5e4;color:#805639;font:600 clamp(10px,calc(var(--pet-base-size,200px) * .075),18px)/1.35 "Microsoft YaHei",sans-serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;box-shadow:0 2px 3px #70442722;z-index:14}
-:root[lang=en] .wt-input-bubble{padding-inline:clamp(4px,calc(var(--pet-base-size,200px) * .035),8px);font-size:clamp(8px,calc(var(--pet-base-size,200px) * .065),17px);text-wrap:balance}
+:root:is([lang=en],[lang=ja]) .wt-input-bubble{padding-inline:clamp(4px,calc(var(--pet-base-size,200px) * .035),8px);font-size:clamp(8px,calc(var(--pet-base-size,200px) * .065),17px);text-wrap:balance}
 .wt-input-bubble:after{content:'';position:absolute;width:5px;height:5px;bottom:-4px;left:65%;background:inherit;border-right:1px solid #bf966f;border-bottom:1px solid #bf966f;transform:rotate(45deg)}
 .cat-stack[data-wt-input-bubbles] .wt-phrolova-speech{left:auto!important;right:2%;max-width:47%!important}
 .cat-stack[data-wt-input-bubbles] .wt-phrolova-speech>i{left:24%!important}
