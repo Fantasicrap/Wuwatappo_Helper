@@ -123,7 +123,12 @@ static class HelperUpdate
         return data != null && data.TryGetValue(key, out value) ? value : null;
     }
 
-    static Release SelectRelease(object payload, Version current, Version upstream, Version effectiveCurrent = null)
+    static Release SelectRelease(object payload, Version current, Version upstream)
+    {
+        return SelectReleaseWithActive(payload, current, upstream, null);
+    }
+
+    static Release SelectReleaseWithActive(object payload, Version current, Version upstream, Version effectiveCurrent)
     {
         var rows = payload as object[];
         if (rows == null) throw new InvalidDataException("GitHub 发布清单格式异常。");
@@ -350,7 +355,7 @@ static class HelperUpdate
             }
             autoCheck = startup;
             var activeVer = EffectiveCurrent;
-            var release = SelectRelease(ReadJson(new Uri("https://api.github.com/repos/" + Repo + "/releases?per_page=30")), Current, upstream, activeVer);
+            var release = SelectReleaseWithActive(ReadJson(new Uri("https://api.github.com/repos/" + Repo + "/releases?per_page=30")), Current, upstream, activeVer);
             if (release == null)
             {
                 if (ahead) Remember(CheckedPath, upstream.ToString());
@@ -364,7 +369,7 @@ static class HelperUpdate
                 return;
             }
             bool usedPatch;
-            var file = StageRelease(release, Path.Combine(Folder, "v" + release.Version), preferMirror, FetchAsset, out usedPatch);
+            var file = StageReleaseWithPatch(release, Path.Combine(Folder, "v" + release.Version), preferMirror, FetchAsset, out usedPatch);
             if (ahead) Remember(CheckedPath, upstream.ToString());
             lock (Gate)
             {
@@ -419,7 +424,13 @@ static class HelperUpdate
         }
     }
 
-    static string StageRelease(Release release, string stage, bool preferMirror, Action<Uri, string, long> fetch, out bool usedPatch)
+    static string StageRelease(Release release, string stage, bool preferMirror, Action<Uri, string, long> fetch)
+    {
+        bool unused;
+        return StageReleaseWithPatch(release, stage, preferMirror, fetch, out unused);
+    }
+
+    static string StageReleaseWithPatch(Release release, string stage, bool preferMirror, Action<Uri, string, long> fetch, out bool usedPatch)
     {
         usedPatch = false;
         Directory.CreateDirectory(stage);

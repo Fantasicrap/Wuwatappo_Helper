@@ -22,6 +22,48 @@ static class HelperHost {
 #endif
  const int DefaultPort=48642; static int Port=DefaultPort; static volatile bool running=true; static long lastRequest=-10000; static readonly object gate=new object(); static readonly Queue<Frame> history=new Queue<Frame>(); static long sequence; static string error=""; static readonly Stopwatch clock=Stopwatch.StartNew(); static readonly Dictionary<uint,Device> devices=new Dictionary<uint,Device>();
  static readonly Lazy<string> UiModule=new Lazy<string>(()=>ReadResourceText("controller-ui.js"));
+ static readonly object uiBytesLock=new object();
+ static byte[] cachedUiBytes;
+ static int cachedUiRev=-1;
+ [DllImport("kernel32")] static extern bool SetProcessWorkingSetSize(IntPtr process,IntPtr minSize,IntPtr maxSize);
+ static byte[] GetUiBytes(){
+  int rev=HelperUpdate.UiRevision;
+  lock(uiBytesLock){
+   if(cachedUiBytes!=null&&cachedUiRev==rev)return cachedUiBytes;
+   cachedUiBytes=Encoding.UTF8.GetBytes(ResourceText("controller-ui.js"));
+   cachedUiRev=rev;
+   return cachedUiBytes;
+  }
+ }
+ static void TrimWorkingSetAsync(){
+  ThreadPool.QueueUserWorkItem(_=>{
+   try{
+    Thread.Sleep(1800);
+    System.Runtime.GCSettings.LargeObjectHeapCompactionMode=System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+    GC.Collect(2,GCCollectionMode.Forced,true);
+    GC.WaitForPendingFinalizers();
+    SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle,(IntPtr)(-1),(IntPtr)(-1));
+   }catch{}
+  });
+ }
+ static bool CanWriteDirectory(string dir){
+  try{
+   if(String.IsNullOrEmpty(dir)||!Directory.Exists(dir))return false;
+   string testFile=Path.Combine(dir,".wt-probe-"+Guid.NewGuid().ToString("N")+".tmp");
+   using(new FileStream(testFile,FileMode.CreateNew,FileAccess.Write,FileShare.None,1,FileOptions.DeleteOnClose)){}
+   return true;
+  }catch{return false;}
+ }
+ static string ResolveRuntimeRoot(string helperData,bool isolatedProbe){
+  if(isolatedProbe)return Path.Combine(helperData,"runtime");
+  try{
+   string exePath=Assembly.GetExecutingAssembly().Location;
+   string exeDir=Path.GetDirectoryName(exePath);
+   if(String.Equals(Path.GetFileName(exePath),"Wuwatappo_Helper.exe",StringComparison.OrdinalIgnoreCase)&&CanWriteDirectory(exeDir))
+    return Path.Combine(exeDir,"runtime");
+  }catch{}
+  return Path.Combine(helperData,"runtime");
+ }
 #if !HELPER_LITE
  static string gameRuntime, gameProfile;
  static string regionFile, loginProfile, languageFile;
@@ -238,7 +280,7 @@ static class HelperHost {
  else if(parts[0]=="POST"&&updateHeader){bool accepted;
  switch(parts[1]){case "/update/check":accepted=HelperUpdate.Start(false);break;case "/update/install":accepted=HelperUpdate.RequestInstall();break;case "/update/cancel":accepted=HelperUpdate.CancelInstall();break;case "/update/release":accepted=HelperUpdate.OpenRelease();break;case "/update/source/github":accepted=HelperUpdate.SetDownloadSource("github");break;case "/update/source/gh-proxy":accepted=HelperUpdate.SetDownloadSource("gh-proxy");break;default:accepted=false;status=404;break;}
  body=Serializer().Serialize(new {accepted});}else{status=405;body="{}";}}
- else if(parts[0]!="GET"){status=405;body="{}";}else if(parts[1].Split('?')[0]=="/ui.js"){type="text/javascript; charset=utf-8";body=ResourceText("controller-ui.js");}else if(parts[1].StartsWith("/mouse?after=")){long after;if(!long.TryParse(parts[1].Substring(13),out after)){status=400;body="{}";}else body=Serializer().Serialize(MouseCapture.Snapshot(after));}else if(parts[1]=="/health")body=Serializer().Serialize(new {version=HelperUpdate.Current.ToString(),protocol=1,backend="SDL3",error=error});else if(parts[1].StartsWith("/state?after=")){long after;if(!long.TryParse(parts[1].Substring(13),out after)){status=400;body="{}";}else{Interlocked.Exchange(ref lastRequest,clock.ElapsedMilliseconds);lock(gate){body=Serializer().Serialize(new {protocol=1,seq=sequence,ms=clock.ElapsedMilliseconds,error=error,gap=history.Count>0&&after>0&&after<history.Peek().seq-1,frames=history.Where(f=>f.seq>after).ToArray()});}}}else{status=404;body="{}";}
+ else if(parts[0]!="GET"){status=405;body="{}";}else if(parts[1].Split('?')[0]=="/ui.js"){byte[] uiBytes=GetUiBytes();string uiHeaders="HTTP/1.1 200 Response\r\nContent-Type: text/javascript; charset=utf-8\r\nContent-Length: "+uiBytes.Length+"\r\nCache-Control: no-store\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n";if(OriginAllowed(origin)&&origin!="")uiHeaders+="Access-Control-Allow-Origin: "+origin+"\r\nVary: Origin\r\nAccess-Control-Allow-Methods: GET, "+(UpdateOrigin(origin)?"POST, ":"")+"OPTIONS\r\n"+(UpdateOrigin(origin)?"Access-Control-Allow-Headers: Content-Type, X-Wuwa-Update, X-Wuwa-Action, Range\r\n":"Access-Control-Allow-Headers: Range\r\n")+"Access-Control-Allow-Private-Network: true\r\n";byte[] uiHead=Encoding.ASCII.GetBytes(uiHeaders+"\r\n");stream.Write(uiHead,0,uiHead.Length);stream.Write(uiBytes,0,uiBytes.Length);return;}else if(parts[1].StartsWith("/mouse?after=")){long after;if(!long.TryParse(parts[1].Substring(13),out after)){status=400;body="{}";}else body=Serializer().Serialize(MouseCapture.Snapshot(after));}else if(parts[1]=="/health")body=Serializer().Serialize(new {version=HelperUpdate.Current.ToString(),protocol=1,backend="SDL3",error=error});else if(parts[1].StartsWith("/state?after=")){long after;if(!long.TryParse(parts[1].Substring(13),out after)){status=400;body="{}";}else{Interlocked.Exchange(ref lastRequest,clock.ElapsedMilliseconds);lock(gate){body=Serializer().Serialize(new {protocol=1,seq=sequence,ms=clock.ElapsedMilliseconds,error=error,gap=history.Count>0&&after>0&&after<history.Peek().seq-1,frames=history.Where(f=>f.seq>after).ToArray()});}}}else{status=404;body="{}";}
  byte[] bytes=Encoding.UTF8.GetBytes(body);string headers="HTTP/1.1 "+status+" Response\r\nContent-Type: "+type+"\r\nContent-Length: "+bytes.Length+"\r\nCache-Control: no-store\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\n";
  if(status==200&&type.StartsWith("text/html",StringComparison.Ordinal))headers+="X-Frame-Options: DENY\r\n";
  if(OriginAllowed(origin)&&origin!="")headers+="Access-Control-Allow-Origin: "+origin+"\r\nVary: Origin\r\nAccess-Control-Allow-Methods: GET, "+(UpdateOrigin(origin)?"POST, ":"")+"OPTIONS\r\n"+(UpdateOrigin(origin)?"Access-Control-Allow-Headers: Content-Type, X-Wuwa-Update, X-Wuwa-Action, Range\r\n":"Access-Control-Allow-Headers: Range\r\n")+"Access-Control-Allow-Private-Network: true\r\n";byte[] head=Encoding.ASCII.GetBytes(headers+"\r\n");stream.Write(head,0,head.Length);stream.Write(bytes,0,bytes.Length);}catch{}}}
@@ -384,7 +426,8 @@ static class HelperHost {
  loginProfile=Path.Combine(helperData,"global-sign-in");
 #endif
  string runtimeId=ResourceText("runtime-id").Trim();
- string folder=Path.Combine(helperData,"runtime",runtimeId+(isGlobal?"-global":""));Directory.CreateDirectory(folder);
+ string runtimeRoot=ResolveRuntimeRoot(helperData,isolatedProbe);
+ string folder=Path.Combine(runtimeRoot,runtimeId+(isGlobal?"-global":""));Directory.CreateDirectory(folder);
  string payload=ExtractPayload(isGlobal,folder);if(!Lite){
  Extract("SDL3.dll",folder);Extract("SDL3-LICENSE.txt",folder);SetDllDirectory(folder);
  ThemePackages.Initialize(Path.Combine(helperData,"themes"));
@@ -398,14 +441,14 @@ static class HelperHost {
  listener=new TcpListener(IPAddress.Loopback,Port);listener.Start();var server=new Thread(()=>Serve(listener));server.IsBackground=true;server.Start();
  ev=Marshal.AllocHGlobal(256);
  }
- if(!probe){if(!Lite){HelperUpdate.Start(true);MouseCapture.Start();
-#if !HELPER_LITE
- HangBridge.NotifyDesktopStart();
-#endif
- }
+ if(!probe){if(!Lite){HelperUpdate.Start(true);MouseCapture.Start();}
  child=StartDesktop(payload,folder,helperData);
  if(child!=null){
-  CacheCleanup.StartAsync(helperData,runtimeId,HelperUpdate.Current);
+#if !HELPER_LITE
+  if(!Lite)ThreadPool.QueueUserWorkItem(_=>HangBridge.NotifyDesktopStart());
+#endif
+  CacheCleanup.StartAsync(helperData,runtimeId,HelperUpdate.Current,runtimeRoot);
+  TrimWorkingSetAsync();
   if(!Lite&&!args.Contains(HelperAutostart.LaunchArgument))
    ThreadPool.QueueUserWorkItem(_=>HelperAutostart.Refresh(true));
  }
@@ -418,7 +461,7 @@ static class HelperHost {
  if(type==0x606||type==0x654){if(devices.TryGetValue(id,out device)){Close(device);devices.Remove(id);if(active)Publish(at);}continue;}
  if(type==0x605||type==0x653||type==0x655){if(type==0x655&&devices.TryGetValue(id,out device)){Close(device);devices.Remove(id);if(active)Publish(at);}Refresh();if(active)Publish(at);continue;}
  if(devices.TryGetValue(id,out device)&&ApplyInput(device.state,ev)&&active)Publish(at);}
- if(drained<256){foreach(var device in devices.Values)device.state=Read(device);Publish(clock.ElapsedMilliseconds);}}Thread.Sleep(active?16:150);}
+ if(drained<256){foreach(var device in devices.Values)device.state=Read(device);Publish(clock.ElapsedMilliseconds);}}Thread.Sleep(active?16:300);}
 #if !HELPER_LITE
  string selected=nextRegion;
  if(!probe&&selected!=null&&clock.ElapsedMilliseconds<=Interlocked.Read(ref regionSwitchUntil)&&(selected=="global")!=isGlobal){

@@ -9,18 +9,22 @@ $compilerFile = (Resolve-Path -LiteralPath $IsccPath).Path
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
 & (Join-Path $PSScriptRoot 'test-icon.ps1') -DistributionDirectory $distDir -IncludeInstaller
 $portableDir = Join-Path $distDir 'portable/Wuwatappo_Helper'
+if (Test-Path -LiteralPath $portableDir) { Remove-Item -LiteralPath $portableDir -Recurse -Force }
 New-Item -ItemType Directory -Path $portableDir -Force | Out-Null
-Get-ChildItem -LiteralPath $portableDir -File -Filter 'Wuwatappo_Helper*.exe' | ForEach-Object { Remove-Item -LiteralPath $_.FullName }
-$exeName="Wuwatappo_Helper-$helperVersion.exe"
+$exeName = "Wuwatappo_Helper-$helperVersion.exe"
 Copy-Item -LiteralPath (Join-Path $distDir $exeName) -Destination $portableDir -Force
-foreach ($name in @('README.md','README.en.md','README.ja.md','DISCLAIMER.txt','THIRD_PARTY_NOTICES.md')) { Copy-Item -LiteralPath (Join-Path $repoRoot $name) -Destination $portableDir -Force }
-foreach ($doc in @('使用说明.md','手柄使用说明.md','库存稀有度.md','i弗TV.md','图鉴试装.md','HE动画方案.md','联机位置记忆.md')) { Copy-Item -LiteralPath (Join-Path $repoRoot ('docs/'+$doc)) -Destination $portableDir -Force }
-New-Item -ItemType Directory -Path (Join-Path $portableDir 'docs') -Force | Out-Null
-Get-ChildItem -LiteralPath (Join-Path $repoRoot 'docs') -File -Exclude '播放器滚动与鼠标路由交接.md' | Copy-Item -Destination (Join-Path $portableDir 'docs') -Force
+foreach ($name in @('README.md','README.ja.md','README.en.md','DISCLAIMER.txt','THIRD_PARTY_NOTICES.md')) {
+    Copy-Item -LiteralPath (Join-Path $repoRoot $name) -Destination $portableDir -Force
+}
 New-Item -ItemType Directory -Path (Join-Path $portableDir 'licenses') -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $repoRoot 'licenses/SDL3-LICENSE.txt') -Destination (Join-Path $portableDir 'licenses') -Force
-Compress-Archive -LiteralPath $portableDir -DestinationPath (Join-Path $distDir "Wuwatappo_Helper-$helperVersion-Portable.zip") -Force
+$zipPath = Join-Path $distDir "Wuwatappo_Helper-$helperVersion-Portable.zip"
+if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+Compress-Archive -LiteralPath $portableDir -DestinationPath $zipPath -Force
 $releaseNames = @($exeName,"Wuwatappo_Helper-$helperVersion-Lite.exe","Wuwatappo_Helper-$helperVersion-Setup.exe","Wuwatappo_Helper-$helperVersion-Portable.zip")
+foreach ($extra in @(Get-ChildItem -LiteralPath $distDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "Wuwatappo_Helper-$helperVersion-from-*.wtdelta" -or $_.Name -like "Wuwatappo_Helper-$helperVersion-hotui-for-*.js" } | Sort-Object Name)) {
+    $releaseNames += $extra.Name
+}
 if ([version]$helperVersion -ge [version]'1.0.5.2') {
     $releaseNames += @('aemeath.wttheme','denia.wttheme','phrolova.wttheme')
 }

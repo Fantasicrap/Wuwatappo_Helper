@@ -5,10 +5,14 @@ const __wtLocale = (() => {
   const divider = row.indexOf('|');
   return divider > 0 ? [row.slice(0, divider), row.slice(divider + 1)] : ['', ''];
  }).filter(([k]) => k));
- const tables = {
-  en: parseTable(__WT_LOCALE_MESSAGES__),
-  jp: parseTable(__WT_LOCALE_MESSAGES_JP__)
+ const rawByLocale = {
+  en: __WT_LOCALE_MESSAGES__,
+  jp: __WT_LOCALE_MESSAGES_JP__
  };
+ const tables = {};
+ function getTable(lang) {
+  return tables[lang] || (rawByLocale[lang] ? (tables[lang] = parseTable(rawByLocale[lang])) : null);
+ }
  const formatsByLocale = {
   en: [
    [/^缚誓之核 (\d+\/5)(?: · (.*))?$/, (_, count, status) => 'Oathbound Core ' + count + (status ? ' · ' + translate(status, 'en') : '')],
@@ -212,7 +216,8 @@ const __wtLocale = (() => {
   const lang = normalize(locale);
   if ((lang !== 'en' && lang !== 'jp') || typeof value !== 'string') return value;
   const words = value.trim();
-  const table = tables[lang];
+  if (!words) return value;
+  const table = getTable(lang);
   const match = table && table.get(words);
   if (match) return value.replace(words, () => match);
   const formats = formatsByLocale[lang] || [];
@@ -264,15 +269,28 @@ const __wtLocale = (() => {
     else inspect(change.target);
    }
   });
+  let observing = false;
   function setLanguage(next) {
    const norm = normalize(next);
    const chosen = valid(norm) ? norm : 'zh';
+   const hadNonZh = locale === 'en' || locale === 'jp';
    locale = chosen;
    doc.documentElement.lang = chosen === 'en' ? 'en' : (chosen === 'jp' ? 'ja' : 'zh-CN');
-   tree(doc.documentElement);
+   if (chosen === 'en' || chosen === 'jp') {
+    tree(doc.documentElement);
+    if (!observing) {
+     observer.observe(doc.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: names });
+     observing = true;
+    }
+   } else {
+    if (observing) {
+     observer.disconnect();
+     observing = false;
+    }
+    if (hadNonZh) tree(doc.documentElement);
+   }
   }
   setLanguage(locale);
-  observer.observe(doc.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: names });
   return setLanguage;
  }
  return { read, translate, install, restore, remember };

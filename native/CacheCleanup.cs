@@ -10,17 +10,51 @@ static class CacheCleanup
     static readonly Regex RuntimeFolder = new Regex(@"^(\d+\.\d+\.\d+\.\d+-[0-9a-f]{12})(?:-global)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex UpdateFolder = new Regex(@"^v(\d+\.\d+\.\d+\.\d+)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    internal static void StartAsync(string helperData, string activeRuntimeId, Version currentVersion)
+    internal static void StartAsync(string helperData, string activeRuntimeId, Version currentVersion, string activeRuntimeRoot = null)
     {
         ThreadPool.QueueUserWorkItem(_ =>
         {
             try
             {
-                CleanRuntime(Path.Combine(helperData, "runtime"), activeRuntimeId, 1);
+                string defaultRuntimeRoot = Path.Combine(helperData, "runtime");
+                string primaryRoot = String.IsNullOrWhiteSpace(activeRuntimeRoot) ? defaultRuntimeRoot : activeRuntimeRoot;
+                CleanRuntime(primaryRoot, activeRuntimeId, 0);
+                if (!String.Equals(Path.GetFullPath(primaryRoot), Path.GetFullPath(defaultRuntimeRoot), StringComparison.OrdinalIgnoreCase))
+                {
+                    CleanRuntime(defaultRuntimeRoot, "", 0);
+                    string appDir = Path.GetDirectoryName(Path.GetFullPath(primaryRoot));
+                    if (!String.IsNullOrEmpty(appDir))
+                        CleanBackups(Path.Combine(appDir, "Helper-backup"), 1);
+                }
                 CleanUpdates(Path.Combine(helperData, "update"), currentVersion);
+                CleanLegacyLeftovers(helperData);
             }
             catch { }
         });
+    }
+
+    static void CleanLegacyLeftovers(string helperData)
+    {
+        if (String.IsNullOrWhiteSpace(helperData) || !Directory.Exists(helperData)) return;
+        TryDeleteDirectory(Path.Combine(helperData, "player-webview"));
+        foreach (string obsolete in new[] { "hang-bridge.json", "webview-upload-beta.txt" })
+        {
+            string file = Path.Combine(helperData, obsolete);
+            try { if (File.Exists(file)) File.Delete(file); } catch { }
+        }
+    }
+
+    internal static int CleanBackups(string backupRoot, int keepNewest = 1)
+    {
+        if (String.IsNullOrWhiteSpace(backupRoot) || !Directory.Exists(backupRoot)) return 0;
+        var dirs = Directory.GetDirectories(backupRoot)
+            .Select(d => new DirectoryInfo(d))
+            .OrderByDescending(d => d.LastWriteTimeUtc)
+            .Skip(Math.Max(0, keepNewest));
+        int removed = 0;
+        foreach (var dir in dirs)
+            if (TryDeleteDirectory(dir.FullName)) removed++;
+        return removed;
     }
 
     static bool TryDeleteDirectory(string path)

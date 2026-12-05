@@ -109,7 +109,16 @@ static class HelperAutostart
         }
         if (!String.IsNullOrWhiteSpace(arguments) || !file.Equals("WuwaTappo.exe", StringComparison.OrdinalIgnoreCase)) return null;
         string folder = Path.GetDirectoryName(Path.GetFullPath(path));
-        if (!String.Equals(Path.GetDirectoryName(folder), Path.GetFullPath(runtimeRoot), StringComparison.OrdinalIgnoreCase)) return null;
+        string parent = Path.GetDirectoryName(folder);
+        string localRuntime = null;
+        try
+        {
+            string exeDir = Path.GetDirectoryName(Path.GetFullPath(Launcher.Location));
+            if (!String.IsNullOrEmpty(exeDir)) localRuntime = Path.Combine(exeDir, "runtime");
+        }
+        catch { }
+        if (!String.Equals(parent, Path.GetFullPath(runtimeRoot), StringComparison.OrdinalIgnoreCase) &&
+            (localRuntime == null || !String.Equals(parent, localRuntime, StringComparison.OrdinalIgnoreCase))) return null;
         match = RuntimeName.Match(Path.GetFileName(folder));
         return match.Success && Version.TryParse(match.Groups[1].Value, out version) ? version : null;
     }

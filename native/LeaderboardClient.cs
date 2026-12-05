@@ -22,7 +22,7 @@ static class LeaderboardClient
     static string configPath = "";
     static string statePath = "";
     static string ledgerPath = "";
-    static string clientVersion = "1.0.6.3";
+    static string clientVersion = "1.0.6.4";
 
     static ConfigData cfg = new ConfigData();
     static StateData state = new StateData();
@@ -182,7 +182,24 @@ static class LeaderboardClient
             if (state.boards == null) state.boards = new Dictionary<string, BoardCache>(StringComparer.OrdinalIgnoreCase);
             ledger = LoadJson<LedgerData>(ledgerPath) ?? new LedgerData();
             if (ledger.accounts == null) ledger.accounts = new Dictionary<string, List<ChestEvent>>(StringComparer.OrdinalIgnoreCase);
+            PruneStaleLedgerEvents();
         }
+    }
+
+    static void PruneStaleLedgerEvents()
+    {
+        // Keep current season plus a 7-day timezone safety margin; drop older months so ledger.json stays tiny.
+        long cutoff = LocalSeasonStartMs() - 7L * 86400000L;
+        bool changed = false;
+        foreach (var kv in ledger.accounts.ToList())
+        {
+            var list = kv.Value;
+            if (list == null || list.Count == 0) continue;
+            int before = list.Count;
+            list.RemoveAll(ev => ev == null || ev.tsMs < cutoff);
+            if (list.Count != before) changed = true;
+        }
+        if (changed) SaveJson(ledgerPath, ledger);
     }
 
     static T LoadJson<T>(string path) where T : class

@@ -5,7 +5,7 @@
   #define OutputDir "..\dist"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.0.4.5"
+  #define AppVersion "1.0.6.4"
 #endif
 
 [Setup]
@@ -31,9 +31,8 @@ OutputBaseFilename=Wuwatappo_Helper-{#AppVersion}-Setup
 SetupIconFile={#SourceDir}\host-build\application.ico
 UninstallDisplayIcon={app}\Wuwatappo_Helper.exe
 LicenseFile=..\DISCLAIMER.txt
-InfoAfterFile=..\docs\使用说明.md
 SetupLogging=yes
-CloseApplications=yes
+CloseApplications=no
 RestartApplications=no
 Uninstallable=not IsPackageTest
 CreateUninstallRegKey=not IsPackageTest
@@ -47,26 +46,14 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: unchecked; 
 [Files]
 Source: "{#SourceDir}\Wuwatappo_Helper-{#AppVersion}.exe"; DestDir: "{app}"; DestName: "Wuwatappo_Helper.exe"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\README.en.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.ja.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\README.en.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\DISCLAIMER.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\使用说明.md"; DestDir: "{app}"; Flags: ignoreversion
-
-Source: "..\docs\库存稀有度.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\手柄使用说明.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\i弗TV.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\图鉴试装.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\HE动画方案.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\联机位置记忆.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\按需运行优化说明.md"; DestDir: "{app}\docs"; Flags: ignoreversion
-Source: "..\docs\内存优化测试说明.md"; DestDir: "{app}\docs"; Flags: ignoreversion
-Source: "..\docs\*"; DestDir: "{app}\docs"; Excludes: "按需运行优化说明.md,内存优化测试说明.md,播放器滚动与鼠标路由交接.md"; Flags: ignoreversion
 Source: "..\licenses\SDL3-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Wuwatappo_Helper"; Filename: "{app}\Wuwatappo_Helper.exe"; Check: not IsPackageTest
-Name: "{group}\使用说明"; Filename: "{app}\使用说明.md"; Check: not IsPackageTest
 Name: "{autodesktop}\Wuwatappo_Helper"; Filename: "{app}\Wuwatappo_Helper.exe"; Tasks: desktopicon; Check: not IsPackageTest
 
 [Run]
@@ -78,33 +65,106 @@ begin
   Result := ExpandConstant('{param:PACKAGE_TEST|0}') = '1';
 end;
 
-function PetIsRunning: Boolean;
-var Locator, Service, Processes: Variant;
+function QueryRunningPets: Variant;
+var Locator, Service: Variant;
 begin
   Locator := CreateOleObject('WbemScripting.SWbemLocator');
   Service := Locator.ConnectServer('.', 'root\cimv2');
-  Processes := Service.ExecQuery('SELECT ProcessId FROM Win32_Process WHERE Name="Wuwatappo_Helper.exe" OR Name="WuwaTappo.exe"');
+  Result := Service.ExecQuery('SELECT ProcessId, Name FROM Win32_Process WHERE (Name LIKE "Wuwatappo_Helper%.exe" AND NOT Name LIKE "%Setup%") OR Name="WuwaTappo.exe"');
+end;
+
+function PetIsRunning: Boolean;
+var Processes: Variant;
+begin
+  Processes := QueryRunningPets;
   Result := Processes.Count > 0;
 end;
 
-function InitializeSetup: Boolean;
-var ResultCode, Attempts: Integer;
+procedure KillMatchingPets(ForceKill: Boolean);
+var Processes, Proc: Variant;
+    I, Pid, ResultCode: Integer;
+    TaskKill, Args: String;
+begin
+  TaskKill := ExpandConstant('{sys}\taskkill.exe');
+  Processes := QueryRunningPets;
+  for I := 0 to Processes.Count - 1 do begin
+    Proc := Processes.ItemIndex(I);
+    Pid := Proc.ProcessId;
+    if ForceKill then
+      Args := '/F /T /PID ' + IntToStr(Pid)
+    else
+      Args := '/PID ' + IntToStr(Pid);
+    Exec(TaskKill, Args, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  end;
+end;
+
+function StopRunningPets(PromptText: String; Interactive: Boolean): Boolean;
+var Attempts: Integer;
 begin
   Result := True;
-  if IsPackageTest then exit;
   try
     if not PetIsRunning then exit;
-    if MsgBox('检测到 Wuwatappo Helper 或 WuwaTappo 正在运行。安装前需要关闭程序，是否现在尝试关闭？', mbConfirmation, MB_YESNO) <> IDYES then begin Result := False; exit; end;
-    Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM Wuwatappo_Helper.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-    Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM WuwaTappo.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    if Interactive and (PromptText <> '') then begin
+      if MsgBox(PromptText, mbConfirmation, MB_YESNO) <> IDYES then begin
+        Result := False;
+        exit;
+      end;
+    end;
+    // Step 1: Try graceful termination by exact PID first
+    KillMatchingPets(False);
+    for Attempts := 1 to 2 do begin
+      if not PetIsRunning then exit;
+      Sleep(600);
+    end;
+    // Step 2: Force-kill hidden host and tray-resident child processes by exact PID
+    KillMatchingPets(True);
     for Attempts := 1 to 5 do begin
       if not PetIsRunning then exit;
-      Sleep(1000);
+      Sleep(500);
     end;
-    MsgBox('无法自动关闭正在运行的程序。请从托盘退出，必要时以管理员身份关闭，然后重新运行安装包。', mbError, MB_OK);
+    if Interactive then
+      MsgBox('无法自动关闭正在运行的桌宠进程。请从托盘或任务管理器结束后重试。', mbError, MB_OK);
     Result := False;
   except
-    MsgBox('无法检查程序是否正在运行。请退出 Wuwatappo 后重新运行安装包。', mbError, MB_OK);
+    if Interactive then
+      MsgBox('无法检查程序运行状态。请先手动退出桌宠后重试。', mbError, MB_OK);
     Result := False;
   end;
+end;
+
+function InitializeSetup: Boolean;
+begin
+  if IsPackageTest then begin
+    Result := True;
+    exit;
+  end;
+  Result := StopRunningPets('检测到 Wuwatappo Helper 或 WuwaTappo 正在运行。安装前需要关闭旧进程，是否现在自动关闭？', not WizardSilent);
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  try
+    if not PetIsRunning then exit;
+    Result := StopRunningPets('检测到 Wuwatappo Helper 或 WuwaTappo 正在运行。卸载前需要先结束进程，是否现在自动关闭？', not UninstallSilent);
+  except
+    Result := True;
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var ResultCode: Integer;
+    AppDir, HelperData: String;
+begin
+  if CurUninstallStep <> usPostUninstall then exit;
+  AppDir := ExpandConstant('{app}');
+  HelperData := ExpandConstant('{localappdata}\Wuwatappo_Helper');
+  // Clean extracted runtime binaries, update staging, and installer backups
+  DelTree(AppDir + '\runtime', True, True, True);
+  DelTree(AppDir + '\Helper-backup', True, True, True);
+  DelTree(HelperData + '\runtime', True, True, True);
+  DelTree(HelperData + '\update', True, True, True);
+  // Best-effort cleanup of non-elevated autostart task if managed
+  Exec(ExpandConstant('{sys}\schtasks.exe'), '/Delete /TN "\WuwaTappo\ElevatedAutostart" /F', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  RemoveDir(AppDir);
 end;

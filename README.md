@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.3"><img src="https://img.shields.io/badge/Release-v1.0.6.3-orange?style=flat-square" alt="Release v1.0.6.3"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.4"><img src="https://img.shields.io/badge/Release-v1.0.6.4-orange?style=flat-square" alt="Release v1.0.6.4"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6"></a>
   <a href="DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Changelog-更新记录-6f42c1?style=flat-square" alt="Changelog"></a>
@@ -25,8 +25,9 @@
 
 ---
 
-## ✨ v1.0.6.3 重点更新
+## ✨ v1.0.6.4 重点更新
 
+- 🪶 **极致轻量架构与安装/卸载重构（v1.0.6.4 新增）**：统一 Setup 安装目录与 `runtime/` 实际运行路径，修复卸载残留进程并自动清理释放缓存与自启任务；精简安装包冗余检验文档；闲置键鼠定时器零唤醒、中文模式零词表内存分配与 DOM 监听休眠、宿主物理工作集自动瘦身，并立即清理过期运行库节省磁盘空间。
 - 🌐 **三语完整支持（简体中文 / 日本語 / English）**：首次启动与「设置 → 程序与更新 → 显示语言」现已完整支持 **日本語**，无缝衔接官方 1.0.6 原生日语界面，覆盖全部 Helper 控件、排行榜、Webhook、主题互动台词、拉海洛方块小游戏、国际服登录窗口、录制 TXT 与免责说明。
 - ⚡ **三层智能更新引擎（免重启热更 + 增量补丁 + 整包兜底）**：
   - **前端免重启热更新（`*-hotui-*.js`）**：纯界面/前端脚本更新仅约百 KB，下载校验后原地重载，**不关桌宠、不断线、零重启生效**。
@@ -38,21 +39,21 @@
 
 ---
 
-## 📦 下载与安装（v1.0.6.3）
+## 📦 下载与安装（v1.0.6.4）
 
 > [!NOTE]
 > 启动或升级前，请先从 Windows 系统托盘完全退出正在运行的 WuwaTappo 或旧版 Helper，并确保系统保留 **Microsoft Edge WebView2 Runtime**。
 
 | 发行文件 | 说明 | GitHub 下载 | GH-Proxy 备用 |
 | :--- | :--- | :---: | :---: |
-| **完整版单文件 EXE** | 推荐：免安装单文件，含国服/国际服、全部功能与在线更新 | [下载 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3.exe) |
-| **轻量版 Lite EXE** | 仅保留基础辅助（`+10000`、低保、自动开箱、合成提醒） | [下载 Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Lite.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Lite.exe) |
-| **标准安装程序 Setup** | 自动创建开始菜单/桌面快捷方式与文档目录 | [下载 Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Setup.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Setup.exe) |
-| **绿色便携压缩包** | 含完整版单文件、多语言 README 与全套使用文档 | [下载 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Portable.zip) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/Wuwatappo_Helper-1.0.6.3-Portable.zip) |
-| **SHA-256 校验清单** | 核验全部发布文件完整性 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/SHA256SUMS.txt) | — |
+| **完整版单文件 EXE** | 推荐：免安装单文件，含国服/国际服、全部功能与在线更新 | [下载 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4.exe) |
+| **轻量版 Lite EXE** | 仅保留基础辅助（`+10000`、低保、自动开箱、合成提醒） | [下载 Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Lite.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Lite.exe) |
+| **标准安装程序 Setup** | 自动创建开始菜单/桌面快捷方式与文档目录 | [下载 Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Setup.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Setup.exe) |
+| **绿色便携压缩包** | 含完整版单文件、多语言 README 与全套使用文档 | [下载 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Portable.zip) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Portable.zip) |
+| **SHA-256 校验清单** | 核验全部发布文件完整性 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/SHA256SUMS.txt) | — |
 
 **可选主题包（所有 v1.0.5.2+ 版本通用，也可在完整版「外观主题」内直接在线下载）：**  
-[爱弥斯 `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/aemeath.wttheme) · [达妮娅 `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/denia.wttheme) · [弗洛洛 `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.3/phrolova.wttheme)
+[爱弥斯 `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/aemeath.wttheme) · [达妮娅 `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/denia.wttheme) · [弗洛洛 `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/phrolova.wttheme)
 
 > 查看 [全部历史版本](https://github.com/Fantasicrap/Wuwatappo_Helper/releases) · [完整更新记录](CHANGELOG.md) · [详细使用说明](docs/使用说明.md)
 
