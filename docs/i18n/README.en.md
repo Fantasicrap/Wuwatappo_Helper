@@ -1,0 +1,119 @@
+<div align="center">
+
+# Wuwatappo_Helper
+
+**Free & Open-Source Windows Companion for WuwaTappo v1.0.6**
+
+<p>
+  <a href="../../README.md"><img src="https://img.shields.io/badge/🇨🇳_简体中文-切换-555555?style=for-the-badge" alt="简体中文"></a>
+  <a href="README.ja.md"><img src="https://img.shields.io/badge/🇯🇵_日本語-切り替え-555555?style=for-the-badge" alt="日本語"></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/🇺🇸_English-Active-2ea44f?style=for-the-badge" alt="English"></a>
+</p>
+
+<p>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.4"><img src="https://img.shields.io/badge/Release-v1.0.6.4-orange?style=flat-square" alt="Release v1.0.6.4"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6"></a>
+  <a href="../../DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
+  <a href="../README.md"><img src="https://img.shields.io/badge/Docs-Hub-0969da?style=flat-square" alt="Docs"></a>
+  <a href="../../ARCHITECTURE.md"><img src="https://img.shields.io/badge/Architecture-Overview-1f883d?style=flat-square" alt="Architecture"></a>
+  <a href="../../CHANGELOG.md"><img src="https://img.shields.io/badge/Changelog-History-6f42c1?style=flat-square" alt="Changelog"></a>
+</p>
+
+</div>
+
+> [!IMPORTANT]
+> **Free and open source. For entertainment only. The creators accept no liability for its use.**  
+> This is an unofficial Windows companion modification for WuwaTappo 1.0.6 and is not affiliated with KURO GAMES. Original executables, characters, accessories, emotes, and assets belong to their respective rights holders. If you paid for a copy, request a refund from the seller immediately.
+
+---
+
+## ✨ What's New in v1.0.6.4
+
+- 🪶 **Resource Optimization & Clean Installer Overhaul (v1.0.6.4)**: Unified Setup installation directory with runtime extraction path, added clean process termination and cache removal on uninstall, stripped internal dev docs from packages, eliminated idle input timer wakeups, enabled lazy locale memory loading, compacted host working set RAM after launch, and purged stale runtime caches automatically.
+- 🌐 **Full Trilingual UI (`简体中文` / `日本語` / `English`)**: Complete **Japanese** support alongside Simplified Chinese and English across the first-launch picker, Settings → Language, official 1.0.6 menus, all Helper panels, Community Leaderboard, Webhook UI, theme interactions, Lahai-Roi Blocks mini-game, Global sign-in window, recording TXT exports, and Disclaimer.
+- ⚡ **Three-Tier In-App Update Engine (Zero-Restart Hot-UI + Binary Delta + Full Fallback)**:
+  - **Zero-Restart UI Hot-Update (`*-hotui-*.js`)**: Pure UI/JS updates download ~130 KB, verify GitHub's official SHA-256 digest, and reload the panel live **without closing the desktop pet or dropping your session**.
+  - **Incremental Binary Patch (`.wtdelta` / `WTDP0002`)**: Code/binary updates download a compact block-copy + Deflate patch (`1.0.6.3 → 1.0.6.4` is just **3.45 MB** — **94.8% bandwidth saved**), reconstruct the new EXE locally in milliseconds with strict SHA-256 verification, and skip the `exit` webhook during update restarts.
+  - **Seamless Full-EXE Fallback**: Automatically falls back to downloading the full executable whenever no matching patch exists or verification fails, supporting both GitHub and GH-Proxy mirrors.
+- 🏆 **Community Leaderboard — Luck Index v2 (Helper × Native)**: Co-developed by 核武柒 & Daniel_兔兔. Upgraded to `X-Wuwa-Schema: 2` (0–100 Luck Index) with a gold/purple/blue/green rarity count ratio bar. Only game nicknames and masked UIDs are shown publicly; official login tokens, Cuid, and cookies are never uploaded.
+- 🔔 **Open Lifecycle & Chest Webhook (ServerChan-Compatible)**: Enter a ServerChan (`sctapi.ftqq.com/...send`) or compatible third-party webhook URL to emit `start`, `exit`, `chest`, and `ping` events. URLs are encrypted locally via Windows DPAPI and excluded from config exports.
+
+---
+
+## 📦 Download & Installation (v1.0.6.4)
+
+> [!NOTE]
+> Exit WuwaTappo or any older Helper from the Windows system tray before launching or upgrading. Keep **Microsoft Edge WebView2 Runtime** installed. Users already on `v1.0.6.3` can click **Check for updates** in Settings to upgrade via the **3.45 MB** `.wtdelta` patch.
+
+| Artifact | Description | GitHub | GH-Proxy Mirror |
+| :--- | :--- | :---: | :---: |
+| **Full Single-File EXE** | Recommended: portable single EXE with all features, CN/Global, and in-app updates | [Download EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4.exe) |
+| **Lite Single-File EXE** | Lightweight build with only quick actions (`+10000`, auto-refill, auto-chest, synthesis alerts) | [Download Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Lite.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Lite.exe) |
+| **Windows Setup Installer** | Unified install/runtime directory, shortcuts, and clean process-terminating uninstaller | [Download Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Setup.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Setup.exe) |
+| **Portable ZIP** | Full EXE bundled with multilingual READMEs and license notices | [Download ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Portable.zip) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Portable.zip) |
+| **SHA-256 Checksums** | Verify integrity of every release file (including `.wtdelta` patch) | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/SHA256SUMS.txt) | — |
+
+**Optional Theme Packs (compatible across all v1.0.5.2+ releases; also downloadable directly inside Appearance themes):**  
+[Aemeath `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/aemeath.wttheme) · [Denia `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/denia.wttheme) · [Phrolova `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/phrolova.wttheme)
+
+---
+
+## 🧩 Full vs Lite Edition
+
+| Edition | Features |
+| :--- | :--- |
+| **Full** | Isolated China (CN) & Global sessions, Trilingual UI, Keyboard/Mouse/Gamepad overlay & TXT recorder, Multiplayer management / room history / position memory, Wardrobe preview, Inventory share PNG, 3 optional Theme Packs, Community Leaderboard, Webhook notifications, Settings backup, 3-tier in-app updater |
+| **Lite** | Keeps all official desktop pet features plus local `+10000`, auto-refill below `10000`, 5s delayed auto-chest, and same/upgrade synthesis reminders (no local HTTP or gamepad service) |
+
+---
+
+## 🚀 Key Features
+
+- **Core Assistants & Synthesis Alerts**: Debounced local `+10000`, auto-refill below `10000`, auto-claim chests 5 seconds after cooldown, and independent Same-tier (5 dupes) / Upgrade (10 dupes) synthesis badges.
+- **Input Overlay & Recorder**: 26-key keyboard, customizable 9-key WuWa layout, Gamepad overlay (Xbox / PlayStation / Nintendo / generic via native SDL3 with calibration), and Input Bubble mode. Press `Ctrl+Alt+F10` to record, copy APM summary, or export TXT.
+- **Multiplayer & Room History**: "Show only myself" hotkey, per-member visibility toggle, horizontal / vertical / custom position memory, and per-account history of up to 100 rooms with search, notes, and pinning.
+- **Inventory Share PNG & Local Wardrobe**: One-click HD inventory image grouped by character / accessory / emote with a rarity pie chart; preview any unowned item or 6-slot emote locally without modifying cloud equipment.
+- **Theme Packs & Character Interactions**: Download, import, or remove `.wttheme` packs directly from Settings.
+  - **Aemeath**: Pink palette, Exostrider mech companion (orbit, laser, greatsword), and Snowfluff Player (local music folder playback from the counter star button).
+  - **Denia**: Pearl lavender palette, birthday cake, Phantom Hand, bubbles, papercut chest alerts, and standalone "Lahai-Roi Blocks" mini-game window.
+  - **Phrolova**: Crimson palette and "iPhrolova TV" (BE/HE animation branches, Oathbound Core drops & auto-collect, custom speech bubbles).
+- **Backup, Token Tool & On-Demand Efficiency**: Local JSON settings export/import (strictly excluding credentials), local clipboard Token copy button, zero idle polling wakeups, and automatic cache cleanup.
+
+> **Default Export Location**: Recorded TXT files and Inventory Share PNGs download via WebView2 to your Windows Downloads folder (`%USERPROFILE%\Downloads`).
+
+---
+
+## 📚 Documentation & Project Structure
+
+- [📖 Documentation Hub (`docs/README.md`)](../README.md) · [🏗️ Architecture (`ARCHITECTURE.md`)](../../ARCHITECTURE.md) · [🤝 Contributing & Build Guide (`CONTRIBUTING.md`)](../../CONTRIBUTING.md) · [📝 Changelog (`CHANGELOG.md`)](../../CHANGELOG.md)
+
+<details>
+<summary><b>🛠️ Expand: Build from Your Verified Official Executable</b></summary>
+
+This repository ships patches and build scripts only—no official unpacked binaries, artwork, or account credentials are committed. Prepare your verified official executable first:
+
+```text
+WuwaTappo.exe 1.0.6
+SHA-256: 6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96
+```
+
+```powershell
+# 1. Extract official 1.0.6 assets and build CN / Global / Lite payloads
+node scripts/inspect-upstream.cjs "<path to WuwaTappo.exe>" dist\upstream-1.0.6
+pnpm run build:v106
+pnpm run build:v106:global
+pnpm run build:v106:lite
+
+# 2. Compile Full and Lite single-file EXEs (requires Windows .NET 4.x csc.exe & SDL3 3.4.18 x64)
+pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -SdlPath "<path to SDL3.dll>"
+pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite
+
+# 3. Package Setup installer, Portable ZIP, and SHA256SUMS.txt (requires Inno Setup 6)
+pwsh -File scripts/package.ps1 -IsccPath "<path to ISCC.exe>" -OutputDirectory dist\out
+```
+
+</details>
+
+---
+
+See [Disclaimer](../../DISCLAIMER.txt) and [Third-Party Notices](../../THIRD_PARTY_NOTICES.md).

@@ -6,17 +6,17 @@ const path = require('path');
 
 // Exact same module order as scripts/build-controller-host.ps1
 const UI_MODULES = [
-  'patches/controller-core.js',
-  'patches/controller-ui.js',
-  'patches/room-history-core.js',
-  'patches/room-history-ui.js',
-  'patches/monitor-preference.js',
-  'patches/settings-backup.js',
-  'patches/leaderboard-ui.js',
-  'patches/update-ui.js',
-  'patches/theme-assets.js',
-  'patches/denia-theme.js',
-  'patches/phrolova-theme.js',
+  'patches/input/controller-core.js',
+  'patches/input/controller-ui.js',
+  'patches/room/room-history-core.js',
+  'patches/room/room-history-ui.js',
+  'patches/core/monitor-preference.js',
+  'patches/core/settings-backup.js',
+  'patches/social/leaderboard-ui.js',
+  'patches/core/update-ui.js',
+  'patches/themes/theme-assets.js',
+  'patches/themes/denia-theme.js',
+  'patches/themes/phrolova-theme.js',
 ];
 
 function main() {

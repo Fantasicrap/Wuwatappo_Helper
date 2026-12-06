@@ -4,11 +4,14 @@
   "private": true,
   "description": "Non-official WuwaTappo helper patches and Windows packaging",
   "scripts": {
-    "test": "node scripts/test-v103-suite.cjs",
-    "test:settings-ui": "node scripts/test-v103-settings-ui.cjs",
-    "test:controller": "node scripts/test-controller-service.cjs",
-    "test:room-history": "node scripts/test-v103-room-history.cjs",
-    "test:migration": "node scripts/test-v103-suite.cjs --ui"
+    "build:v106": "node patches/versions/v103/build-preview.cjs --v106",
+    "build:v106:global": "node patches/versions/v103/build-preview.cjs --v106 --global",
+    "build:v106:lite": "node patches/versions/v103/build-preview.cjs --v106 --lite",
+    "test": "node tests/test-v103-suite.cjs",
+    "test:settings-ui": "node tests/test-v103-settings-ui.cjs",
+    "test:controller": "node tests/test-controller-service.cjs",
+    "test:room-history": "node tests/test-v103-room-history.cjs",
+    "test:migration": "node tests/test-v103-suite.cjs --ui"
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",

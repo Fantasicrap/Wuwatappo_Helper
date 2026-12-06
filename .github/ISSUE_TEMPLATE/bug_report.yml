@@ -1,0 +1,65 @@
+name: 🐛 Bug 反馈 / Bug Report
+description: 反馈程序崩溃、功能异常、界面错位、更新或卸载问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先确认已在系统托盘完全退出旧版进程，并排查 [使用说明](https://github.com/Fantasicrap/Wuwatappo_Helper/blob/main/docs/guides/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md)。
+        ⚠️ **请勿在日志或截图中泄露官方登录 Token、Cookie 或账号密码。**
+
+  - type: input
+    id: version
+    attributes:
+      label: Helper 版本号
+      placeholder: 例如：1.0.6.4
+    validations:
+      required: true
+
+  - type: dropdown
+    id: edition
+    attributes:
+      label: 使用的发行版本
+      options:
+        - 完整版单文件 EXE (Wuwatappo_Helper-x.x.x.x.exe)
+        - 标准安装版 Setup (Wuwatappo_Helper-x.x.x.x-Setup.exe)
+        - 绿色便携包 Portable ZIP
+        - 轻量版 Lite EXE
+        - 本地自行构建
+    validations:
+      required: true
+
+  - type: dropdown
+    id: region
+    attributes:
+      label: 区服与语言
+      options:
+        - 国服 (CN) - 简体中文
+        - 国际服 (Global) - 简体中文
+        - 国际服 (Global) - 日本語
+        - 国际服 (Global) - English
+        - 国服 (CN) - 日本語 / English
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题现象与复现步骤
+      description: 请尽量详细描述操作步骤、预期行为和实际结果。
+      placeholder: |
+        1. 启动 Helper 并打开设置页……
+        2. 点击「……」
+        3. 实际发生了……
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 系统环境与补充信息（可选）
+      placeholder: |
+        - Windows 版本（如 Windows 11 24H2）
+        - 是否启用了特定主题包 / 手柄 / Webhook
+        - 报错截图或脱敏后的日志片段

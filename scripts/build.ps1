@@ -9,6 +9,7 @@ $sourceFile = (Resolve-Path -LiteralPath $SourceExe).Path
 $releaseVersion = (Get-Content -LiteralPath (Join-Path $repoRoot 'package.json') -Raw|ConvertFrom-Json).releaseVersion
 $upstream = ([version]$releaseVersion).ToString(3)
 $expectedHash = switch ($upstream) {
+    '1.0.6' { '6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96' }
     '1.0.5' { '06a7222645e5da3a86baeaea3bb61a1f63c0408df1e21d5b985a9eb01054b7ae' }
     '1.0.4' { 'ee829c55916619ea2882e4a13546cbaf2f880363237608285105c7a4958e70b3' }
     default { throw "Unsupported upstream $upstream" }

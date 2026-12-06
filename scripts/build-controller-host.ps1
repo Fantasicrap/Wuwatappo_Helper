@@ -7,7 +7,7 @@ $compiler=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 if(-not (Test-Path -LiteralPath $compiler)){throw 'Windows .NET Framework C# compiler unavailable'}
 $sdlSha256='2b4b128d8d510cc2d442693cf848c050d700d43dc667afe9e5fd82b0570d667e'
 if(!$Lite){
- if(-not (Test-Path -LiteralPath $SdlPath)){throw 'SDL3 3.4.18 x64 runtime missing; see docs/手柄使用说明.md'}
+ if(-not (Test-Path -LiteralPath $SdlPath)){throw 'SDL3 3.4.18 x64 runtime missing; see docs/guides/手柄使用说明.md'}
  if((Get-FileHash -LiteralPath $SdlPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $sdlSha256){throw 'SDL3 runtime hash differs from reviewed official 3.4.18 x64 release'}
 }
 $out=[IO.Path]::GetFullPath($OutputDirectory)
@@ -20,18 +20,18 @@ $payload=if($PayloadPath){[IO.Path]::GetFullPath($PayloadPath)}else{Join-Path $r
 $iconFile=Join-Path $hostDir 'application.ico'
 [IO.File]::WriteAllBytes($iconFile,[WuwaHelper.IconResources]::ReadFirst($payload))
 if(!$Lite){
-$core=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/controller-core.js'))
-$ui=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/controller-ui.js'))
-$roomCore=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/room-history-core.js'))
-$roomUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/room-history-ui.js'))
+$core=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/input/controller-core.js'))
+$ui=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/input/controller-ui.js'))
+$roomCore=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/room/room-history-core.js'))
+$roomUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/room/room-history-ui.js'))
 $uiFile=Join-Path $hostDir 'controller-ui.js'
-$monitor=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/monitor-preference.js'))
-$updateUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/update-ui.js'))
-$backupUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/settings-backup.js'))
-$leaderboardUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/leaderboard-ui.js'))
-$themeAssets=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/theme-assets.js'))
-$deniaEffects=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/denia-theme.js'))
-$phrolovaTheme=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/phrolova-theme.js'))
+$monitor=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/core/monitor-preference.js'))
+$updateUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/core/update-ui.js'))
+$backupUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/core/settings-backup.js'))
+$leaderboardUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/social/leaderboard-ui.js'))
+$themeAssets=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/themes/theme-assets.js'))
+$deniaEffects=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/themes/denia-theme.js'))
+$phrolovaTheme=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/themes/phrolova-theme.js'))
 [IO.File]::WriteAllText($uiFile,(@($core,$ui,$roomCore,$roomUi,$monitor,$backupUi,$leaderboardUi,$updateUi,$themeAssets,$deniaEffects,$phrolovaTheme) -join "`n"),[Text.UTF8Encoding]::new($false))
 }
 $versionSource=Join-Path $hostDir 'Version.cs'

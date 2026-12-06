@@ -46,8 +46,8 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: unchecked; 
 [Files]
 Source: "{#SourceDir}\Wuwatappo_Helper-{#AppVersion}.exe"; DestDir: "{app}"; DestName: "Wuwatappo_Helper.exe"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\README.ja.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\README.en.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\i18n\README.ja.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\i18n\README.en.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\DISCLAIMER.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\licenses\SDL3-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion

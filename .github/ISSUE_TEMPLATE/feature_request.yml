@@ -1,0 +1,35 @@
+name: 💡 功能建议 / Feature Request
+description: 提出新功能构想、体验优化或主题互动创意
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 所属模块
+      options:
+        - 基础辅助（自动开箱 / 合成提醒 / 挂机稳定）
+        - 键鼠与手柄映射 / 录制
+        - 联机房间与位置记忆
+        - 图鉴试装 / 库存分享 / 社区排行榜
+        - 外观主题与角色互动
+        - 更新器 / 安装卸载 / 多语言
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想要解决什么问题或痛点？
+      placeholder: 描述你在使用 WuwaTappo / Helper 时遇到的不便之处。
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 期望的实现方案
+      placeholder: 描述你希望的界面入口、交互方式或配置选项。
+    validations:
+      required: true

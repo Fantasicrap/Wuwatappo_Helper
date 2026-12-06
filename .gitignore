@@ -3,6 +3,8 @@ dist/
 patches/share-fixtures/
 patches/*-tests.json
 patches/hotkey-tests.json
+tests/share-fixtures/
+tests/*-tests.json
 *.log
 *.tmp
 *.exe

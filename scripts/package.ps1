@@ -7,13 +7,16 @@ $helperVersion = if ($taskPackage.releaseVersion) { $taskPackage.releaseVersion 
 $compilerFile = (Resolve-Path -LiteralPath $IsccPath).Path
 & $compilerFile ('/DSourceDir=' + $distDir) ('/DOutputDir=' + $distDir) ('/DAppVersion=' + $helperVersion) (Join-Path $repoRoot 'installer/Wuwatappo_Helper.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
-& (Join-Path $PSScriptRoot 'test-icon.ps1') -DistributionDirectory $distDir -IncludeInstaller
+& (Join-Path $repoRoot 'tests/test-icon.ps1') -DistributionDirectory $distDir -IncludeInstaller
 $portableDir = Join-Path $distDir 'portable/Wuwatappo_Helper'
 if (Test-Path -LiteralPath $portableDir) { Remove-Item -LiteralPath $portableDir -Recurse -Force }
 New-Item -ItemType Directory -Path $portableDir -Force | Out-Null
 $exeName = "Wuwatappo_Helper-$helperVersion.exe"
 Copy-Item -LiteralPath (Join-Path $distDir $exeName) -Destination $portableDir -Force
-foreach ($name in @('README.md','README.ja.md','README.en.md','DISCLAIMER.txt','THIRD_PARTY_NOTICES.md')) {
+foreach ($name in @('README.md','DISCLAIMER.txt','THIRD_PARTY_NOTICES.md')) {
+    Copy-Item -LiteralPath (Join-Path $repoRoot $name) -Destination $portableDir -Force
+}
+foreach ($name in @('docs/i18n/README.ja.md','docs/i18n/README.en.md')) {
     Copy-Item -LiteralPath (Join-Path $repoRoot $name) -Destination $portableDir -Force
 }
 New-Item -ItemType Directory -Path (Join-Path $portableDir 'licenses') -Force | Out-Null

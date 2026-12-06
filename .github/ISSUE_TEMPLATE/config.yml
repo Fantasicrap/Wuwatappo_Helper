@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📦 下载最新版本 (GitHub Releases)
+    url: https://github.com/Fantasicrap/Wuwatappo_Helper/releases/latest
+    about: 获取最新的单文件 EXE、Setup 安装包、主题包与校验清单
+  - name: 📚 使用说明与文档索引
+    url: https://github.com/Fantasicrap/Wuwatappo_Helper/blob/main/docs/README.md
+    about: 查阅手柄配置、主题包、图鉴试装、联机管理与常见问题排查
