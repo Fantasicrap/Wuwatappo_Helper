@@ -529,6 +529,15 @@ static class LeaderboardClient
             {
                 cfg.consents[key] = "accepted";
                 SaveJson(configPath, cfg);
+                if (action == "accept")
+                {
+                    // 用户明确点击「同意并参与 / 重新启用」时，首次同步带上 rejoin=true，避免曾退出隐藏的账号需要二次同步才能恢复上榜。
+                    AccountState accToJoin = GetAccountState(key, true);
+                    accToJoin.hidden = true;
+                    accToJoin.lastError = "";
+                    accToJoin.lastAttemptMs = 0;
+                    SaveJson(statePath, state);
+                }
                 if (pendingCollectionIds != null && pendingCollectionIds.Count > 0)
                 {
                     ApplyCollectionLocked(key, pendingCollectionIds, "");
@@ -545,7 +554,27 @@ static class LeaderboardClient
                 cfg.consents[key] = "paused";
                 SaveJson(configPath, cfg);
             }
-            else if (action == "withdraw" || action == "delete")
+            else if (action == "withdraw")
+            {
+                cfg.consents[key] = "declined";
+                ledger.accounts.Remove(key);
+                // 服务端 /v1/withdraw 会保留既有设备 token，仅隐藏排名；本地同样保留 token 并标记 hidden=true，
+                // 避免用户重新启用排行榜时丢失凭据、白白消耗恢复冷却或触发 token_reissued 告警。
+                if (acc != null)
+                {
+                    acc.hidden = true;
+                    acc.self = null;
+                    acc.collectionAssetIds = null;
+                    acc.lastError = "";
+                    acc.lastSyncMs = 0;
+                    acc.lastAttemptMs = 0;
+                    acc.nextSyncAfterMs = 0;
+                }
+                SaveJson(configPath, cfg);
+                SaveJson(ledgerPath, ledger);
+                SaveJson(statePath, state);
+            }
+            else if (action == "delete")
             {
                 cfg.consents[key] = "declined";
                 ledger.accounts.Remove(key);
@@ -752,10 +781,18 @@ static class LeaderboardClient
                     return BuildStatus();
                 }
                 string reason = ParseString(resp, "reason");
+                string msg = ParseString(resp, "message").ToLowerInvariant();
                 if (statusCode == 409) acc.lastError = "双 UID 冲突（待复核）";
                 else if (statusCode == 429) acc.lastError = reason == "risk_pending" ? "数据待复核" : "同步过于频繁";
                 else if (statusCode == 426) acc.lastError = "请更新 Helper 版本";
-                else if (statusCode == 401) { acc.token = ""; acc.lastError = "排行榜凭据失效，请稍后重试"; }
+                else if (statusCode == 401)
+                {
+                    acc.token = "";
+                    if (msg.Contains("cooldown")) acc.lastError = "凭据恢复冷却中，请 1 天后再试或联系管理员点「允许重领」";
+                    else if (msg.Contains("limited")) acc.lastError = "当前网络恢复次数过多，请 1 小时后再试";
+                    else if (msg.Contains("disabled")) acc.lastError = "服务端已关闭自动恢复凭据，请联系管理员处理";
+                    else acc.lastError = "排行榜凭据失效，请稍后重试";
+                }
                 else if (statusCode == 403) acc.lastError = "排行榜服务暂未开放";
                 else acc.lastError = "同步失败（HTTP " + statusCode + "）";
                 SaveJson(statePath, state);
