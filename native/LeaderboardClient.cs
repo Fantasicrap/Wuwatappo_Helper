@@ -22,7 +22,7 @@ static class LeaderboardClient
     static string configPath = "";
     static string statePath = "";
     static string ledgerPath = "";
-    static string clientVersion = "1.0.6.4";
+    static string clientVersion = "1.0.6.5";
 
     static ConfigData cfg = new ConfigData();
     static StateData state = new StateData();

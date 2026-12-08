@@ -12,7 +12,7 @@
 
 <p>
   <a href="https://fantasicrap.github.io/Wuwatappo_Helper/"><img src="https://img.shields.io/badge/Website-Official%20Site-df639c?style=flat-square" alt="Website"></a>
-  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.4"><img src="https://img.shields.io/badge/Release-v1.0.6.4-orange?style=flat-square" alt="Release v1.0.6.4"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5"><img src="https://img.shields.io/badge/Release-v1.0.6.5-orange?style=flat-square" alt="Release v1.0.6.5"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6"></a>
   <a href="../../DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="../README.md"><img src="https://img.shields.io/badge/Docs-Hub-0969da?style=flat-square" alt="Docs"></a>
@@ -29,34 +29,35 @@
 
 ---
 
-## ✨ What's New in v1.0.6.4
+## ✨ What's New in v1.0.6.5
 
-- 🪶 **Resource Optimization & Clean Installer Overhaul (v1.0.6.4)**: Unified Setup installation directory with runtime extraction path, added clean process termination and cache removal on uninstall, stripped internal dev docs from packages, eliminated idle input timer wakeups, enabled lazy locale memory loading, compacted host working set RAM after launch, and purged stale runtime caches automatically.
+- 🏆 **Leaderboard Rejoin Fix & Smooth Cross-Client Switching (v1.0.6.5)**: Fixed a bug where clicking **Leave Leaderboard** deleted the local device token and caused re-enabling to hit recovery cooldown—local tokens are now preserved while hidden, and clicking **Agree & Join / Re-enable** sends `rejoin: true` on the very first sync to restore visibility immediately. Refined `401` error messages to distinguish recovery cooldown (1 day / admin allow-once), IP rate limiting, and disabled server recovery, and paired with the updated server for seamless Helper ↔ WuwaTappoNative data inheritance.
+- 🪶 **Resource Optimization & Clean Installer Overhaul (v1.0.6.4+)**: Unified Setup installation directory with runtime extraction path, added clean process termination and cache removal on uninstall, stripped internal dev docs from packages, eliminated idle input timer wakeups, enabled lazy locale memory loading, compacted host working set RAM after launch, and purged stale runtime caches automatically.
 - 🌐 **Full Trilingual UI (`简体中文` / `日本語` / `English`)**: Complete **Japanese** support alongside Simplified Chinese and English across the first-launch picker, Settings → Language, official 1.0.6 menus, all Helper panels, Community Leaderboard, Webhook UI, theme interactions, Lahai-Roi Blocks mini-game, Global sign-in window, recording TXT exports, and Disclaimer.
 - ⚡ **Three-Tier In-App Update Engine (Zero-Restart Hot-UI + Binary Delta + Full Fallback)**:
   - **Zero-Restart UI Hot-Update (`*-hotui-*.js`)**: Pure UI/JS updates download ~130 KB, verify GitHub's official SHA-256 digest, and reload the panel live **without closing the desktop pet or dropping your session**.
-  - **Incremental Binary Patch (`.wtdelta` / `WTDP0002`)**: Code/binary updates download a compact block-copy + Deflate patch (`1.0.6.3 → 1.0.6.4` is just **3.45 MB** — **94.8% bandwidth saved**), reconstruct the new EXE locally in milliseconds with strict SHA-256 verification, and skip the `exit` webhook during update restarts.
+  - **Incremental Binary Patch (`.wtdelta` / `WTDP0002`)**: Code/binary updates download a compact block-copy + Deflate patch (`1.0.6.4 → 1.0.6.5` is just **1.94 MB** — **97.1% bandwidth saved**; `1.0.6.3 → 1.0.6.5` is **3.24 MB**), reconstruct the new EXE locally in milliseconds with strict SHA-256 verification, and skip the `exit` webhook during update restarts.
   - **Seamless Full-EXE Fallback**: Automatically falls back to downloading the full executable whenever no matching patch exists or verification fails, supporting both GitHub and GH-Proxy mirrors.
 - 🏆 **Community Leaderboard — Luck Index v2 (Helper × Native)**: Co-developed by 核武柒 & Daniel_兔兔. Upgraded to `X-Wuwa-Schema: 2` (0–100 Luck Index) with a gold/purple/blue/green rarity count ratio bar. Only game nicknames and masked UIDs are shown publicly; official login tokens, Cuid, and cookies are never uploaded.
 - 🔔 **Open Lifecycle & Chest Webhook (ServerChan-Compatible)**: Enter a ServerChan (`sctapi.ftqq.com/...send`) or compatible third-party webhook URL to emit `start`, `exit`, `chest`, and `ping` events. URLs are encrypted locally via Windows DPAPI and excluded from config exports.
 
 ---
 
-## 📦 Download & Installation (v1.0.6.4)
+## 📦 Download & Installation (v1.0.6.5)
 
 > [!NOTE]
-> Exit WuwaTappo or any older Helper from the Windows system tray before launching or upgrading. Keep **Microsoft Edge WebView2 Runtime** installed. Users already on `v1.0.6.3` can click **Check for updates** in Settings to upgrade via the **3.45 MB** `.wtdelta` patch.
+> Exit WuwaTappo or any older Helper from the Windows system tray before launching or upgrading. Keep **Microsoft Edge WebView2 Runtime** installed. Users already on `v1.0.6.4` or `v1.0.6.3` can click **Check for updates** in Settings to upgrade via the **1.94 MB / 3.24 MB** `.wtdelta` patch.
 
 | Artifact | Description | GitHub | GH-Proxy Mirror |
 | :--- | :--- | :---: | :---: |
-| **Full Single-File EXE** | Recommended: portable single EXE with all features, CN/Global, and in-app updates | [Download EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4.exe) |
-| **Lite Single-File EXE** | Lightweight build with only quick actions (`+10000`, auto-refill, auto-chest, synthesis alerts) | [Download Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Lite.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Lite.exe) |
-| **Windows Setup Installer** | Unified install/runtime directory, shortcuts, and clean process-terminating uninstaller | [Download Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Setup.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Setup.exe) |
-| **Portable ZIP** | Full EXE bundled with multilingual READMEs and license notices | [Download ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Portable.zip) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Portable.zip) |
-| **SHA-256 Checksums** | Verify integrity of every release file (including `.wtdelta` patch) | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/SHA256SUMS.txt) | — |
+| **Full Single-File EXE** | Recommended: portable single EXE with all features, CN/Global, and in-app updates | [Download EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5.exe) |
+| **Lite Single-File EXE** | Lightweight build with only quick actions (`+10000`, auto-refill, auto-chest, synthesis alerts) | [Download Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe) |
+| **Windows Setup Installer** | Unified install/runtime directory, shortcuts, and clean process-terminating uninstaller | [Download Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Setup.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Setup.exe) |
+| **Portable ZIP** | Full EXE bundled with multilingual READMEs and license notices | [Download ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Portable.zip) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Portable.zip) |
+| **SHA-256 Checksums** | Verify integrity of every release file (including `.wtdelta` patches) | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/SHA256SUMS.txt) | — |
 
 **Optional Theme Packs (compatible across all v1.0.5.2+ releases; also downloadable directly inside Appearance themes):**  
-[Aemeath `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/aemeath.wttheme) · [Denia `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/denia.wttheme) · [Phrolova `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/phrolova.wttheme)
+[Aemeath `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/aemeath.wttheme) · [Denia `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/denia.wttheme) · [Phrolova `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/phrolova.wttheme)
 
 ---
 

@@ -10,7 +10,7 @@
   const STORAGE_THEME = 'wt-site-theme';
   const STORAGE_LANG = 'wt-site-lang';
   const STORAGE_MIRROR = 'wt-site-mirror';
-  const CACHE_RELEASE = 'wt-site-latest-release-v1';
+  const CACHE_RELEASE = 'wt-site-latest-release-v2';
   const CACHE_TTL_MS = 10 * 60 * 1000;
 
   const VALID_THEMES = ['default', 'aemeath', 'denia', 'phrolova'];
@@ -19,18 +19,18 @@
   const VALID_MIRRORS = ['gh-proxy', 'github'];
 
   const FALLBACK_RELEASE = {
-    tag: 'v1.0.6.4',
-    version: '1.0.6.4',
+    tag: 'v1.0.6.5',
+    version: '1.0.6.5',
     live: false,
     assets: {
-      full: { name: 'Wuwatappo_Helper-1.0.6.4.exe', size: 69683200 },
-      setup: { name: 'Wuwatappo_Helper-1.0.6.4-Setup.exe', size: 71331603 },
-      portable: { name: 'Wuwatappo_Helper-1.0.6.4-Portable.zip', size: 69293954 },
-      lite: { name: 'Wuwatappo_Helper-1.0.6.4-Lite.exe', size: 67332096 },
+      full: { name: 'Wuwatappo_Helper-1.0.6.5.exe', size: 69684224 },
+      setup: { name: 'Wuwatappo_Helper-1.0.6.5-Setup.exe', size: 71334948 },
+      portable: { name: 'Wuwatappo_Helper-1.0.6.5-Portable.zip', size: 69297892 },
+      lite: { name: 'Wuwatappo_Helper-1.0.6.5-Lite.exe', size: 67332096 },
       aemeath: { name: 'aemeath.wttheme', size: 17995154 },
       denia: { name: 'denia.wttheme', size: 10678 },
       phrolova: { name: 'phrolova.wttheme', size: 10666 },
-      checksums: { name: 'SHA256SUMS.txt', size: 765 }
+      checksums: { name: 'SHA256SUMS.txt', size: 878 }
     }
   };
 
@@ -478,7 +478,7 @@
       writeStorage('session', CACHE_RELEASE, JSON.stringify({ ts: Date.now(), release: parsed }));
       renderReleaseUI();
     } catch {
-      /* Offline or API rate-limited: silently retain static v1.0.6.4 manifest */
+      /* Offline or API rate-limited: silently retain static v1.0.6.5 manifest */
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
     }

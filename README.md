@@ -12,7 +12,7 @@
 
 <p>
   <a href="https://fantasicrap.github.io/Wuwatappo_Helper/"><img src="https://img.shields.io/badge/Website-项目官网-df639c?style=flat-square" alt="Website"></a>
-  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.4"><img src="https://img.shields.io/badge/Release-v1.0.6.4-orange?style=flat-square" alt="Release v1.0.6.4"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5"><img src="https://img.shields.io/badge/Release-v1.0.6.5-orange?style=flat-square" alt="Release v1.0.6.5"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6"></a>
   <a href="DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-文档中心-0969da?style=flat-square" alt="Docs"></a>
@@ -29,34 +29,35 @@
 
 ---
 
-## ✨ v1.0.6.4 重点更新
+## ✨ v1.0.6.5 重点更新
 
-- 🪶 **极致轻量架构与安装/卸载重构（v1.0.6.4）**：统一 Setup 安装目录与 `runtime/` 实际运行路径，修复卸载残留进程并自动清理释放缓存与受管自启任务；精简安装包冗余检验文档；闲置键鼠定时器零唤醒、中文模式零词表内存分配与 DOM 监听休眠、宿主物理工作集自动瘦身，并立即清理过期运行库节省磁盘空间。
+- 🏆 **社区排行榜退榜重连修复与跨端平滑切换（v1.0.6.5）**：修复点击「退出排行榜」后本机误删凭据导致重新参与时误触无凭据恢复冷却的问题（现保留本机既有凭据，点击「同意并参与 / 重新启用」首次同步即自动携带 `rejoin: true` 立即恢复上榜）；细化 `401` 同步报错文案，明确区分冷却等待（1 天或联系管理员允许重领）、网络恢复频控与服务端关闭自动恢复；配合新版排行榜服务端实现 Helper ↔ WuwaTappoNative 无缝切换并继承历史数据。
+- 🪶 **极致轻量架构与安装/卸载重构（v1.0.6.4+）**：统一 Setup 安装目录与 `runtime/` 实际运行路径，修复卸载残留进程并自动清理释放缓存与受管自启任务；精简安装包冗余检验文档；闲置键鼠定时器零唤醒、中文模式零词表内存分配与 DOM 监听休眠、宿主物理工作集自动瘦身，并立即清理过期运行库节省磁盘空间。
 - 🌐 **三语完整支持（简体中文 / 日本語 / English）**：首次启动与「设置 → 程序与更新 → 显示语言」现已完整支持 **日本語**，无缝衔接官方 1.0.6 原生日语界面，覆盖全部 Helper 控件、排行榜、Webhook、主题互动台词、拉海洛方块小游戏、国际服登录窗口、录制 TXT 与免责说明。
 - ⚡ **三层智能更新引擎（免重启热更 + 增量补丁 + 整包兜底）**：
   - **前端免重启热更新（`*-hotui-*.js`）**：纯界面/前端脚本更新仅约百 KB，下载校验后原地重载，**不关桌宠、不断线、零重启生效**。
-  - **二进制增量补丁（`.wtdelta` / `WTDP0002`）**：含底层/内核改动时优先拉取小体积差分补丁（如 `1.0.6.3 → 1.0.6.4` 仅 **3.45 MB**，节省 **94.8%** 流量），本机毫秒级还原并核验 SHA-256，更新重启时自动跳过退出 Webhook 防止云挂机顶号。
+  - **二进制增量补丁（`.wtdelta` / `WTDP0002`）**：含底层/内核改动时优先拉取小体积差分补丁（如 `1.0.6.4 → 1.0.6.5` 仅 **1.94 MB**，节省 **97.1%** 流量；`1.0.6.3 → 1.0.6.5` 仅 **3.24 MB**），本机毫秒级还原并核验 SHA-256，更新重启时自动跳过退出 Webhook 防止云挂机顶号。
   - **整包自动兜底**：无对应补丁或任意校验异常时自动无缝回退整包下载，支持 GitHub 与 GH-Proxy 下载源。
 - 🏆 **社区排行榜欧气榜 v2（Helper × Native 联合开发）**：由核武柒 & Daniel_兔兔联合开发，升级至 `X-Wuwa-Schema: 2`（0–100 欧气指数）并新增金/紫/蓝/绿各品质出货数量与占比条；仅公开游戏昵称与遮罩 UID，绝不上传官方登录 Token、Cuid 或 Cookie。
 - 🔔 **开放式生命周期 Webhook / 推送（兼容 ServerChan）**：支持 ServerChan（`sctapi.ftqq.com/...send`）或兼容该格式的第三方 Bot / 云挂机服务，支持 `start`、`exit`、`chest`（开箱出金/紫播报）与 `ping` 连通测试；链接使用 Windows DPAPI 本机加密保存，不随配置导出。
 
 ---
 
-## 📦 下载与安装（v1.0.6.4）
+## 📦 下载与安装（v1.0.6.5）
 
 > [!NOTE]
-> 启动或升级前，请先从 Windows 系统托盘完全退出正在运行的 WuwaTappo 或旧版 Helper，并确保系统保留 **Microsoft Edge WebView2 Runtime**。已安装 `v1.0.6.3` 的用户直接在「设置 → 程序与更新」点「检查更新」即可通过 **3.45 MB** 增量补丁完成升级。
+> 启动或升级前，请先从 Windows 系统托盘完全退出正在运行的 WuwaTappo 或旧版 Helper，并确保系统保留 **Microsoft Edge WebView2 Runtime**。已安装 `v1.0.6.4` 或 `v1.0.6.3` 的用户直接在「设置 → 程序与更新」点「检查更新」即可通过 **1.94 MB / 3.24 MB** 增量补丁完成升级。
 
 | 发行文件 | 说明 | GitHub 下载 | GH-Proxy 备用 |
 | :--- | :--- | :---: | :---: |
-| **完整版单文件 EXE** | 推荐：免安装单文件，含国服/国际服、全部功能与在线更新 | [下载 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4.exe) |
-| **轻量版 Lite EXE** | 仅保留基础辅助（`+10000`、低保、自动开箱、合成提醒） | [下载 Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Lite.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Lite.exe) |
-| **标准安装程序 Setup** | 统一安装/运行目录，自动创建快捷方式并支持干净卸载 | [下载 Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Setup.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Setup.exe) |
-| **绿色便携压缩包** | 含完整版单文件、多语言 README 与开源许可声明 | [下载 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Portable.zip) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Portable.zip) |
-| **SHA-256 校验清单** | 核验全部发布文件完整性（含 `.wtdelta` 差分补丁） | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/SHA256SUMS.txt) | — |
+| **完整版单文件 EXE** | 推荐：免安装单文件，含国服/国际服、全部功能与在线更新 | [下载 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5.exe) |
+| **轻量版 Lite EXE** | 仅保留基础辅助（`+10000`、低保、自动开箱、合成提醒） | [下载 Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe) |
+| **标准安装程序 Setup** | 统一安装/运行目录，自动创建快捷方式并支持干净卸载 | [下载 Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Setup.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Setup.exe) |
+| **绿色便携压缩包** | 含完整版单文件、多语言 README 与开源许可声明 | [下载 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Portable.zip) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Portable.zip) |
+| **SHA-256 校验清单** | 核验全部发布文件完整性（含 `.wtdelta` 差分补丁） | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/SHA256SUMS.txt) | — |
 
 **可选主题包（所有 v1.0.5.2+ 版本通用，也可在完整版「外观主题」内直接在线下载）：**  
-[爱弥斯 `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/aemeath.wttheme) · [达妮娅 `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/denia.wttheme) · [弗洛洛 `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/phrolova.wttheme)
+[爱弥斯 `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/aemeath.wttheme) · [达妮娅 `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/denia.wttheme) · [弗洛洛 `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/phrolova.wttheme)
 
 ---
 
@@ -152,9 +153,9 @@ pwsh -File scripts/package.ps1 -IsccPath "<ISCC.exe 路径>" -OutputDirectory di
 <summary><b>❓ 展开查看：常见问题（FAQ）</b></summary>
 
 - **旧版主题包需要重新下载吗？**  
-  不需要。所有 `.wttheme` 主题包均遵循统一的 `schemaVersion: 1` 协议，在 `v1.0.5.2` 至 `v1.0.6.4` 全系列之间完全通用，升级后已导入的主题会自动保留。
-- **从 `v1.0.6.3` 升级到 `v1.0.6.4` 需要下完整包吗？**  
-  不需要。在 `1.0.6.3` 的「设置 → 程序与更新」里点击「检查更新」，会自动拉取约 **3.45 MB** 的 `.wtdelta` 增量补丁并在本机合成校验，启动 `1.0.6.4` 后会自动清理旧版 `runtime/` 与更新暂存残余。
+  不需要。所有 `.wttheme` 主题包均遵循统一的 `schemaVersion: 1` 协议，在 `v1.0.5.2` 至 `v1.0.6.5` 全系列之间完全通用，升级后已导入的主题会自动保留。
+- **从 `v1.0.6.4` 或 `v1.0.6.3` 升级到 `v1.0.6.5` 需要下完整包吗？**  
+  不需要。在「设置 → 程序与更新」里点击「检查更新」，会自动拉取约 **1.94 MB**（`1.0.6.4`）或 **3.24 MB**（`1.0.6.3`）的 `.wtdelta` 增量补丁并在本机合成校验，启动 `1.0.6.5` 后会自动清理旧版 `runtime/` 与更新暂存残余。
 - **安装版和单文件便携版有什么区别？**  
   功能完全一致。Setup 安装版会将主程序与 `runtime/` 统一放在你选择的安装目录中，卸载时会自动结束进程并清理运行缓存；单文件便携版即点即用，运行库释放到 `%LOCALAPPDATA%\Wuwatappo_Helper\runtime\`。
 

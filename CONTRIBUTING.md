@@ -67,7 +67,7 @@ node tests/test-room-visibility.cjs
 
 # 原生宿主、更新器、图标与安装卸载校验（传入构建输出目录）
 pwsh -File tests/test-package.ps1 -DistributionDirectory dist\out
-pwsh -File tests/test-launcher.ps1 -DistributionDirectory dist\out -PayloadPath dist\migration-1.0.6.4\payload.exe
+pwsh -File tests/test-launcher.ps1 -DistributionDirectory dist\out -PayloadPath dist\migration-1.0.6.5\payload.exe
 pwsh -File tests/test-helper-update.ps1 -DistributionDirectory dist\out
 pwsh -File tests/test-icon.ps1 -DistributionDirectory dist\out -IncludeInstaller
 ```
