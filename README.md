@@ -11,11 +11,13 @@
 </p>
 
 <p>
+  <a href="https://fantasicrap.github.io/Wuwatappo_Helper/"><img src="https://img.shields.io/badge/Website-项目官网-df639c?style=flat-square" alt="Website"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.4"><img src="https://img.shields.io/badge/Release-v1.0.6.4-orange?style=flat-square" alt="Release v1.0.6.4"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6"></a>
   <a href="DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-文档中心-0969da?style=flat-square" alt="Docs"></a>
   <a href="ARCHITECTURE.md"><img src="https://img.shields.io/badge/Architecture-技术架构-1f883d?style=flat-square" alt="Architecture"></a>
+  <a href="https://fantasicrap.github.io/Wuwatappo_Helper/#download"><img src="https://img.shields.io/badge/QQ群-1130030892-12B7F5?style=flat-square" alt="QQ Group 1130030892"></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Changelog-更新记录-6f42c1?style=flat-square" alt="Changelog"></a>
 </p>
 
@@ -111,7 +113,8 @@ Wuwatappo_Helper/
 ├── installer/           # Inno Setup 6 安装与干净卸载脚本
 ├── tests/               # 单元测试、Playwright 界面测试、宿主/更新/安装包自动化验证与夹具
 ├── docs/                # 分层文档（guides/ 用户指南、dev/ 开发文档、i18n/ 多语 README、archive/ 归档）
-└── .github/             # Issue / PR 模板与校验发布工作流
+├── site/                # GitHub Pages 项目官网（支持 4 套真实主题实时换肤、三语切换与自动同步 Release）
+└── .github/             # Issue / PR 模板与校验发布 / Pages 工作流
 ```
 
 </details>

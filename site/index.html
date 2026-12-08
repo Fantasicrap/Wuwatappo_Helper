@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="default">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wuwatappo_Helper — 鸣潮桌宠 WuwaTappo 开源增强工具</title>
+  <meta name="description" content="Wuwatappo_Helper 是鸣潮桌宠 WuwaTappo v1.0.6 的开源免费 Windows 增强工具：零闲置唤醒优化、国服/国际服双区、三语界面、键鼠手柄映射与录制、联机管理、四套实时主题与三层增量热更新。">
+  <meta property="og:title" content="Wuwatappo_Helper — WuwaTappo v1.0.6 开源增强工具">
+  <meta property="og:description" content="更轻、更稳、更懂你的鸣潮桌宠增强助手。支持四套实时主题换肤、三语切换、增量热更新与社区排行榜。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://fantasicrap.github.io/Wuwatappo_Helper/">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="ambient-grid"></div>
+    <div id="ambient-sparks" class="ambient-sparks"></div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Wuwatappo_Helper Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="9" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M16 7L18.4 13.6L25 16L18.4 18.4L16 25L13.6 18.4L7 16L13.6 13.6L16 7Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Wuwatappo_Helper</strong>
+          <span class="version-badge" id="nav-version">v1.0.6.4</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#optimizations" data-i18n="nav.optimizations">深度优化</a>
+        <a href="#architecture" data-i18n="nav.architecture">实现原理</a>
+        <a href="#features" data-i18n="nav.features">特色功能</a>
+        <a href="#themes" data-i18n="nav.themes">主题实验室</a>
+        <a href="#download" data-i18n="nav.download">下载与交流</a>
+      </nav>
+
+      <div class="header-controls">
+        <!-- Quick 4-theme switcher using real Helper swatches -->
+        <div class="swatch-bar" role="group" aria-label="Theme Switcher">
+          <button type="button" class="swatch-btn" data-set-theme="default" aria-pressed="true" title="原版暖色">
+            <span class="swatch-ring swatch-default"><i></i><i></i><i></i></span>
+          </button>
+          <button type="button" class="swatch-btn" data-set-theme="aemeath" aria-pressed="false" title="爱弥斯">
+            <span class="swatch-ring swatch-aemeath"><i></i><i></i><i></i></span>
+          </button>
+          <button type="button" class="swatch-btn" data-set-theme="denia" aria-pressed="false" title="达妮娅">
+            <span class="swatch-ring swatch-denia"><i></i><i></i><i></i></span>
+          </button>
+          <button type="button" class="swatch-btn" data-set-theme="phrolova" aria-pressed="false" title="弗洛洛">
+            <span class="swatch-ring swatch-phrolova"><i></i><i></i><i></i></span>
+          </button>
+        </div>
+
+        <!-- Trilingual switcher -->
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn" data-set-lang="zh" aria-pressed="true">简中</button>
+          <button type="button" class="lang-btn" data-set-lang="ja" aria-pressed="false">日本語</button>
+          <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <a class="icon-link" href="https://github.com/Fantasicrap/Wuwatappo_Helper" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository" title="GitHub">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            <span data-i18n="hero.eyebrow">开源免费 · 适配官方 WuwaTappo v1.0.6 · Windows x64</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n="hero.title">
+            让鸣潮桌宠更轻、更稳、更懂你的桌面伴侣
+          </h1>
+
+          <p class="hero-desc" data-i18n="hero.desc">
+            Wuwatappo_Helper 是基于原生 .NET 4.x 轻量宿主与 WebView2 差量注入构建的非官方开源增强工具。它在保留原汁原味桌宠体验的基础上，带来闲置零唤醒低占用优化、国服/国际服双区独立会话、三语界面、键鼠手柄映射录制、四套实时换肤主题与三层增量热更新。
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#download">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span data-i18n="hero.ctaDownload">立即下载</span>
+              <span class="btn-tag" id="hero-version">v1.0.6.4</span>
+            </a>
+
+            <a class="btn btn-secondary" href="https://github.com/Fantasicrap/Wuwatappo_Helper" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+              </svg>
+              <span data-i18n="hero.ctaGithub">GitHub 源码</span>
+            </a>
+
+            <button type="button" class="btn btn-ghost copy-qq-btn" data-qq="1130030892">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              </svg>
+              <span data-i18n="hero.ctaQQ">QQ 群：1130030892</span>
+            </button>
+          </div>
+
+          <div class="trust-pills">
+            <span class="trust-pill" data-i18n="hero.trust1">完全免费开源 · 仅供娱乐</span>
+            <span class="trust-pill" data-i18n="hero.trust2">零 Token / Cookie 上传</span>
+            <span class="trust-pill" data-i18n="hero.trust3">SHA-256 严格校验</span>
+            <span class="trust-pill" data-i18n="hero.trust4">国服 / 国际服双区独立</span>
+          </div>
+        </div>
+
+        <!-- Interactive Helper Preview Playground -->
+        <div class="hero-stage">
+          <div class="mockup-window" aria-label="Interactive Wuwatappo_Helper Preview">
+            <div class="mockup-topbar">
+              <div class="mockup-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="mockup-title">
+                <span id="mockup-theme-label" data-i18n="themes.default.name">原版暖色</span>
+                <span class="mockup-sep">·</span>
+                <span class="mono">127.0.0.1:48642</span>
+              </div>
+              <div class="mockup-status-pill">
+                <i class="status-dot"></i>
+                <span data-i18n="hero.mockupIdle">闲置 0 唤醒</span>
+              </div>
+            </div>
+
+            <div class="mockup-body">
+              <div class="mockup-sidebar">
+                <div class="mockup-tab active" data-i18n="hero.tabAssist">基础辅助</div>
+                <div class="mockup-tab" data-i18n="hero.tabInput">键鼠手柄</div>
+                <div class="mockup-tab" data-i18n="hero.tabRoom">联机管理</div>
+                <div class="mockup-tab" data-i18n="hero.tabTheme">外观主题</div>
+              </div>
+
+              <div class="mockup-content">
+                <div class="mockup-counter-row">
+                  <div class="counter-box">
+                    <span class="counter-label" data-i18n="hero.counterLabel">当前本地点击余量</span>
+                    <strong class="counter-value mono" id="demo-counter">24,860</strong>
+                  </div>
+                  <button type="button" class="mini-action-btn" id="demo-boost-btn">+10000</button>
+                </div>
+
+                <!-- Interactive bubble feedback area -->
+                <div class="mockup-bubble-stage" id="demo-bubble-stage">
+                  <span class="bubble-hint" data-i18n="hero.keyHint">点按下方按键或敲击键盘试试主题反馈 ✨</span>
+                </div>
+
+                <!-- Interactive 9-key WuWa layout preview -->
+                <div class="mockup-kbd" id="demo-kbd" role="group" aria-label="Interactive Key Demo">
+                  <button type="button" class="demo-key" data-key="Q">Q</button>
+                  <button type="button" class="demo-key" data-key="W">W</button>
+                  <button type="button" class="demo-key" data-key="E">E</button>
+                  <button type="button" class="demo-key" data-key="R">R</button>
+                  <button type="button" class="demo-key" data-key="A">A</button>
+                  <button type="button" class="demo-key" data-key="S">S</button>
+                  <button type="button" class="demo-key" data-key="D">D</button>
+                  <button type="button" class="demo-key" data-key="F">F</button>
+                  <button type="button" class="demo-key demo-key-wide" data-key="Space">Space</button>
+                  <button type="button" class="demo-key demo-key-wide" data-key="LMB">LMB</button>
+                </div>
+
+                <!-- Theme discovery strip & live telemetry -->
+                <div class="mockup-discovery" id="demo-discovery">
+                  <span class="discovery-badge" data-i18n="hero.discoveryBadge">主题彩蛋</span>
+                  <span class="discovery-text" id="demo-discovery-text" data-i18n="themes.default.discovery">保留官方奶油暖杏色质感，随时在顶部一键体验 4 套主题实时换肤。</span>
+                </div>
+
+                <div class="mockup-telemetry">
+                  <div class="tele-item">
+                    <span class="tele-k" data-i18n="hero.teleDelta">差分更新</span>
+                    <strong class="mono">-94.8%</strong>
+                  </div>
+                  <div class="tele-item">
+                    <span class="tele-k" data-i18n="hero.teleWake">闲置钩子</span>
+                    <strong class="mono">0 Hz</strong>
+                  </div>
+                  <div class="tele-item">
+                    <span class="tele-k" data-i18n="hero.teleDisk">缓存瘦身</span>
+                    <strong class="mono">-160 MB</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Metrics Strip -->
+    <section class="metrics-strip">
+      <div class="container metrics-grid">
+        <div class="metric-card">
+          <div class="metric-num mono">0 Hz</div>
+          <div class="metric-label" data-i18n="metrics.m1Title">闲置定时器唤醒</div>
+          <p class="metric-sub" data-i18n="metrics.m1Sub">无输入请求时完全停用键鼠钩子与 SDL3，按需毫秒唤醒</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num mono">94.8%</div>
+          <div class="metric-label" data-i18n="metrics.m2Title">增量补丁流量节省</div>
+          <p class="metric-sub" data-i18n="metrics.m2Sub">1.0.6.3 → 1.0.6.4 仅 3.45 MB，纯前端热更低至百 KB 免重启</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num mono">4 × 3</div>
+          <div class="metric-label" data-i18n="metrics.m3Title">四套主题 · 三语全覆盖</div>
+          <p class="metric-sub" data-i18n="metrics.m3Sub">原版/爱弥斯/达妮娅/弗洛洛 + 简中/日本語/English</p>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num mono">66.4 MB</div>
+          <div class="metric-label" data-i18n="metrics.m4Title">双区服单文件封装</div>
+          <p class="metric-sub" data-i18n="metrics.m4Sub">Deflate 流式内嵌 + WTDP0001 国服/国际服差量复用</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Optimizations vs Upstream WuwaTappo -->
+    <section class="section" id="optimizations">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="opt.kicker">OPTIMIZATIONS VS UPSTREAM</span>
+          <h2 class="section-title" data-i18n="opt.title">针对原版 WuwaTappo 的六大工程优化</h2>
+          <p class="section-lead" data-i18n="opt.lead">不只是叠加功能，更从底层解决长时间桌面挂机的内存膨胀、CPU 唤醒、磁盘堆积、跨日失步与卸载残留问题。</p>
+        </div>
+
+        <div class="opt-grid">
+          <article class="opt-card">
+            <div class="opt-header">
+              <span class="opt-icon">🧠</span>
+              <h3 data-i18n="opt.c1Title">内存与 LOH 大对象堆瘦身</h3>
+            </div>
+            <div class="compare-row before">
+              <span class="compare-tag" data-i18n="opt.before">原版痛点</span>
+              <p data-i18n="opt.c1Before">每个 WebView 窗口启动都会预解码整套共享 UI 图集，大资源一次性读入数组容易滞留 LOH。</p>
+            </div>
+            <div class="compare-row after">
+              <span class="compare-tag" data-i18n="opt.after">Helper 优化</span>
+              <p data-i18n="opt.c1After">移除跨窗口冗余预加载、改为流式 Deflate 解压；拉起桌宠后自动执行 LOH 压缩与工作集回收，默认中文下零词表 Map 内存分配。</p>
+            </div>
+          </article>
+
+          <article class="opt-card">
+            <div class="opt-header">
+              <span class="opt-icon">⚡</span>
+              <h3 data-i18n="opt.c2Title">按需运行 · 闲置零 CPU 唤醒</h3>
+            </div>
+            <div class="compare-row before">
+              <span class="compare-tag" data-i18n="opt.before">原版痛点</span>
+              <p data-i18n="opt.c2Before">常驻全局低级钩子、高频输入轮询和未断开的 DOM 监听，即使把桌宠收起也会持续耗电。</p>
+            </div>
+            <div class="compare-row after">
+              <span class="compare-tag" data-i18n="opt.after">Helper 优化</span>
+              <p data-i18n="opt.c2After">MouseCapture 闲置时完全停止 Timer（0 次/秒唤醒），仅在需求窗口内按需唤醒并以 30 Hz 穿透管理员游戏窗口；SDL3 无需求立即退出释放。</p>
+            </div>
+          </article>
+
+          <article class="opt-card">
+            <div class="opt-header">
+              <span class="opt-icon">💾</span>
+              <h3 data-i18n="opt.c3Title">双区单文件与磁盘残余自动清理</h3>
+            </div>
+            <div class="compare-row before">
+              <span class="compare-tag" data-i18n="opt.before">原版痛点</span>
+              <p data-i18n="opt.c3Before">多版本升级后旧 runtime 目录成倍堆积，国服/国际服往往需要维护两套完整程序。</p>
+            </div>
+            <div class="compare-row after">
+              <span class="compare-tag" data-i18n="opt.after">Helper 优化</span>
+              <p data-i18n="opt.c3After">一份国服载荷 + 极小 WTDP0001 差量即可支撑双区服；启动后立即清理历史旧 runtime（省 80～160 MB）、淘汰退役缓存并按赛季修剪账本。</p>
+            </div>
+          </article>
+
+          <article class="opt-card">
+            <div class="opt-header">
+              <span class="opt-icon">🧹</span>
+              <h3 data-i18n="opt.c4Title">安装运行路径统一 & 彻底卸载</h3>
+            </div>
+            <div class="compare-row before">
+              <span class="compare-tag" data-i18n="opt.before">原版痛点</span>
+              <p data-i18n="opt.c4Before">安装目录与实际进程路径分离，卸载后后台残留 WuwaTappo.exe 进程与缓存文件。</p>
+            </div>
+            <div class="compare-row after">
+              <span class="compare-tag" data-i18n="opt.after">Helper 优化</span>
+              <p data-i18n="opt.c4After">Setup 版统一在安装目录下释放 runtime（兼容自启重定向）；卸载前按精确 WMI PID 温和退出再强杀，并清空缓存与受管计划任务。</p>
+            </div>
+          </article>
+
+          <article class="opt-card">
+            <div class="opt-header">
+              <span class="opt-icon">🛡️</span>
+              <h3 data-i18n="opt.c5Title">长时间挂机校时与会话保护</h3>
+            </div>
+            <div class="compare-row before">
+              <span class="compare-tag" data-i18n="opt.before">原版痛点</span>
+              <p data-i18n="opt.c5Before">系统休眠或网络抖动后，宝箱冷却容易偏移、竞态重试或过期请求误清当前登录 Token。</p>
+            </div>
+            <div class="compare-row after">
+              <span class="compare-tag" data-i18n="opt.after">Helper 优化</span>
+              <p data-i18n="opt.c5After">全程同步服务器时钟、自动开箱延后 5 秒防竞态、仅核验当前生效 Authorization 的会话失效响应，并修复网络探测去重卡死。</p>
+            </div>
+          </article>
+
+          <article class="opt-card">
+            <div class="opt-header">
+              <span class="opt-icon">🚀</span>
+              <h3 data-i18n="opt.c6Title">三层智能更新 · 免重启热更</h3>
+            </div>
+            <div class="compare-row before">
+              <span class="compare-tag" data-i18n="opt.before">原版痛点</span>
+              <p data-i18n="opt.c6Before">每次小补丁都必须手动重新下载几十 MB 完整包并关闭重开，还容易误触发云挂机顶号。</p>
+            </div>
+            <div class="compare-row after">
+              <span class="compare-tag" data-i18n="opt.after">Helper 优化</span>
+              <p data-i18n="opt.c6After">纯 UI 改动走百 KB 免重启热更；底层改动走 WTDP0002 增量补丁（省 95%+ 流量）并跳过退出 Webhook；全链路 SHA-256 校验失败自动回退整包。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Technical Architecture -->
+    <section class="section section-tinted" id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="arch.kicker">HOW IT WORKS</span>
+          <h2 class="section-title" data-i18n="arch.title">不改原生机器码的清晰四层实现架构</h2>
+          <p class="section-lead" data-i18n="arch.lead">点击下方任意架构层，查看 Wuwatappo_Helper 如何在保障安全边界的前提下完成原生采集、差量注入与热更新。</p>
+        </div>
+
+        <div class="arch-layout">
+          <div class="arch-pipeline" role="tablist" aria-label="Architecture Layers">
+            <button type="button" class="arch-node active" role="tab" aria-selected="true" data-arch-layer="host">
+              <span class="arch-step mono">01</span>
+              <div class="arch-node-text">
+                <strong data-i18n="arch.l1Name">原生 .NET 4.x 轻量宿主</strong>
+                <span class="mono">native/ControllerHost.cs · PayloadDelta.cs</span>
+              </div>
+              <span class="arch-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="arch-node" role="tab" aria-selected="false" data-arch-layer="bridge">
+              <span class="arch-step mono">02</span>
+              <div class="arch-node-text">
+                <strong data-i18n="arch.l2Name">本地回环 HTTP 安全桥接</strong>
+                <span class="mono">127.0.0.1:48642 · Origin + Header 校验</span>
+              </div>
+              <span class="arch-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="arch-node" role="tab" aria-selected="false" data-arch-layer="inject">
+              <span class="arch-step mono">03</span>
+              <div class="arch-node-text">
+                <strong data-i18n="arch.l3Name">AST 原位 Brotli 前端注入</strong>
+                <span class="mono">patches/versions/v103/build-preview.cjs</span>
+              </div>
+              <span class="arch-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="arch-node" role="tab" aria-selected="false" data-arch-layer="update">
+              <span class="arch-step mono">04</span>
+              <div class="arch-node-text">
+                <strong data-i18n="arch.l4Name">三层增量更新与动态换肤引擎</strong>
+                <span class="mono">HelperUpdate.cs · patches/themes/theme.js</span>
+              </div>
+              <span class="arch-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="arch-detail-card" id="arch-detail-panel" role="tabpanel">
+            <div class="arch-detail-head">
+              <span class="arch-badge mono" id="arch-detail-badge">LAYER 01 · NATIVE HOST</span>
+              <h3 id="arch-detail-title" data-i18n="arch.l1Title">单文件 .NET 4.x 外壳：零 %TEMP%\.net 污染</h3>
+            </div>
+            <p class="arch-detail-desc" id="arch-detail-desc" data-i18n="arch.l1Desc">
+              直接使用 Windows 系统内置的 .NET Framework 4.x 编译器打包为原生 PE，外层以 asInvoker 运行、拉起官方 WuwaTappo.exe 时通过 ShellExecute 优雅触发系统 UAC 授权，不会向 %TEMP%\.net 释放百 MB 冗余运行时。
+            </p>
+            <ul class="arch-bullets" id="arch-detail-bullets"></ul>
+            <div class="arch-files" id="arch-detail-files"></div>
+            <div class="arch-footer-link">
+              <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer" data-i18n="arch.readFull">
+                阅读完整技术架构文档 (ARCHITECTURE.md) ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Special Features Bento Grid -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="feat.kicker">SIGNATURE FEATURES</span>
+          <h2 class="section-title" data-i18n="feat.title">全场景特别功能一览</h2>
+          <p class="section-lead" data-i18n="feat.lead">从日常低保开箱、键鼠手柄录制、多人联机排布到社区排行榜与开放式 Webhook，全部模块按需开启、互不干扰。</p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Feature Category Filter">
+          <button type="button" class="filter-btn active" data-filter="all" aria-selected="true" data-i18n="feat.fAll">全部功能</button>
+          <button type="button" class="filter-btn" data-filter="assist" aria-selected="false" data-i18n="feat.fAssist">挂机与辅助</button>
+          <button type="button" class="filter-btn" data-filter="input" aria-selected="false" data-i18n="feat.fInput">键鼠与手柄</button>
+          <button type="button" class="filter-btn" data-filter="social" aria-selected="false" data-i18n="feat.fSocial">联机与社交</button>
+          <button type="button" class="filter-btn" data-filter="system" aria-selected="false" data-i18n="feat.fSystem">多区与生态</button>
+        </div>
+
+        <div class="bento-grid" id="features-grid">
+          <article class="bento-card bento-wide" data-category="assist">
+            <div class="bento-top">
+              <span class="bento-icon">🎁</span>
+              <span class="bento-pill" data-i18n="feat.pillLite">Full &amp; Lite 均支持</span>
+            </div>
+            <h3 data-i18n="feat.c1Title">基础辅助、自动开箱与合成提醒</h3>
+            <p data-i18n="feat.c1Desc">防连点本地 +10000、余量低于 10000 自动低保补点、宝箱冷却后延迟 5 秒安全自动领取，以及平阶（5 重复）/ 升阶（10 重复）独立桌宠悬浮角标提醒。</p>
+          </article>
+
+          <article class="bento-card" data-category="input">
+            <div class="bento-top">
+              <span class="bento-icon">🎮</span>
+              <span class="bento-pill">SDL3 Native</span>
+            </div>
+            <h3 data-i18n="feat.c2Title">键鼠 / 手柄映射与 TXT 录制</h3>
+            <p data-i18n="feat.c2Desc">支持 26 键、可自定义 9 键「鸣潮专属」、Xbox / PS / Nintendo / DualSense 原生手柄外形与轴校准、输入气泡；按 Ctrl+Alt+F10 一键录制、复制 APM 摘要或导出 TXT。</p>
+          </article>
+
+          <article class="bento-card" data-category="social">
+            <div class="bento-top">
+              <span class="bento-icon">🏠</span>
+              <span class="bento-pill" data-i18n="feat.pillRoom">100 条历史</span>
+            </div>
+            <h3 data-i18n="feat.c3Title">联机管理、位置记忆与历史房间</h3>
+            <p data-i18n="feat.c3Desc">快捷键「仅显示自己」、逐人显隐开关、横排/纵排/自定义坐标持久记忆，以及按账号独立保存最近 100 个房间（支持搜索、备注与置顶）。</p>
+          </article>
+
+          <article class="bento-card" data-category="social">
+            <div class="bento-top">
+              <span class="bento-icon">🏆</span>
+              <span class="bento-pill">Helper × Native</span>
+            </div>
+            <h3 data-i18n="feat.c4Title">社区排行榜欧气榜 v2</h3>
+            <p data-i18n="feat.c4Desc">由核武柒 &amp; Daniel_兔兔联合开发，升级 X-Wuwa-Schema: 2 欧气指数算法与金/紫/蓝/绿出货占比条；明确授权后才参与同步，仅公开昵称与遮罩 UID。</p>
+          </article>
+
+          <article class="bento-card" data-category="social">
+            <div class="bento-top">
+              <span class="bento-icon">🖼️</span>
+              <span class="bento-pill" data-i18n="feat.pillLocal">纯本地渲染</span>
+            </div>
+            <h3 data-i18n="feat.c5Title">高清库存长图 &amp; 本地图鉴试装</h3>
+            <p data-i18n="feat.c5Desc">一键导出按角色/配件/表情分组的高清库存分享长图（带稀有度饼图）；本地图鉴试装让你零消耗试穿未拥有装扮与 6 槽表情，随时恢复云端外观。</p>
+          </article>
+
+          <article class="bento-card" data-category="system">
+            <div class="bento-top">
+              <span class="bento-icon">🌏</span>
+              <span class="bento-pill">CN / Global · 3 Lang</span>
+            </div>
+            <h3 data-i18n="feat.c6Title">国服/国际服双区独立 &amp; 三语界面</h3>
+            <p data-i18n="feat.c6Desc">设置页一键切换国服（CN）与国际服（Global），两区独立 WebView2 数据目录互不串号；全链路完整覆盖简体中文、日本語与 English 三语。</p>
+          </article>
+
+          <article class="bento-card bento-wide" data-category="system">
+            <div class="bento-top">
+              <span class="bento-icon">🔔</span>
+              <span class="bento-pill">ServerChan · DPAPI</span>
+            </div>
+            <h3 data-i18n="feat.c7Title">开放式生命周期 Webhook、配置备份与 Token 工具</h3>
+            <p data-i18n="feat.c7Desc">兼容 ServerChan 与第三方 Bot / 云挂机接管服务，支持 start、exit、chest（开箱出金/紫播报）与 ping 测试，URL 经 Windows DPAPI 加密且不随配置 JSON 导出；内置纯本地剪贴板 Token 复制按钮。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive 4-Theme Studio -->
+    <section class="section section-tinted" id="themes">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="themes.kicker">INTERACTIVE THEME STUDIO</span>
+          <h2 class="section-title" data-i18n="themes.title">四套主题实时换肤实验室</h2>
+          <p class="section-lead" data-i18n="themes.lead">点击下方任意主题卡片，整个网站会立即应用 Helper 真实的色彩体系！所有 .wttheme 主题包跨 v1.0.5.2+ 全版本通用，也可在软件内直接在线下载。</p>
+        </div>
+
+        <div class="theme-cards-grid" role="radiogroup" aria-label="Interactive Theme Cards">
+          <button type="button" class="theme-card active" data-set-theme="default" aria-checked="true" role="radio">
+            <div class="theme-card-head">
+              <span class="swatch-ring swatch-lg swatch-default"><i></i><i></i><i></i></span>
+              <div>
+                <h3 data-i18n="themes.default.name">原版暖色</h3>
+                <span class="theme-sub" data-i18n="themes.default.tagline">奶油色与暖棕 · 内置默认</span>
+              </div>
+              <span class="active-chip" data-i18n="themes.active">使用中</span>
+            </div>
+            <p class="theme-card-desc" data-i18n="themes.default.desc">忠实保留官方 WuwaTappo 柔和的奶油杏与暖棕配色，干净耐看，无需额外主题包即可获得完整 Helper 增强体验。</p>
+            <div class="theme-tags">
+              <span>#fff3dd</span><span>#fed291</span><span>#995e3f</span>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-set-theme="aemeath" aria-checked="false" role="radio">
+            <div class="theme-card-head">
+              <span class="swatch-ring swatch-lg swatch-aemeath"><i></i><i></i><i></i></span>
+              <div>
+                <h3 data-i18n="themes.aemeath.name">爱弥斯</h3>
+                <span class="theme-sub" data-i18n="themes.aemeath.tagline">小爱粉与星光气泡 · aemeath.wttheme</span>
+              </div>
+              <span class="active-chip" data-i18n="themes.active">使用中</span>
+            </div>
+            <p class="theme-card-desc" data-i18n="themes.aemeath.desc">小爱粉搭配星光青高亮，附带「隧者兵装」伴飞/长按激光/随机召唤大剑动效，以及支持本地音乐文件夹播放的「飞行雪绒播放器」。</p>
+            <div class="theme-tags">
+              <span>#ffe7f0</span><span>#df639c</span><span>#7fdcea</span>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-set-theme="denia" aria-checked="false" role="radio">
+            <div class="theme-card-head">
+              <span class="swatch-ring swatch-lg swatch-denia"><i></i><i></i><i></i></span>
+              <div>
+                <h3 data-i18n="themes.denia.name">达妮娅</h3>
+                <span class="theme-sub" data-i18n="themes.denia.tagline">珍珠雾紫与拟态泡泡 · denia.wttheme</span>
+              </div>
+              <span class="active-chip" data-i18n="themes.active">使用中</span>
+            </div>
+            <p class="theme-card-desc" data-i18n="themes.denia.desc">珍珠雾紫与淡天蓝渐变，包含生日蛋糕、虚质之手、拟态泡泡、剪纸小人宝箱提醒，以及独立窗口小游戏「拉海洛方块」。</p>
+            <div class="theme-tags">
+              <span>#f9f3ff</span><span>#9676bc</span><span>#b4c8ed</span>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-set-theme="phrolova" aria-checked="false" role="radio">
+            <div class="theme-card-head">
+              <span class="swatch-ring swatch-lg swatch-phrolova"><i></i><i></i><i></i></span>
+              <div>
+                <h3 data-i18n="themes.phrolova.name">弗洛洛</h3>
+                <span class="theme-sub" data-i18n="themes.phrolova.tagline">彼岸绯红与 i弗TV · phrolova.wttheme</span>
+              </div>
+              <span class="active-chip" data-i18n="themes.active">使用中</span>
+            </div>
+            <p class="theme-card-desc" data-i18n="themes.phrolova.desc">暗酒红与彼岸绯红深邃氛围，解锁专属「i弗TV」BE/HE 双分支故事动效、缚誓之核/凋落回响掉落拾取及自定义按键台词气泡。</p>
+            <div class="theme-tags">
+              <span>#392336</span><span>#ad4c73</span><span>#e67c9d</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Theme Engineering Callout: HSL Remapper & Phrolova icons -->
+        <div class="theme-tech-bar">
+          <div class="theme-tech-info">
+            <h4 data-i18n="themes.hslTitle">运行时 HSL 动态色域重映射</h4>
+            <p data-i18n="themes.hslDesc">
+              Helper 的换肤并非硬编码四套冗余样式，而是通过 theme.js 在运行时只把奶油暖橙/暖棕色相（12°–58°）映射到目标角色色板，完整保留灰阶与道具金/紫/蓝/绿稀有度颜色！
+            </p>
+            <div class="rarity-preserve">
+              <span class="rarity-chip rarity-gold" data-i18n="themes.rGold">金 · 保持原色</span>
+              <span class="rarity-chip rarity-purple" data-i18n="themes.rPurple">紫 · 保持原色</span>
+              <span class="rarity-chip rarity-blue" data-i18n="themes.rBlue">蓝 · 保持原色</span>
+              <span class="rarity-chip rarity-green" data-i18n="themes.rGreen">绿 · 保持原色</span>
+            </div>
+          </div>
+
+          <div class="theme-tech-icons">
+            <div class="asset-pill">
+              <img src="assets/oath-core.png" alt="Oathbound Core" width="36" height="36">
+              <div>
+                <strong data-i18n="themes.oathName">缚誓之核 (BE)</strong>
+                <small data-i18n="themes.oathSub">集齐 5 枚触发自动演出</small>
+              </div>
+            </div>
+            <div class="asset-pill">
+              <img src="assets/wilted-echo.png" alt="Wilted Echo" width="36" height="36">
+              <div>
+                <strong data-i18n="themes.echoName">凋落回响 (HE)</strong>
+                <small data-i18n="themes.echoSub">赫卡忒配件守护专属</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Download Hub & Community CTA (GitHub + QQ 1130030892) -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="dl.kicker">GET WUWATAPPO HELPER</span>
+          <h2 class="section-title" data-i18n="dl.title">立即下载与加入社区交流</h2>
+          <p class="section-lead" data-i18n="dl.lead">下载链接自动同步 GitHub 最新 Release。国内网络推荐开启 GH-Proxy 加速镜像；运行前请先从系统托盘退出旧版桌宠。</p>
+        </div>
+
+        <!-- Mirror Toggle + Live Release Status -->
+        <div class="dl-toolbar">
+          <div class="mirror-toggle" role="group" aria-label="Download Mirror Source">
+            <button type="button" class="mirror-btn active" data-mirror="gh-proxy" aria-pressed="true">
+              <span>⚡</span>
+              <span data-i18n="dl.mirrorProxy">GH-Proxy 国内加速（推荐）</span>
+            </button>
+            <button type="button" class="mirror-btn" data-mirror="github" aria-pressed="false">
+              <span>🌐</span>
+              <span data-i18n="dl.mirrorGithub">GitHub 官方直连</span>
+            </button>
+          </div>
+
+          <div class="release-live-meta">
+            <span class="mono" id="dl-version-tag">v1.0.6.4</span>
+            <span>·</span>
+            <span id="dl-sync-status" data-i18n="dl.syncStatic">默认内置最新发行清单</span>
+            <span>·</span>
+            <a id="dl-sha-link" href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer" class="mono">SHA256SUMS.txt ↗</a>
+          </div>
+        </div>
+
+        <!-- 4 Download Cards -->
+        <div class="dl-grid">
+          <article class="dl-card dl-card-featured">
+            <div class="dl-card-badge" data-i18n="dl.recommended">推荐首选</div>
+            <h3 data-i18n="dl.fullTitle">完整版单文件 EXE</h3>
+            <p data-i18n="dl.fullDesc">免安装双击即用，包含国服/国际服双区、三语、全部功能、三层应用内热更新与在线主题下载。</p>
+            <div class="dl-meta mono">
+              <span id="dl-full-name">Wuwatappo_Helper-1.0.6.4.exe</span>
+              <span id="dl-full-size">66.5 MB</span>
+            </div>
+            <a class="btn btn-primary btn-block" id="dl-full-link" href="https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4.exe" target="_blank" rel="noopener noreferrer" data-i18n="dl.btnDownload">下载完整版 EXE</a>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-card-badge subtle" data-i18n="dl.badgeSetup">标准安装</div>
+            <h3 data-i18n="dl.setupTitle">Windows 安装程序 Setup</h3>
+            <p data-i18n="dl.setupDesc">自动创建快捷方式、统一安装目录与 runtime 运行路径，卸载时自动结束残留进程并清理缓存。</p>
+            <div class="dl-meta mono">
+              <span id="dl-setup-name">Wuwatappo_Helper-1.0.6.4-Setup.exe</span>
+              <span id="dl-setup-size">68.0 MB</span>
+            </div>
+            <a class="btn btn-secondary btn-block" id="dl-setup-link" href="https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Setup.exe" target="_blank" rel="noopener noreferrer" data-i18n="dl.btnSetup">下载安装程序</a>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-card-badge subtle" data-i18n="dl.badgePortable">绿色归档</div>
+            <h3 data-i18n="dl.portableTitle">绿色便携压缩包 ZIP</h3>
+            <p data-i18n="dl.portableDesc">完整版单文件 EXE 打包三语 README 与开源许可声明，适合随身拷贝或自定目录存放。</p>
+            <div class="dl-meta mono">
+              <span id="dl-portable-name">Wuwatappo_Helper-1.0.6.4-Portable.zip</span>
+              <span id="dl-portable-size">66.1 MB</span>
+            </div>
+            <a class="btn btn-secondary btn-block" id="dl-portable-link" href="https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Portable.zip" target="_blank" rel="noopener noreferrer" data-i18n="dl.btnPortable">下载便携 ZIP</a>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-card-badge subtle" data-i18n="dl.badgeLite">极简轻量</div>
+            <h3 data-i18n="dl.liteTitle">轻量版 Lite EXE</h3>
+            <p data-i18n="dl.liteDesc">仅保留 +10000、低保补点、自动开箱与合成提醒，不启动手柄采集和本地 HTTP 服务。</p>
+            <div class="dl-meta mono">
+              <span id="dl-lite-name">Wuwatappo_Helper-1.0.6.4-Lite.exe</span>
+              <span id="dl-lite-size">64.2 MB</span>
+            </div>
+            <a class="btn btn-secondary btn-block" id="dl-lite-link" href="https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/Wuwatappo_Helper-1.0.6.4-Lite.exe" target="_blank" rel="noopener noreferrer" data-i18n="dl.btnLite">下载轻量版 Lite</a>
+          </article>
+        </div>
+
+        <!-- Theme Packs Quick Download Row -->
+        <div class="themepack-strip">
+          <div class="themepack-copy">
+            <strong data-i18n="dl.themeStripTitle">可选角色主题包（v1.0.5.2+ 通用，也可在软件「外观主题」内直接在线下载）</strong>
+            <span data-i18n="dl.themeStripSub">点击直接按当前所选线路下载离线 .wttheme 安装包：</span>
+          </div>
+          <div class="themepack-links">
+            <a class="pack-chip" id="dl-pack-aemeath" href="https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/aemeath.wttheme" target="_blank" rel="noopener noreferrer">
+              <i class="dot-aemeath"></i>
+              <span data-i18n="themes.aemeath.name">爱弥斯</span>
+              <small class="mono">aemeath.wttheme</small>
+            </a>
+            <a class="pack-chip" id="dl-pack-denia" href="https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/denia.wttheme" target="_blank" rel="noopener noreferrer">
+              <i class="dot-denia"></i>
+              <span data-i18n="themes.denia.name">达妮娅</span>
+              <small class="mono">denia.wttheme</small>
+            </a>
+            <a class="pack-chip" id="dl-pack-phrolova" href="https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.4/phrolova.wttheme" target="_blank" rel="noopener noreferrer">
+              <i class="dot-phrolova"></i>
+              <span data-i18n="themes.phrolova.name">弗洛洛</span>
+              <small class="mono">phrolova.wttheme</small>
+            </a>
+          </div>
+        </div>
+
+        <!-- Community Guidance: QQ Group 1130030892 + GitHub -->
+        <div class="community-grid">
+          <div class="community-card community-qq">
+            <div class="community-icon">💬</div>
+            <div class="community-body">
+              <span class="community-kicker" data-i18n="comm.qqKicker">玩家交流与互助</span>
+              <h3 data-i18n="comm.qqTitle">加入 QQ 交流群</h3>
+              <p data-i18n="comm.qqDesc">获取第一时间版本更新推送、主题包搭配分享、云挂机与常见问题排查交流，也欢迎提出你的功能脑洞！</p>
+              <div class="qq-number-box">
+                <span class="qq-label" data-i18n="comm.qqLabel">QQ 群号</span>
+                <strong class="qq-digits mono">1130030892</strong>
+                <button type="button" class="btn btn-primary btn-sm copy-qq-btn" data-qq="1130030892" data-i18n="comm.qqCopy">复制群号</button>
+              </div>
+              <p class="qq-hint" data-i18n="comm.qqHint">复制后打开手机或电脑 QQ → 搜索群号 1130030892 即可申请加入</p>
+            </div>
+          </div>
+
+          <div class="community-card community-github">
+            <div class="community-icon">⭐</div>
+            <div class="community-body">
+              <span class="community-kicker" data-i18n="comm.ghKicker">完全透明 · 开源共创</span>
+              <h3 data-i18n="comm.ghTitle">前往 GitHub 仓库</h3>
+              <p data-i18n="comm.ghDesc">查看全部源码、技术架构说明、校验清单与历史发行版；欢迎点亮 Star、提交 Bug 反馈或参与翻译与 PR 贡献。</p>
+              <div class="community-links">
+                <a class="btn btn-primary btn-sm" href="https://github.com/Fantasicrap/Wuwatappo_Helper" target="_blank" rel="noopener noreferrer" data-i18n="comm.ghRepo">访问 GitHub 主页 ↗</a>
+                <a class="btn btn-secondary btn-sm" href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases" target="_blank" rel="noopener noreferrer" data-i18n="comm.ghReleases">全部 Releases</a>
+                <a class="btn btn-secondary btn-sm" href="https://github.com/Fantasicrap/Wuwatappo_Helper/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="comm.ghIssue">提交反馈</a>
+                <a class="btn btn-secondary btn-sm" href="https://github.com/Fantasicrap/Wuwatappo_Helper/blob/main/docs/README.md" target="_blank" rel="noopener noreferrer" data-i18n="comm.ghDocs">使用文档</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-disclaimer">
+        <strong data-i18n="footer.warning">完全免费开源，仅供娱乐使用，创作者概不负责。</strong>
+        <p data-i18n="footer.detail">
+          本项目为 WuwaTappo 1.0.6 的非官方辅助增强工具，与库洛游戏不存在官方关联；原程序、角色、配件、表情及素材权利归各自权利人所有。若你通过任何渠道付费购得本工具，请立即申请退款。
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Fantasicrap/Wuwatappo_Helper" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.arch">技术架构</a>
+        <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.changelog">更新记录</a>
+        <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/blob/main/DISCLAIMER.txt" target="_blank" rel="noopener noreferrer" data-i18n="footer.disclaimer">免责声明</a>
+        <button type="button" class="footer-qq-link copy-qq-btn" data-qq="1130030892">QQ: 1130030892</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Live Toast Feedback -->
+  <div id="site-toast" class="site-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

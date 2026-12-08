@@ -11,11 +11,13 @@
 </p>
 
 <p>
+  <a href="https://fantasicrap.github.io/Wuwatappo_Helper/"><img src="https://img.shields.io/badge/Website-公式サイト-df639c?style=flat-square" alt="Website"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.4"><img src="https://img.shields.io/badge/Release-v1.0.6.4-orange?style=flat-square" alt="Release v1.0.6.4"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6"></a>
   <a href="../../DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="../README.md"><img src="https://img.shields.io/badge/Docs-ドキュメント-0969da?style=flat-square" alt="Docs"></a>
   <a href="../../ARCHITECTURE.md"><img src="https://img.shields.io/badge/Architecture-設計構成-1f883d?style=flat-square" alt="Architecture"></a>
+  <a href="https://fantasicrap.github.io/Wuwatappo_Helper/#download"><img src="https://img.shields.io/badge/QQ-1130030892-12B7F5?style=flat-square" alt="QQ Group 1130030892"></a>
   <a href="../../CHANGELOG.md"><img src="https://img.shields.io/badge/Changelog-更新履歴-6f42c1?style=flat-square" alt="Changelog"></a>
 </p>
 
