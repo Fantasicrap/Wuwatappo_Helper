@@ -540,7 +540,18 @@
      -------------------------------------------------------------------------- */
   function bindEvents() {
     document.querySelectorAll('[data-set-theme]').forEach((btn) => {
-      btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme, true));
+      btn.addEventListener('click', (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('a')) return;
+        applyTheme(btn.dataset.setTheme, true);
+      });
+      if (btn.tagName !== 'BUTTON') {
+        btn.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            applyTheme(btn.dataset.setTheme, true);
+          }
+        });
+      }
     });
 
     document.querySelectorAll('[data-set-lang]').forEach((btn) => {
