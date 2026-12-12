@@ -162,28 +162,51 @@
 }
 /* A role ID selects both the homepage pet and the theme illustration. */
 #tappo-views {
- --roverkey:url(./assets/roles/1502-key.svg);--hero:url(./assets/roles/1502-hero.svg);
- --aemeath:url(./assets/roles/1210-key.svg);--denia:url(./assets/roles/1211-key.svg);--flo:url(./assets/roles/1608-key.svg);
+ --hero:url(./assets/pets/1502.webp);
+ --aemeath:url(./assets/pets/1210.webp);--denia:url(./assets/pets/1211.webp);--flo:url(./assets/pets/1608.webp);
  --ch:url(./assets/art/box.png);--fish:url(./assets/art/puffer.png);--owl:url(./assets/art/abby.png);
  --relic:url(./assets/oath-core.png);--echo:url(./assets/wilted-echo.png);--robot:url(./assets/art/mech.webp);
  box-sizing:border-box;
 }
 #tappo-views[data-rover="male"]{
- --roverkey:url(./assets/roles/1501-key.svg);--hero:url(./assets/roles/1501-hero.svg)
+ --hero:url(./assets/pets/1501.webp);
 }
-#tappo-views [data-role-id="1210"]{--hero:url(./assets/roles/1210-hero.svg);--key:var(--aemeath)}
-#tappo-views [data-role-id="1211"]{--hero:url(./assets/roles/1211-hero.svg);--key:var(--denia)}
-#tappo-views [data-role-id="1608"]{--hero:url(./assets/roles/1608-hero.svg);--key:var(--flo)}
-#tappo-views .wt-stage .wt-pet{background-image:var(--hero);top:10%;width:68%;left:17.5%;z-index:2;filter:none}
-#tappo-views .wt-stage[data-scene="skins"] .wt-pet{width:65%;left:18.5%;top:14.35%}
+#tappo-views [data-role-id="1210"] { --hero:var(--aemeath) }
+#tappo-views [data-role-id="1211"] { --hero:var(--denia) }
+#tappo-views [data-role-id="1608"] { --hero:var(--flo) }
+
+/* Ground each 560px frame at its y=500 baseline on the control panel. */
+#tappo-views .wt-stage .wt-pet {
+  background-image:var(--hero);
+  top:auto;bottom:28%;width:78%;left:9%;z-index:2;filter:none;
+  transform-origin:50% 89.29%;
+}
+#tappo-views .wt-stage[data-scene="skins"] .wt-pet {bottom:23%}
+#tappo-views .wt-stage .wt-pet:is([data-role-id="1210"],[data-role-id="1211"],[data-role-id="1608"]) {
+  width:68%; left:17%;
+  background-image:var(--hero),var(--hero);
+  background-size:300% 200%;
+  /* First background paints on top. Body row 1, head row 2. */
+  background-position:var(--hand,0%) 0%, 0% 100%;
+}
+#tappo-views .wt-stage .wt-pet[data-role-id="1608"] { width:72%;left:15% }
+#tappo-views .wt-stage .wt-pet[data-role-id="1210"] { width:63%;left:21% }
+@media (prefers-reduced-motion:no-preference) {
+ #tappo-views .wt-stage .wt-pet:is([data-role-id="1210"],[data-role-id="1211"],[data-role-id="1608"]) {
+   animation: pet-blink 5s steps(1,end) infinite;
+ }
+ @keyframes pet-blink {
+   0%,100% { background-position:var(--hand,0%) 0%, 0% 100% }
+   95% { background-position:var(--hand,0%) 0%, 50% 100% }
+ }
+}
 #tappo-views .wt-play:is([data-appearance="lilac"],[data-appearance="pink"]) .wt-picks button[aria-pressed="true"]{background:var(--wash);border-color:var(--accent);box-shadow:0 3px var(--accent)}
 #tappo-views .wt-stage[data-scene="skins"] .wt-bar{height:19%;bottom:13%;padding:1% 2% 0}
 #tappo-views .wt-stage[data-scene="skins"] .wt-bar button{min-height:2.95em}
 #tappo-views .wt-stage[data-scene="skins"] .wt-bird{left:0;top:31%;width:22%}
 #tappo-views .wt-stage[data-scene="skins"][data-skin="warm"] .wt-bird{width:37%;left:-7%;top:26%}
-#tappo-views .wt-play .wt-art.wt-wine,#tappo-views .wt-home .wt-art.wt-wine{background-image:var(--flo);background-size:84%;background-position:center;background-color:#fce2eb}
-#tappo-views .wt-home .wt-art.wt-denia{background:var(--denia) center/84% no-repeat #ecdffd}
-#tappo-views .wt-home .wt-art.wt-pink{background:var(--aemeath) center/84% no-repeat #ffe1eb}
+#tappo-views .wt-home .wt-art.wt-wine {background:#fce2eb url(./assets/pets/1608-thumb.webp) center/100% no-repeat}
+#tappo-views .wt-home .wt-art.wt-denia {background:#ecdffd url(./assets/pets/1211-thumb.webp) center/100% no-repeat}
 @container tappo-pages (max-width:526px){
  #tappo-views .wt-stage[data-scene="skins"] .wt-bar{width:94%;left:3%;padding-inline:1%}
  #tappo-views .wt-stage[data-scene="skins"] .wt-bar button{font-size:clamp(12px,4.35cqw,16px);min-height:42px;padding:0}
@@ -199,14 +222,16 @@
 #tappo-views .wt-meta {display:flex;align-items:center;gap:1em}
 #tappo-views .wt-play .wt-bar button {cursor:pointer}
 #tappo-views .wt-play .wt-kicker b {font-weight:inherit}
-#tappo-views .wt-stage .wt-pet {transform-origin:50% 78%}
+
 @media(prefers-reduced-motion:no-preference){
  #tappo-views .wt-pet {animation:rover-breathe 3.6s ease-in-out infinite}
  #tappo-views .wt-bird {animation:rover-float 2.3s ease-in-out infinite}
  @keyframes rover-breathe {50% {transform:scale(1.012, .982)}}
  @keyframes rover-float {50% {translate:0 -5%}}
 }
-#rover-logo {width:clamp(165px,17vw,245px);height:auto;display:block}
+.pet-brand {width:clamp(165px,17vw,245px);display:flex;align-items:center;gap:1.5%}
+#rover-logo {width:19%;height:auto;transform:scale(1.18)}
+#helper-wordmark {width:79.5%;height:auto}
 .rover-switch {display:flex;flex:none;border-radius:2em;background:var(--surface);border:1px solid var(--border);padding:3px}
 .rover-switch button {font-family:inherit;font-weight:700;font-size:14px;color:var(--text);background:transparent;cursor:pointer;border:none;border-radius:2em;min-width:48px;min-height:32px;padding:0 .56em}
 .rover-switch button[aria-pressed="true"] {color:var(--surface);background:var(--text-strong)}
@@ -236,7 +261,7 @@ html:not([lang^=zh]) #tappo-views .wt-compare>div {grid-template-columns:5em 1fr
 }
 @media(max-width:530px){
  .site-header .header-inner {width:94%}
- #rover-logo {width:clamp(145px,44vw,213px)}
+ .pet-brand {width:clamp(145px,44vw,213px)}
  .site-header .lang-switch {flex-basis:100%;justify-content:center;padding:0;background:none;border:0;gap:10px}
  .site-header .lang-btn {min-height:28px;line-height:1.1}
  .site-header .rover-switch button {min-width:42px;font-size:13px}

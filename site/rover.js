@@ -109,9 +109,9 @@ function mountRover({applyTheme, readStorage, writeStorage, state, lookup}) {
     $('.wt-play').setAttribute('aria-label',b[2]);
     $('.wt-picks').setAttribute('aria-label',b[4]);
     $('.wt-skins').setAttribute('aria-label',t.skins[0]);
-    const folder = 'assets/brand/'+rover+'/';
-    logo.src = folder+'logo-'+art[state.theme][0]+'.svg';
-    document.getElementById('rover-favicon').href = folder+'favicon.svg';
+    logo.src = 'assets/pets/' + (rover === 'male' ? 1501 : 1502) + '.webp';
+    document.getElementById('helper-wordmark').src = 'assets/brand/wordmark-'+art[state.theme][0]+'.svg';
+    document.getElementById('rover-favicon').href = logo.src;
     buttons.forEach((btn,i)=>{
       btn.textContent = b[i];
       btn.setAttribute('aria-pressed',String(btn.dataset.rover===rover));
@@ -142,6 +142,20 @@ function mountRover({applyTheme, readStorage, writeStorage, state, lookup}) {
       btn.textContent=i ? lookup('themes.'+Object.keys(art)[i]+'.name') : b[8];
     });
   }
+
+  // Alternate the original left and right hand frames, independently of blinking.
+  let nextLeft = true, handReset;
+  function tap() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    clearTimeout(handReset);
+    pet.style.setProperty('--hand', nextLeft ? '50%' : '100%');
+    nextLeft = !nextLeft;
+    handReset = setTimeout(()=>pet.style.removeProperty('--hand'), 220);
+  }
+  stage.addEventListener('pointerdown', tap);
+  root.addEventListener('click', event=>{
+    if (event.target.closest('[data-play]') || event.detail === 0) tap();
+  });
 
   buttons.forEach(btn=>btn.addEventListener('click',()=>{
     rover=btn.dataset.rover;
@@ -176,6 +190,6 @@ function mountRover({applyTheme, readStorage, writeStorage, state, lookup}) {
   return {
     paint,
     changeTheme(){scene='skins';fitted=false;paint();},
-    count(value){txt('.wt-plus strong',value);}
+    count(value){txt('.wt-plus strong',value);tap();}
   };
 }
