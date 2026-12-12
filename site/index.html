@@ -4,16 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wuwatappo_Helper — 更顺手、更好玩的鸣潮桌宠增强助手</title>
-  <meta name="description" content="Wuwatappo_Helper 是鸣潮桌宠 WuwaTappo v1.0.6 的开源免费增强工具：一键 +10000、低保补点、自动开箱、合成提醒、键鼠手柄映射录制、联机管理、图鉴试装与四套角色主题换肤。">
+  <meta name="description" content="Wuwatappo_Helper 是鸣潮桌宠 WuwaTappo v1.0.6 的开源免费增强工具：一键 +10000、低保补点、自动开箱、合成提醒、键鼠手柄映射录制、联机管理、图鉴试装与三套角色主题换肤。">
   <meta property="og:title" content="Wuwatappo_Helper — 鸣潮桌宠 WuwaTappo 开源增强助手">
-  <meta property="og:description" content="一键 +10000、自动低保与开箱、键鼠手柄录制、联机管理、图鉴试装、四套角色主题实时换肤，开源免费！">
+  <meta property="og:description" content="一键 +10000、自动低保与开箱、键鼠手柄录制、联机管理、图鉴试装、三套角色主题实时换肤，开源免费！">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://fantasicrap.github.io/Wuwatappo_Helper/">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/svg+xml" id="rover-favicon" href="assets/brand/female/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261208-3">
+  <link rel="stylesheet" href="styles.css?v=20261212-1">
+  <link rel="stylesheet" href="rover.css?v=20261212">
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -28,16 +29,7 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Wuwatappo_Helper Home">
-        <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none">
-            <rect x="2" y="2" width="28" height="28" rx="9" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M16 7L18.4 13.6L25 16L18.4 18.4L16 25L13.6 18.4L7 16L13.6 13.6L16 7Z" fill="currentColor"/>
-          </svg>
-        </span>
-        <span class="brand-text">
-          <strong>Wuwatappo_Helper</strong>
-          <span class="version-badge" id="nav-version">v1.0.6.5</span>
-        </span>
+        <img id="rover-logo" src="assets/brand/female/logo-warm.svg" alt="WuwaTappo Helper" width="230" height="35">
       </a>
 
       <nav class="main-nav" aria-label="Primary Navigation">
@@ -49,6 +41,10 @@
       </nav>
 
       <div class="header-controls">
+        <div class="rover-switch" role="group" aria-label="Rover">
+          <button type="button" data-rover="female" aria-pressed="true">女漂</button>
+          <button type="button" data-rover="male" aria-pressed="false">男漂</button>
+        </div>
         <div class="swatch-bar" role="group" aria-label="Theme Switcher">
           <button type="button" class="swatch-btn" data-set-theme="default" aria-pressed="true" title="原版暖色">
             <span class="swatch-ring swatch-default"><i></i><i></i><i></i></span>
@@ -80,58 +76,59 @@
   </header>
 
   <main>
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow">
-            <span class="pulse-dot"></span>
-            <span data-i18n="hero.eyebrow">开源免费 · 适配官方 WuwaTappo v1.0.6 · Windows x64</span>
+    <div id="tappo-views">
+  <div class="wt-pages">
+    <section class="wt-home wt-play" aria-label="桌宠互动首页">
+      <div class="wt-sky" aria-hidden="true"></div>
+      <div class="wt-hero">
+        <div class="wt-copy" aria-live="polite">
+          <div class="wt-kicker"><i></i><b>鸣潮桌宠 · Helper 增强版</b><span id="hero-version">v1.0.6.5</span></div>
+          <h1>自动开箱补点，<br>桌宠<em>随心换肤</em>。</h1>
+          <div class="wt-compare">
+            <div><b>原版</b><span>宝箱到期后，需要自己点击领取。</span></div>
+            <div><b>Helper</b><span>开启自动开箱，满足条件后自动尝试领取。</span></div>
           </div>
-
-          <h1 class="hero-title" data-i18n="hero.title">
-            更顺手、更好玩的鸣潮桌宠增强助手
-          </h1>
-
-          <p class="hero-desc" data-i18n="hero.desc">
-            专为官方 WuwaTappo 打造的开源免费增强版本：补齐一键 +10000、低保自动补点、宝箱自动领取、合成提醒、键鼠手柄实时映射与录制、联机位置记忆、本地图鉴试装以及四套角色专属主题，挂机更省心，玩法更丰富。
-          </p>
-
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#download">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-              <span data-i18n="hero.ctaDownload">立即下载</span>
-              <span class="btn-tag" id="hero-version">v1.0.6.5</span>
-            </a>
-
-            <a class="btn btn-secondary" href="https://github.com/Fantasicrap/Wuwatappo_Helper" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-              </svg>
-              <span data-i18n="hero.ctaGithub">GitHub 源码</span>
-            </a>
-
-            <button type="button" class="btn btn-ghost copy-qq-btn" data-qq="1130030892">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-              </svg>
-              <span data-i18n="hero.ctaQQ">QQ 群：1130030892</span>
-            </button>
+          <div class="wt-actions">
+            <a class="wt-cta" id="rover-download" href="#download" target="_blank" rel="noopener noreferrer"><i data-lucide="download" aria-hidden="true"></i><span>下载完整版</span></a>
+            <a class="wt-alt" href="#download">怎么选版本 →</a>
           </div>
-
-          <div class="trust-pills">
-            <span class="trust-pill" data-i18n="hero.trust1">完全免费开源 · 仅供娱乐</span>
-            <span class="trust-pill" data-i18n="hero.trust2">绝不上传账号与 Token</span>
-            <span class="trust-pill" data-i18n="hero.trust3">国服 / 国际服一键切换</span>
-            <span class="trust-pill" data-i18n="hero.trust4">简中 / 日本語 / English</span>
+          <div class="wt-meta">Windows x64 <b>·</b> 免费开源 <b>·</b> 非官方工具</div>
+        </div>
+        <div class="wt-stage" data-scene="chest">
+          <div class="wt-sun" aria-hidden="true"></div>
+          <div class="wt-circles" aria-hidden="true"></div>
+          <div class="wt-sparks" aria-hidden="true"><b>✦</b><b>✦</b><b>✧</b><b>✦</b><b>✧</b><b>✦</b></div>
+          <div class="wt-bird" aria-hidden="true"></div>
+          <div class="wt-pet" role="img" aria-label="女漂猫耳版插画"></div>
+          <div class="wt-bubble" role="status">宝箱到点啦！</div>
+          <div class="wt-bar wt-chest-demo">
+            <span><strong>自动开箱</strong><small>到期 5 秒后尝试领取</small></span>
+            <button data-claim>试试自动领取</button>
+          </div>
+          <div class="wt-bar wt-plus" hidden><span><strong>24,860</strong><small>本地点击余量 · 模拟</small></span><button data-boost>+10000</button></div>
+          <div class="wt-bar wt-fitting" hidden><span><strong>本地试装</strong><small>不改变账号库存</small></span><button data-try>试装弗洛洛</button></div>
+          <div class="wt-bar wt-skins" hidden role="group" aria-label="选择角色主题">
+            <button data-skin="warm">原版</button><button data-skin="pink">爱弥斯</button><button data-skin="lilac">达妮娅</button><button data-skin="wine">弗洛洛</button>
           </div>
         </div>
-
-        <!-- Interactive Helper Preview Playground -->
+      </div>
+      <div class="wt-picks" role="group" aria-label="对比原版与 Helper">
+        <button data-play="chest" aria-pressed="true"><i class="wt-art wt-chest"></i><span><b>自动开箱</b><small>不用守倒计时</small></span></button>
+        <button data-play="daily" aria-pressed="false"><i class="wt-art wt-fish"></i><span><b>本地补点</b><small>一键或自动补足</small></span></button>
+        <button data-play="skins" aria-pressed="false"><i class="wt-art wt-denia"></i><span><b>角色主题</b><small>额外三套主题</small></span></button>
+        <button data-play="trial" aria-pressed="false"><i class="wt-art wt-wine"></i><span><b>图鉴试装</b><small>没抽到也能试</small></span></button>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="container preview-links">
+  <a id="rover-guide" href="https://github.com/Fantasicrap/Wuwatappo_Helper/blob/main/docs/README.md" target="_blank" rel="noopener noreferrer">使用指南 ↗</a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaGithub">GitHub 源码</a>
+  <button type="button" class="copy-qq-btn" data-qq="1130030892" data-i18n="hero.ctaQQ">QQ 群 1130030892</button>
+</div>
+<details class="keyboard-preview container">
+  <summary>试试键盘映射和按键气泡</summary>
+  <!-- Interactive Helper Preview Playground -->
         <div class="hero-stage">
           <div class="mockup-window" aria-label="Interactive Wuwatappo_Helper Preview">
             <div class="mockup-topbar">
@@ -150,13 +147,6 @@
             </div>
 
             <div class="mockup-body">
-              <div class="mockup-sidebar">
-                <div class="mockup-tab active" data-i18n="hero.tabAssist">基础辅助</div>
-                <div class="mockup-tab" data-i18n="hero.tabInput">键鼠手柄</div>
-                <div class="mockup-tab" data-i18n="hero.tabRoom">联机管理</div>
-                <div class="mockup-tab" data-i18n="hero.tabTheme">外观主题</div>
-              </div>
-
               <div class="mockup-content">
                 <div class="mockup-counter-row">
                   <div class="counter-box">
@@ -210,8 +200,7 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
+</details>
 
     <!-- Player Highlights Strip -->
     <section class="metrics-strip">
@@ -847,7 +836,8 @@
   <!-- Live Toast Feedback -->
   <div id="site-toast" class="site-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="i18n.js?v=20261208-3"></script>
-  <script src="app.js?v=20261208-3"></script>
+  <script src="i18n.js?v=20261212-1"></script>
+  <script src="rover.js?v=20261212"></script>
+  <script src="app.js?v=20261212-1"></script>
 </body>
 </html>

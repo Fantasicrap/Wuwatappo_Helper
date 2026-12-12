@@ -1,6 +1,7 @@
 'use strict';
 
 (() => {
+  let roverHome;
   const REPO = 'Fantasicrap/Wuwatappo_Helper';
   const REPO_URL = 'https://github.com/' + REPO;
   const RELEASE_API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
@@ -167,6 +168,7 @@
     });
 
     syncThemeText();
+    roverHome?.changeTheme();
 
     if (announce) {
       const tpl = lookup('toast.themeSwitched') || 'Theme: {name}';
@@ -265,6 +267,7 @@
     });
 
     syncThemeText();
+    roverHome?.paint();
     renderArchLayer(state.layer);
     renderReleaseUI();
   }
@@ -275,6 +278,7 @@
   function updateCounterDisplay() {
     const el = document.getElementById('demo-counter');
     if (el) el.textContent = formatCount(state.counter);
+    roverHome?.count(formatCount(state.counter));
   }
 
   function spawnKeyBubble(keyLabel) {
@@ -375,6 +379,7 @@
       if (nameEl) nameEl.textContent = asset.name;
       if (sizeEl) sizeEl.textContent = formatSize(asset.size);
       if (linkEl) linkEl.href = assetUrl(asset, tag);
+      if (key === 'full') document.getElementById('rover-download').href = assetUrl(asset, tag);
     }
 
     for (const packKey of ['aemeath', 'denia', 'phrolova']) {
@@ -628,6 +633,7 @@
     bindEvents();
     applyTheme(state.theme, false);
     applyMirror(state.mirror, false);
+    roverHome = mountRover({applyTheme, readStorage, writeStorage, state, lookup});
     applyLang(initialLang);
     updateCounterDisplay();
     initScrollSpy();
