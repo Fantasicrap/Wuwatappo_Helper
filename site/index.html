@@ -15,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261212-1">
   <link rel="stylesheet" href="rover.css?v=20261212-hands">
+  <link rel="stylesheet" href="cat-gallery.css?v=20261213">
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -39,6 +40,7 @@
         <a href="#optimizations" data-i18n="nav.optimizations">相比原版升级</a>
         <a href="#features" data-i18n="nav.features">实用功能</a>
         <a href="#themes" data-i18n="nav.themes">主题换肤</a>
+        <a href="#cat-gallery" data-cat="nav" title="暂未上线，仅供示例">猫耳图鉴</a>
         <a href="#architecture" data-i18n="nav.architecture">实现原理</a>
         <a href="#download" data-i18n="nav.download">下载与交流</a>
       </nav>
@@ -123,6 +125,14 @@
       </div>
     </section>
   </div>
+</div>
+<div class="container">
+  <a class="cat-invite" href="#cat-gallery">
+    <span class="cat-trio" aria-hidden="true"></span>
+    <strong data-cat="title">猫耳小人图鉴</strong>
+    <span class="cat-note" data-cat="note">暂未上线，仅供示例</span>
+    <span aria-hidden="true">↓</span>
+  </a>
 </div>
 <div class="container preview-links">
   <a id="rover-guide" href="https://github.com/Fantasicrap/Wuwatappo_Helper/blob/main/docs/README.md" target="_blank" rel="noopener noreferrer">使用指南 ↗</a>
@@ -611,6 +621,39 @@
       </div>
     </section>
 
+    <section class="section" id="cat-gallery" aria-labelledby="cat-title" data-pose="0">
+      <div class="container">
+        <div class="cat-heading">
+          <h2 class="section-title" id="cat-title" data-cat="title">猫耳小人图鉴</h2>
+          <span class="cat-note" data-cat="note">暂未上线，仅供示例</span>
+        </div>
+        <p data-cat="intro">57 位角色的猫耳同人形象，按登场版本排列。目前无法在桌宠中使用。</p>
+        <div class="cat-tools">
+          <div class="cat-poses" role="group"></div>
+          <input type="search" id="cat-search" maxlength="80" autocomplete="off">
+          <select id="cat-version"></select>
+        </div>
+        <div class="cat-grid"></div>
+        <div class="cat-footer">
+          <span id="cat-count" role="status"></span>
+          <div id="cat-pages" role="group"></div>
+          <button id="cat-reset" type="button" data-cat="reset" hidden>清空筛选</button>
+        </div>
+        <dialog id="cat-view" aria-labelledby="cat-name" aria-describedby="cat-warning">
+          <button id="cat-close" autofocus type="button">×</button>
+          <span class="cat-note" id="cat-warning" data-cat="note">暂未上线，仅供示例</span>
+          <div class="cat-stage">
+            <button id="cat-prev" type="button">‹</button>
+            <div id="cat-picture"></div>
+            <button id="cat-next" type="button">›</button>
+          </div>
+          <h3 id="cat-name" aria-live="polite"></h3>
+          <p id="cat-meta"></p>
+          <div class="cat-poses" role="group"></div>
+        </dialog>
+      </div>
+    </section>
+
     <!-- Section 4: How It Works (Compact, Approachable Architecture Explorer) -->
     <section class="section section-tinted" id="architecture">
       <div class="container">
@@ -841,6 +884,8 @@
 
   <script src="i18n.js?v=20261212-1"></script>
   <script src="rover.js?v=20261212-hands"></script>
+  <script src="cat-roles.js?v=20261213"></script>
+  <script src="cat-gallery.js?v=20261213"></script>
   <script src="app.js?v=20261212-1"></script>
 </body>
 </html>
