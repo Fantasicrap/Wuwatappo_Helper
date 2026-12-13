@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://fantasicrap.github.io/Wuwatappo_Helper/"><img src="https://img.shields.io/badge/Website-Official%20Site-df639c?style=flat-square" alt="Website"></a>
-  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5"><img src="https://img.shields.io/badge/Release-v1.0.6.5-orange?style=flat-square" alt="Release v1.0.6.5"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.6"><img src="https://img.shields.io/badge/Release-v1.0.6.6-orange?style=flat-square" alt="Release v1.0.6.6"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6"></a>
   <a href="../../DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="../README.md"><img src="https://img.shields.io/badge/Docs-Hub-0969da?style=flat-square" alt="Docs"></a>
@@ -33,23 +33,22 @@
 
 | Build | Available languages |
 | :--- | :--- |
-| [v1.0.6.5 release](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5) | 简体中文, 日本語, English |
-| v1.0.6.6 preview | 简体中文, **繁體中文**, 日本語, **한국어**, English |
+| [v1.0.6.6 release](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.6) | 简体中文, **繁體中文**, 日本語, **한국어**, English |
 
-Choose a language on first launch or change it under **Settings → Application and updates → Language**. The preview adds Traditional Chinese and Korean for CN, Global and Lite. Changing the language of the website or README leaves the app setting untouched.
+Choose a language on first launch or change it under **Settings → Application and updates → Language**. Version 1.0.6.6 adds Traditional Chinese and Korean for CN, Global and Lite. Changing the language of the website or README leaves the app setting untouched.
 
-**Choosing a Lite server.** The v1.0.6.5 release of `Wuwatappo_Helper-<version>-Lite.exe` connects to the China server only. The v1.0.6.6 preview adds a separate `Wuwatappo_Helper-1.0.6.6-Lite-Global.exe` with embedded WebView2 sign-in for the Global server. Both Lite builds provide the same basic helpers and use a fixed server. Changing the display language leaves the server unchanged.
+**Choosing a Lite server.** Use `Wuwatappo_Helper-1.0.6.6-Lite.exe` for China or `Wuwatappo_Helper-1.0.6.6-Lite-Global.exe` for Global with embedded WebView2 sign-in. Both Lite builds provide the same basic helpers and use a fixed server. Changing the display language leaves the server unchanged.
 
-## Two optional settings in the v1.0.6.6 preview
+## New options in v1.0.6.6
 
-Both are off by default and unavailable in the v1.0.6.5 release.
+Both settings are exclusive to the Full edition and off by default.
 
-- **Settings → Desktop and game mode → Resource saver** pauses decorative animations while the pet is hidden. Counting, multiplayer and automatic chest opening continue as usual.
+- **Settings → Desktop and game mode → Resource saver** pauses some idle animations for Aemeath and Denia while the pet is hidden. Counting, multiplayer and automatic chest opening continue as usual.
 - **Inventory → Inventory sharing → Low-memory export** saves a long image in shorter sections at the original width and quality. The setting applies only to the current inventory page.
 
 ---
 
-## ✨ What's New in v1.0.6.5
+## ✨ Previous release highlights · v1.0.6.5
 
 - 🏆 **Leaderboard Rejoin Fix & Smooth Cross-Client Switching (v1.0.6.5)**: Fixed a bug where clicking **Leave Leaderboard** deleted the local device token and caused re-enabling to hit recovery cooldown—local tokens are now preserved while hidden, and clicking **Agree & Join / Re-enable** sends `rejoin: true` on the very first sync to restore visibility immediately. Refined `401` error messages to distinguish recovery cooldown (1 day / admin allow-once), IP rate limiting, and disabled server recovery, and paired with the updated server for seamless Helper ↔ WuwaTappoNative data inheritance.
 - 🪶 **Resource Optimization & Clean Installer Overhaul (v1.0.6.4+)**: Unified Setup installation directory with runtime extraction path, added clean process termination and cache removal on uninstall, stripped internal dev docs from packages, eliminated idle input timer wakeups, enabled lazy locale memory loading, compacted host working set RAM after launch, and purged stale runtime caches automatically.
@@ -63,29 +62,30 @@ Both are off by default and unavailable in the v1.0.6.5 release.
 
 ---
 
-## 📦 Download & Installation (v1.0.6.5)
+## 📦 Download & Installation (v1.0.6.6)
 
 > [!NOTE]
-> Exit WuwaTappo or any older Helper from the Windows system tray before launching or upgrading. Keep **Microsoft Edge WebView2 Runtime** installed. Users already on `v1.0.6.4` or `v1.0.6.3` can click **Check for updates** in Settings to upgrade via the **1.94 MB / 3.24 MB** `.wtdelta` patch.
+> Exit WuwaTappo or any older Helper from the Windows system tray before launching or upgrading. Keep **Microsoft Edge WebView2 Runtime** installed.
 
 | Artifact | Description | GitHub | GH-Proxy Mirror |
 | :--- | :--- | :---: | :---: |
-| **Full Single-File EXE** | Recommended: portable single EXE with all features, CN/Global, and in-app updates | [Download EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5.exe) |
-| **Lite Single-File EXE** | Lightweight build with only quick actions (`+10000`, auto-refill, auto-chest, synthesis alerts) | [Download Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe) |
-| **Windows Setup Installer** | Unified install/runtime directory, shortcuts, and clean process-terminating uninstaller | [Download Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Setup.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Setup.exe) |
-| **Portable ZIP** | Full EXE bundled with multilingual READMEs and license notices | [Download ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Portable.zip) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Portable.zip) |
-| **SHA-256 Checksums** | Verify integrity of every release file (including `.wtdelta` patches) | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/SHA256SUMS.txt) | — |
+| **Full Single-File EXE** | Recommended: portable single EXE with all features, CN/Global, and in-app updates | [Download EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6.exe) |
+| **Lite EXE (CN)** | Lightweight build with only quick actions (`+10000`, auto-refill, auto-chest, synthesis alerts) | [Download Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Lite.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Lite.exe) |
+| **Lite EXE (Global)** | Same basic helpers with embedded WebView2 sign-in for Global | [Download Lite Global](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Lite-Global.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Lite-Global.exe) |
+| **Windows Setup Installer** | Unified install/runtime directory, shortcuts, and clean process-terminating uninstaller | [Download Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Setup.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Setup.exe) |
+| **Portable ZIP** | Full EXE bundled with multilingual READMEs and license notices | [Download ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Portable.zip) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Portable.zip) |
+| **SHA-256 Checksums** | Verify integrity of every release file | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/SHA256SUMS.txt) | — |
 
 **Optional Theme Packs (compatible across all v1.0.5.2+ releases; also downloadable directly inside Appearance themes):**  
-[Aemeath `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/aemeath.wttheme) · [Denia `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/denia.wttheme) · [Phrolova `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/phrolova.wttheme)
+[Aemeath `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/aemeath.wttheme) · [Denia `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/denia.wttheme) · [Phrolova `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/phrolova.wttheme)
 
 ---
 
-## 🧩 Full vs Lite Edition (v1.0.6.5)
+## 🧩 Full vs Lite Edition (v1.0.6.6)
 
 | Edition | Features |
 | :--- | :--- |
-| **Full** | Isolated China (CN) & Global sessions, Trilingual UI, Keyboard/Mouse/Gamepad overlay & TXT recorder, Multiplayer management / room history / position memory, Wardrobe preview, Inventory share PNG, 3 optional Theme Packs, Community Leaderboard, Webhook notifications, Settings backup, 3-tier in-app updater |
+| **Full** | Isolated China (CN) & Global sessions, Five UI languages, Keyboard/Mouse/Gamepad overlay & TXT recorder, Multiplayer management / room history / position memory, Wardrobe preview, Inventory share PNG, 3 optional Theme Packs, Community Leaderboard, Webhook notifications, Settings backup, 3-tier in-app updater |
 | **Lite** | Keeps all official desktop pet features plus local `+10000`, auto-refill below `10000`, 5s delayed auto-chest, and same/upgrade synthesis reminders (no local HTTP or gamepad service) |
 
 ---

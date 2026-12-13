@@ -324,7 +324,7 @@ if(v104&&!lite){
  settings=once(settings,']),e("div",Tl,[e("div",Rl,',']),e("div",{id:"wt-us"}),e("div",Tl,[e("div",Rl,');
 }
 if(lite){
- settings=once(settings,'S(X.value),1),e("div",El,S(le.value),1)','S('+JSON.stringify(target+' · \u8f7b\u91cf\u9884\u89c8')+'),1),e("div",El,S(le.value),1)');
+ settings=once(settings,'S(X.value),1),e("div",El,S(le.value),1)','S('+JSON.stringify(target+(globalRegion?' · Lite (Global)':' · Lite (CN)'))+'),1),e("div",El,S(le.value),1)');
  settings=once(settings,'class:"setting-btn btn-check-update",','class:"setting-btn btn-check-update",hidden:!0,');
 }
 // Reorder the reviewed settings rows without replacing their bindings or actions.

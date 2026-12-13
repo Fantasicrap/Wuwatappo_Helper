@@ -29,7 +29,7 @@
 
 ## 3. 从官方原件完整构建
 
-**Lite 的区服选择**。v1.0.6.5 正式版的 `Wuwatappo_Helper-<版本>-Lite.exe` 仅支持国服。当前源码另可构建国际服 `Wuwatappo_Helper-<版本>-Lite-Global.exe`（尚未发布），通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
+**Lite 区服选择**。国服使用 `Wuwatappo_Helper-1.0.6.6-Lite.exe`，国际服使用 `Wuwatappo_Helper-1.0.6.6-Lite-Global.exe`，通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
 
 ```powershell
 # 0. 解包官方 1.0.6 前端资源到 dist/upstream-1.0.6（首次执行一次即可）

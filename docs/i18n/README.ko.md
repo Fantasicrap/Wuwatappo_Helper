@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://fantasicrap.github.io/Wuwatappo_Helper/"><img src="https://img.shields.io/badge/Website-프로젝트%20홈페이지-df639c?style=flat-square" alt="Website"></a>
-  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5"><img src="https://img.shields.io/badge/Release-v1.0.6.5-orange?style=flat-square" alt="Release v1.0.6.5"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.6"><img src="https://img.shields.io/badge/Release-v1.0.6.6-orange?style=flat-square" alt="Release v1.0.6.6"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6"></a>
   <a href="../../DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="../README.md"><img src="https://img.shields.io/badge/Docs-문서-0969da?style=flat-square" alt="Docs"></a>
@@ -33,23 +33,22 @@
 
 | 버전 | 선택할 수 있는 언어 |
 | :--- | :--- |
-| [정식 버전 v1.0.6.5](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5) | 简体中文, 日本語, English |
-| 미리 보기 버전 v1.0.6.6 | 简体中文, **繁體中文**, 日本語, **한국어**, English |
+| [정식 버전 v1.0.6.6](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.6) | 简体中文, **繁體中文**, 日本語, **한국어**, English |
 
-처음 실행할 때 언어를 선택하거나 **설정 → 프로그램 및 업데이트 → 언어**에서 바꿀 수 있습니다. 미리 보기 버전에서는 중국 서버, 글로벌 서버, Lite 버전 모두 한국어와 중국어 번체를 지원합니다. 웹사이트나 README에서 언어를 바꿔도 앱 설정은 그대로 유지됩니다.
+처음 실행할 때 언어를 선택하거나 **설정 → 프로그램 및 업데이트 → 언어**에서 바꿀 수 있습니다. v1.0.6.6에서는 중국 서버, 글로벌 서버, Lite 버전 모두 한국어와 중국어 번체를 지원합니다. 웹사이트나 README에서 언어를 바꿔도 앱 설정은 그대로 유지됩니다.
 
-**Lite 서버 선택**. 정식 버전 v1.0.6.5의 `Wuwatappo_Helper-<버전>-Lite.exe`는 중국 서버 전용입니다. 미리 보기 버전 v1.0.6.6에는 글로벌 서버 전용 `Wuwatappo_Helper-1.0.6.6-Lite-Global.exe`가 추가됩니다. 글로벌 서버에서는 내장 WebView2로 로그인합니다. 두 Lite 버전 모두 기본 도우미만 제공하며 앱 안에서 서버를 바꿀 수 없습니다. 표시 언어를 바꿔도 서버는 유지됩니다.
+**Lite 서버 선택**. 중국 서버는 `Wuwatappo_Helper-1.0.6.6-Lite.exe`, 글로벌 서버는 `Wuwatappo_Helper-1.0.6.6-Lite-Global.exe`를 사용하세요. 글로벌 서버에서는 내장 WebView2로 로그인합니다. 두 Lite 버전 모두 기본 도우미만 제공하며 앱 안에서 서버를 바꿀 수 없습니다. 표시 언어를 바꿔도 서버는 유지됩니다.
 
-## 미리 보기 버전 v1.0.6.6에 추가된 두 가지 설정
+## 정식 버전 v1.0.6.6에 추가된 설정
 
-두 설정은 기본적으로 꺼져 있으며 정식 버전 v1.0.6.5에는 포함되지 않습니다.
+두 설정은 일반 버전에서만 제공되며 기본적으로 꺼져 있습니다.
 
-- **설정 → 바탕 화면 및 게임 모드 → 리소스 절약 모드**를 켜면 펫이 숨겨진 동안 장식용 애니메이션만 일시 정지합니다. 카운트, 멀티플레이, 보물상자 자동 열기는 계속 작동합니다.
+- **설정 → 바탕 화면 및 게임 모드 → 리소스 절약 모드**를 켜면 펫이 숨겨진 동안 에이메스와 데니아의 일부 대기 애니메이션만 일시 정지합니다. 카운트, 멀티플레이, 보물상자 자동 열기는 계속 작동합니다.
 - **인벤토리 → 인벤토리 공유 → 저메모리 내보내기**를 선택하면 긴 이미지를 짧게 나눠 저장합니다. 원래 너비와 화질은 그대로 유지되며 현재 인벤토리 페이지에서만 설정이 적용됩니다.
 
 ---
 
-## ✨ v1.0.6.5 주요 변경 사항
+## ✨ 이전 버전 변경 사항 · v1.0.6.5
 
 - 🏆 **커뮤니티 랭킹 재참여 오류 수정 및 클라이언트 간 전환 개선(v1.0.6.5)**. 랭킹에서 나가도 PC에 인증 정보가 남아 있어 재참여 시 불필요한 복구 대기 시간이 발생하지 않습니다. 동의 후 참여하거나 다시 활성화하면 첫 동기화에 `rejoin: true`를 포함해 바로 복귀할 수 있습니다. `401` 메시지에서 하루 대기 또는 관리자 재발급 승인이 필요한 경우, 네트워크별 복구 요청 제한, 서버의 자동 복구 비활성화를 구분해 안내합니다. 새 랭킹 서버에서는 Helper와 WuwaTappoNative 간에 전환해도 기존 기록이 유지됩니다.
 - 🪶 **리소스 사용량 절감 및 설치·제거 개선(v1.0.6.4부터)**. 설치 프로그램은 실행 파일과 `runtime/`을 같은 위치에 설치합니다. 제거 시 남은 프로세스를 종료하고 캐시와 프로그램이 등록한 자동 시작 작업을 정리합니다. 불필요한 개발 문서는 설치 파일에서 제외했습니다. 유휴 상태에서 키보드·마우스 타이머가 시스템을 깨우지 않으며, 중국어 간체 모드에서는 번역 사전을 메모리에 올리지 않고 DOM 변경 감시도 중지합니다. 호스트의 메모리 사용량을 줄이고 만료된 런타임을 정리합니다.
@@ -63,29 +62,30 @@
 
 ---
 
-## 📦 다운로드 및 설치(v1.0.6.5)
+## 📦 다운로드 및 설치(v1.0.6.6)
 
 > [!NOTE]
-> 실행하거나 업데이트하기 전에 Windows 시스템 트레이에서 WuwaTappo 또는 구버전 Helper를 완전히 종료하고 **Microsoft Edge WebView2 Runtime**이 설치되어 있는지 확인하세요. `v1.0.6.4` 또는 `v1.0.6.3`을 사용 중이라면 **설정 → 프로그램 및 업데이트 → 업데이트 확인**을 선택해 각각 **1.94 MB**, **3.24 MB**의 차등 패치를 받을 수 있습니다.
+> 실행하거나 업데이트하기 전에 Windows 시스템 트레이에서 WuwaTappo 또는 구버전 Helper를 완전히 종료하고 **Microsoft Edge WebView2 Runtime**이 설치되어 있는지 확인하세요.
 
 | 배포 파일 | 설명 | GitHub | GH-Proxy 대체 링크 |
 | :--- | :--- | :---: | :---: |
-| **일반 버전 단일 EXE** | 권장. 설치 없이 중국·글로벌 서버, 전체 기능 및 온라인 업데이트 사용 | [EXE 다운로드](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5.exe) | [대체 다운로드](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5.exe) |
-| **Lite EXE** | `+10000`, 자동 충전, 보물상자 자동 열기 및 합성 알림 제공 | [Lite 다운로드](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe) | [대체 다운로드](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe) |
-| **설치 프로그램 Setup** | 설치와 실행 경로 통합, 바로 가기 생성, 제거 시 잔여 파일 정리 | [Setup 다운로드](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Setup.exe) | [대체 다운로드](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Setup.exe) |
-| **포터블 ZIP** | 일반 버전 EXE, 다국어 README 및 오픈 소스 라이선스 포함 | [ZIP 다운로드](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Portable.zip) | [대체 다운로드](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Portable.zip) |
-| **SHA-256 체크섬 목록** | `.wtdelta` 패치를 포함한 모든 배포 파일의 무결성 확인 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/SHA256SUMS.txt) | — |
+| **일반 버전 단일 EXE** | 권장. 설치 없이 중국·글로벌 서버, 전체 기능 및 온라인 업데이트 사용 | [EXE 다운로드](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6.exe) | [대체 다운로드](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6.exe) |
+| **중국 서버용 Lite EXE** | `+10000`, 자동 충전, 보물상자 자동 열기 및 합성 알림 제공 | [Lite 다운로드](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Lite.exe) | [대체 다운로드](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Lite.exe) |
+| **글로벌 서버용 Lite EXE** | 동일한 기본 도우미 및 내장 WebView2 글로벌 로그인 | [Lite Global 다운로드](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Lite-Global.exe) | [대체 다운로드](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Lite-Global.exe) |
+| **설치 프로그램 Setup** | 설치와 실행 경로 통합, 바로 가기 생성, 제거 시 잔여 파일 정리 | [Setup 다운로드](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Setup.exe) | [대체 다운로드](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Setup.exe) |
+| **포터블 ZIP** | 일반 버전 EXE, 다국어 README 및 오픈 소스 라이선스 포함 | [ZIP 다운로드](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Portable.zip) | [대체 다운로드](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/Wuwatappo_Helper-1.0.6.6-Portable.zip) |
+| **SHA-256 체크섬 목록** | 모든 배포 파일의 무결성 확인 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/SHA256SUMS.txt) | — |
 
 **선택형 테마 팩**은 v1.0.5.2부터 사용할 수 있으며 일반 버전의 **외형 테마**에서도 바로 받을 수 있습니다.
-[에이메스 `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/aemeath.wttheme) · [데니아 `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/denia.wttheme) · [플로로 `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/phrolova.wttheme)
+[에이메스 `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/aemeath.wttheme) · [데니아 `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/denia.wttheme) · [플로로 `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.6/phrolova.wttheme)
 
 ---
 
-## 🧩 일반 버전과 Lite 버전 비교(v1.0.6.5)
+## 🧩 일반 버전과 Lite 버전 비교(v1.0.6.6)
 
 | 버전 | 제공 기능 |
 | :--- | :--- |
-| **일반 버전(Full)** | 중국·글로벌 서버별 로그인 세션, 3개 언어, 키보드·마우스·컨트롤러 매핑 및 TXT 기록, 멀티플레이 관리, 이전 방 및 위치 기억, 도감 미리 입기, 인벤토리 공유 이미지, 테마 팩 3종(엑소스트라이더 무장, 플릿 스노우플러프 플레이어, 라하이 로이 블록, 플로로 TV), 커뮤니티 랭킹, Webhook 알림, 설정 백업 및 복원, 3단계 앱 내 업데이트 |
+| **일반 버전(Full)** | 중국·글로벌 서버별 로그인 세션, 5개 언어, 키보드·마우스·컨트롤러 매핑 및 TXT 기록, 멀티플레이 관리, 이전 방 및 위치 기억, 도감 미리 입기, 인벤토리 공유 이미지, 테마 팩 3종(엑소스트라이더 무장, 플릿 스노우플러프 플레이어, 라하이 로이 블록, 플로로 TV), 커뮤니티 랭킹, Webhook 알림, 설정 백업 및 복원, 3단계 앱 내 업데이트 |
 | **Lite 버전** | 공식 데스크톱 펫의 모든 기능에 로컬 `+10000`, 잔액 자동 충전, 5초 후 보물상자 자동 열기, 동일 단계·상위 단계 합성 알림을 추가합니다. 컨트롤러 서비스와 로컬 HTTP 서비스는 실행하지 않습니다. |
 
 ---
@@ -175,7 +175,7 @@ pwsh -File scripts/package.ps1 -IsccPath "<ISCC.exe 경로>" -OutputDirectory di
 <summary><b>❓ 자주 묻는 질문</b></summary>
 
 - **이전 테마 팩을 다시 받아야 하나요?**
-  다시 받을 필요가 없습니다. `.wttheme` 테마 팩은 `schemaVersion: 1`을 공통으로 사용하며 `v1.0.5.2`부터 `v1.0.6.5`까지 호환됩니다. 가져온 테마는 업데이트 후에도 유지됩니다.
+  다시 받을 필요가 없습니다. `.wttheme` 테마 팩은 `schemaVersion: 1`을 공통으로 사용하며 `v1.0.5.2`부터 `v1.0.6.6`까지 호환됩니다. 가져온 테마는 업데이트 후에도 유지됩니다.
 - **`v1.0.6.4` 또는 `v1.0.6.3`에서 `v1.0.6.5`로 업데이트할 때 전체 파일이 필요한가요?**
   **설정 → 프로그램 및 업데이트 → 업데이트 확인**을 선택하면 각각 **1.94 MB**(`1.0.6.4`) 또는 **3.24 MB**(`1.0.6.3`)의 `.wtdelta`만 받아 PC에서 실행 파일을 재구성하고 검증합니다. `1.0.6.5`를 시작하면 이전 `runtime/`과 임시 업데이트 파일을 정리합니다.
 - **설치 버전과 단일 EXE의 차이는 무엇인가요?**

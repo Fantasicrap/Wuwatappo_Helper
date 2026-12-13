@@ -11,7 +11,7 @@
   const STORAGE_THEME = 'wt-site-theme';
   const STORAGE_LANG = 'wt-site-lang';
   const STORAGE_MIRROR = 'wt-site-mirror';
-  const CACHE_RELEASE = 'wt-site-latest-release-v3';
+  const CACHE_RELEASE = 'wt-site-latest-release-v4';
   const CACHE_TTL_MS = 10 * 60 * 1000;
 
   const VALID_THEMES = ['default', 'aemeath', 'denia', 'phrolova'];
@@ -20,18 +20,19 @@
   const VALID_MIRRORS = ['gh-proxy', 'github'];
 
   const FALLBACK_RELEASE = {
-    tag: 'v1.0.6.5',
-    version: '1.0.6.5',
+    tag: 'v1.0.6.6',
+    version: '1.0.6.6',
     live: false,
     assets: {
-      full: { name: 'Wuwatappo_Helper-1.0.6.5.exe', size: 69684224 },
-      setup: { name: 'Wuwatappo_Helper-1.0.6.5-Setup.exe', size: 71334948 },
-      portable: { name: 'Wuwatappo_Helper-1.0.6.5-Portable.zip', size: 69297892 },
-      lite: { name: 'Wuwatappo_Helper-1.0.6.5-Lite.exe', size: 67332096 },
+      full: { name: 'Wuwatappo_Helper-1.0.6.6.exe', size: 69922304 },
+      setup: { name: 'Wuwatappo_Helper-1.0.6.6-Setup.exe', size: 71414331 },
+      portable: { name: 'Wuwatappo_Helper-1.0.6.6-Portable.zip', size: 69480685 },
+      lite: { name: 'Wuwatappo_Helper-1.0.6.6-Lite.exe', size: 67334656 },
+      globalLite: { name: 'Wuwatappo_Helper-1.0.6.6-Lite-Global.exe', size: 67604480 },
       aemeath: { name: 'aemeath.wttheme', size: 17995154 },
       denia: { name: 'denia.wttheme', size: 10678 },
       phrolova: { name: 'phrolova.wttheme', size: 10666 },
-      checksums: { name: 'SHA256SUMS.txt', size: 878 }
+      checksums: { name: 'SHA256SUMS.txt', size: 986 }
     }
   };
 
@@ -429,7 +430,12 @@
     if (!payload || typeof payload !== 'object') return null;
     const tag = typeof payload.tag_name === 'string' ? payload.tag_name.trim() : '';
     if (!/^v\d+\.\d+\.\d+\.\d+$/.test(tag)) return null;
+    if (payload.draft || payload.prerelease) return null;
     const version = tag.slice(1);
+    const parts = version.split('.').map(Number);
+    const floor = FALLBACK_RELEASE.version.split('.').map(Number);
+    const diff = parts.findIndex((part, i) => part !== floor[i]);
+    if (diff >= 0 && parts[diff] < floor[diff]) return null;
     const list = Array.isArray(payload.assets) ? payload.assets : [];
 
     const required = {
@@ -448,7 +454,8 @@
     const byName = new Map();
     for (const item of list) {
       if (!item || typeof item.name !== 'string' || typeof item.browser_download_url !== 'string') continue;
-      if (!item.browser_download_url.startsWith(DOWNLOAD_PREFIX + tag + '/')) continue;
+      if (item.browser_download_url !== DOWNLOAD_PREFIX + tag + '/' + item.name) continue;
+      if ((item.state && item.state !== 'uploaded') || !Number.isSafeInteger(item.size) || item.size <= 0) continue;
       byName.set(item.name, item);
     }
 
@@ -462,10 +469,8 @@
 
     // Global Lite is optional. Never synthesize a link to a missing or older build.
     const globalLite = byName.get('Wuwatappo_Helper-' + version + '-Lite-Global.exe');
-    if (globalLite && globalLite.browser_download_url === DOWNLOAD_PREFIX + tag + '/' + globalLite.name &&
-        (!globalLite.state || globalLite.state === 'uploaded')) {
-      assets.globalLite = { name: globalLite.name, size: Number(globalLite.size) || 0, tag };
-    }
+    if (globalLite) assets.globalLite = { name: globalLite.name, size: globalLite.size, tag };
+    else if (tag === FALLBACK_RELEASE.tag) return null;
 
     // Theme packs are cross-version compatible; if omitted on a minor release, link to verified fallback tag
     for (const [slot, fileName] of Object.entries(optionalPacks)) {
@@ -483,8 +488,10 @@
       const rawCache = readStorage('session', CACHE_RELEASE);
       if (rawCache) {
         const cached = JSON.parse(rawCache);
-        if (cached && cached.ts && Date.now() - cached.ts < CACHE_TTL_MS && cached.release) {
-          state.release = cached.release;
+        const age = Date.now() - cached.ts;
+        const release = age >= 0 && age < CACHE_TTL_MS && parseGitHubRelease(cached.payload);
+        if (release) {
+          state.release = release;
           renderReleaseUI();
           return;
         }
@@ -500,13 +507,18 @@
         signal: controller ? controller.signal : undefined
       });
       if (!res.ok) return;
-      const parsed = parseGitHubRelease(await res.json());
+      const payload = await res.json();
+      const parsed = parseGitHubRelease(payload);
       if (!parsed) return;
       state.release = parsed;
-      writeStorage('session', CACHE_RELEASE, JSON.stringify({ ts: Date.now(), release: parsed }));
+      const assets = Object.values(parsed.assets).filter(asset => asset.tag === parsed.tag)
+        .map(({name, size}) => ({name, size, browser_download_url: DOWNLOAD_PREFIX + parsed.tag + '/' + name}));
+      writeStorage('session', CACHE_RELEASE, JSON.stringify({
+        ts: Date.now(), payload: {tag_name: parsed.tag, assets}
+      }));
       renderReleaseUI();
     } catch {
-      /* Offline or API rate-limited: silently retain static v1.0.6.5 manifest */
+      /* Offline or API rate-limited: silently retain static v1.0.6.6 manifest */
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
     }

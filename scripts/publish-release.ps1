@@ -32,6 +32,18 @@ if ([version]$version -ge [version]'1.0.6.6' -or $release.assets.name -ccontains
 if ([version]$version -ge [version]'1.0.5.2') {
     $packages += @('aemeath.wttheme', 'denia.wttheme', 'phrolova.wttheme')
 }
+# Only accept patches for earlier builds of the same upstream version.
+# Their digests must be present in SHA256SUMS.txt just like the full packages.
+$patchPattern = '^' + [regex]::Escape($prefix) + '-from-(?<source>\d+\.\d+\.\d+\.\d+)\.wtdelta$'
+foreach ($asset in $release.assets) {
+    if ($asset.name -cmatch $patchPattern) {
+        $sourceVersion = [version]$Matches.source
+        if ($sourceVersion.ToString(3) -ne ([version]$version).ToString(3) -or $sourceVersion -ge [version]$version) {
+            throw "Invalid patch base: $sourceVersion"
+        }
+        $packages += $asset.name
+    }
+}
 $manifestName = 'SHA256SUMS.txt'
 $names = $packages + $manifestName
 $assets = @{}
