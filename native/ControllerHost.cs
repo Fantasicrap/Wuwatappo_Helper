@@ -64,9 +64,12 @@ static class HelperHost {
   }catch{}
   return Path.Combine(helperData,"runtime");
  }
+#if !HELPER_LITE || HELPER_GLOBAL_LITE
+ static string gameRuntime, loginProfile;
+#endif
 #if !HELPER_LITE
- static string gameRuntime, gameProfile;
- static string regionFile, loginProfile, languageFile;
+ static string gameProfile;
+ static string regionFile, languageFile;
  static readonly object languageLock=new object();
  static volatile string gameLocale="zh";
  static volatile string nextRegion;
@@ -211,7 +214,8 @@ static class HelperHost {
   else if(parts[0]=="POST"&&parts[1]=="/autostart/retarget")body=Serializer().Serialize(new {accepted=HelperAutostart.Refresh(true)});
   else{status=405;body="{}";}
  }
- else if(!Lite&&parts[1].StartsWith("/region/",StringComparison.Ordinal)){
+ else if(Lite&&(!isGlobal||!parts[1].StartsWith("/region/auth/",StringComparison.Ordinal))){status=404;body="{}";}
+ else if(parts[1].StartsWith("/region/",StringComparison.Ordinal)){
   if(!UpdateOrigin(origin)||!actionHeader){status=403;body="{}";}
   else body=RegionAction(parts[0],parts[1]);
  }
@@ -258,12 +262,12 @@ static class HelperHost {
   status=404;body="{}";
 #endif
  }
- else if(!Lite&&(parts[1]=="/theme-packs/import"||parts[1]=="/denia-blocks/open"||parts[1]=="/denia-blocks/open?lang=en"||parts[1]=="/denia-blocks/open?lang=ja"||parts[1]=="/denia-blocks/open?lang=jp")){
+ else if(!Lite&&(parts[1]=="/theme-packs/import"||parts[1]=="/denia-blocks/open"||parts[1]=="/denia-blocks/open?lang=en"||parts[1]=="/denia-blocks/open?lang=ja"||parts[1]=="/denia-blocks/open?lang=jp"||parts[1]=="/denia-blocks/open?lang=tw"||parts[1]=="/denia-blocks/open?lang=kr")){
   if(!UpdateOrigin(origin)){status=403;body="{}";}
   else if(parts[0]!="POST"||!actionHeader){status=405;body="{}";}
   else if(parts[1]=="/theme-packs/import")body=Serializer().Serialize(ThemePackages.Pick());
 #if !HELPER_LITE
-  else {gameLocale=parts[1].EndsWith("?lang=en",StringComparison.Ordinal)?"en":((parts[1].EndsWith("?lang=ja",StringComparison.Ordinal)||parts[1].EndsWith("?lang=jp",StringComparison.Ordinal))?"jp":"zh");body=Serializer().Serialize(new { accepted = OpenDeniaGame() });}
+  else {gameLocale=NormalizeLanguage(parts[1].Substring(parts[1].LastIndexOf('=')+1))??"zh";body=Serializer().Serialize(new { accepted = OpenDeniaGame() });}
 #else
   else {status=404;body="{}";}
 #endif
@@ -289,7 +293,7 @@ static class HelperHost {
 #if HELPER_LITE
   return page;
 #else
-  string htmlLang=gameLocale=="en"?"en":(gameLocale=="jp"?"ja":"zh-CN");
+  string htmlLang=gameLocale=="tw"?"zh-TW":gameLocale=="kr"?"ko":gameLocale=="en"?"en":(gameLocale=="jp"?"ja":"zh-CN");
   return htmlLang=="zh-CN"?page:page.Replace("<html lang=\"zh-CN\">","<html lang=\""+htmlLang+"\">");
 #endif
  }
@@ -301,21 +305,30 @@ static class HelperHost {
    "http://127.0.0.1:"+Port+"/denia-blocks",gameProfile,()=>Extract("WebView2Loader.dll",gameRuntime),gameLocale);
 #endif
  }
+ static string NormalizeLanguage(string value){
+  switch(value){
+   case "ja":return "jp";
+   case "ko":return "kr";
+   case "zh-Hant":case "zh-TW":return "tw";
+   case "zh":case "jp":case "en":case "kr":case "tw":return value;
+   default:return null;
+  }
+ }
  static string RegionAction(string method,string path){
-#if HELPER_LITE
+#if HELPER_LITE && !HELPER_GLOBAL_LITE
   return "{}";
 #else
   var fields=path.Split('/');
+#if !HELPER_LITE
   if(fields[2]=="language"&&!String.IsNullOrEmpty(languageFile)){
    lock(languageLock){
     try {
      if(method=="GET"&&fields.Length==3){
       string locale=File.Exists(languageFile)?File.ReadAllText(languageFile).Trim():null;
-      if(locale=="ja")locale="jp";
-      return Serializer().Serialize(new {locale=locale=="zh"||locale=="en"||locale=="jp"?locale:null});
+      return Serializer().Serialize(new {locale=NormalizeLanguage(locale)});
      }
-     if(method=="POST"&&fields.Length==4&&(fields[3]=="zh"||fields[3]=="en"||fields[3]=="jp"||fields[3]=="ja")){
-      string normalized=fields[3]=="ja"?"jp":fields[3];
+     if(method=="POST"&&fields.Length==4&&NormalizeLanguage(fields[3])!=null){
+      string normalized=NormalizeLanguage(fields[3]);
       string staged=languageFile+".tmp";
       File.WriteAllText(staged,normalized);
       if(File.Exists(languageFile))File.Replace(staged,languageFile,null);
@@ -334,9 +347,10 @@ static class HelperHost {
     return "{\"accepted\":true}";
    }
   }
+#endif
   if(isGlobal&&fields.Length>=5&&fields[2]=="auth"){
    if(method=="POST"&&fields.Length==6&&fields[3]=="open")
-    return Serializer().Serialize(new {accepted=GlobalSignInWindow.Open(fields[4],fields[5],loginProfile,()=>Extract("WebView2Loader.dll",gameRuntime))});
+    return Serializer().Serialize(new {accepted=GlobalSignInWindow.Open(fields[4],NormalizeLanguage(fields[5]),loginProfile,()=>Extract("WebView2Loader.dll",gameRuntime))});
    if(method=="GET"&&fields.Length==5&&fields[3]=="result")
     return Serializer().Serialize(GlobalSignInWindow.Poll(fields[4]));
   }
@@ -344,7 +358,7 @@ static class HelperHost {
 #endif
  }
  static Assembly ResolveGameAssembly(object sender,ResolveEventArgs args){
-#if HELPER_LITE
+#if HELPER_LITE && !HELPER_GLOBAL_LITE
   return null;
 #else
   string name=new AssemblyName(args.Name).Name;
@@ -423,24 +437,31 @@ static class HelperHost {
  languageFile=Path.Combine(helperData,"language.txt");
  isGlobal=hasGlobal&&File.Exists(regionFile)&&File.ReadAllText(regionFile).Trim()=="global";
  HelperUpdate.GlobalRegion=isGlobal;
+#elif HELPER_GLOBAL_LITE
+ isGlobal=true;
+#endif
+#if !HELPER_LITE || HELPER_GLOBAL_LITE
  loginProfile=Path.Combine(helperData,"global-sign-in");
 #endif
  string runtimeId=ResourceText("runtime-id").Trim();
  string runtimeRoot=ResolveRuntimeRoot(helperData,isolatedProbe);
  string folder=Path.Combine(runtimeRoot,runtimeId+(isGlobal?"-global":""));Directory.CreateDirectory(folder);
- string payload=ExtractPayload(isGlobal,folder);if(!Lite){
+ string payload=ExtractPayload(isGlobal&&!Lite,folder);if(!Lite){
  Extract("SDL3.dll",folder);Extract("SDL3-LICENSE.txt",folder);SetDllDirectory(folder);
  ThemePackages.Initialize(Path.Combine(helperData,"themes"));
 #if !HELPER_LITE
  MusicLibrary.Initialize(helperData);
  LeaderboardClient.Initialize(helperData,HelperUpdate.Current.ToString());
  HangBridge.Initialize(helperData,isGlobal);
- gameRuntime=folder;gameProfile=Path.Combine(helperData,"denia-game");
+ gameProfile=Path.Combine(helperData,"denia-game");
 #endif
- AppDomain.CurrentDomain.AssemblyResolve+=ResolveGameAssembly;
- listener=new TcpListener(IPAddress.Loopback,Port);listener.Start();var server=new Thread(()=>Serve(listener));server.IsBackground=true;server.Start();
  ev=Marshal.AllocHGlobal(256);
  }
+#if !HELPER_LITE || HELPER_GLOBAL_LITE
+ gameRuntime=folder;
+ AppDomain.CurrentDomain.AssemblyResolve+=ResolveGameAssembly;
+ listener=new TcpListener(IPAddress.Loopback,Port);listener.Start();var server=new Thread(()=>Serve(listener));server.IsBackground=true;server.Start();
+#endif
  if(!probe){if(!Lite){HelperUpdate.Start(true);MouseCapture.Start();}
  child=StartDesktop(payload,folder,helperData);
  if(child!=null){

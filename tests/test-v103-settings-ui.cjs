@@ -1,10 +1,10 @@
-const {fixturePath,target,v104}=require('./fixtures/upstream-fixtures.cjs');
+const {fixturePath,target,v104,v106}=require('./fixtures/upstream-fixtures.cjs');
 const fs=require('fs'),assert=require('assert/strict'),{chromium}=require('playwright'),{babelParse,traverse}=require('playwright/lib/transform/babelBundle');
 const path=require('path'),out=process.env.WUWA_TEST_DISTRIBUTION_DIR||'dist/migration-'+target;
 const source=fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CiT_jZa7.js'),'utf8');
 const common=fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CuzHFfJW.js'),'utf8');
 const runtime=require('./fixtures/vue-runtime-fixture.cjs')(common,['createBaseVNode','ref','createTextVNode']);
-const modules=new Map(),prefix=[],sections=new Map(),controls=[];
+const modules=new Map(),prefix=[],sections=new Map(),controls=[],roomConstants=new Set();
 let room,monitor,roomRestore,settingsPanel,settingsRows,historyButtons=0;
 const slice=(text,node)=>text.slice(node.start,node.end);
 const names=['__wtPanelLayout','__wtAemeathMech','__wtTheme','__wtKeyboardUi','__wtHotkeys','__wtLongRun','__wtSynthesis','__wtRoomPositions','__wtPetFun','__wtPetDialogue','__wtControllerCore'];
@@ -21,14 +21,38 @@ traverse(babelParse(source,'settings.mjs',true),{
  FunctionDeclaration(p){if(['__wtBoost','__wtToggle'].includes(p.node.id.name))prefix.push(slice(source,p.node));},
  CallExpression(p){
   const n=p.node,helper=n.callee.object?.name,method=n.callee.property?.name;
-  if(helper==='__wtPanelLayout'&&method==='group')sections.set(n.arguments[1].value,slice(source,n));
   const children=n.arguments[2];
+  if(helper==='__wtPanelLayout'&&method==='group'){
+   const id=n.arguments[1].value;
+   // 1.0.6 adds upstream random-outfit and emote rows that depend on the
+   // signed-in profile. Keep the real Helper group and its theme slot.
+   if(v106&&id==='interaction'){
+    assert.equal(children.type,'ArrayExpression');
+    assert.equal(n.arguments[3].name,'__wtPhrolovaPanel');
+    sections.set(id,source.slice(n.start,children.start)+'[]'+source.slice(children.end,n.end));
+   }else sections.set(id,slice(source,n));
+  }
   if(children?.type==='ArrayExpression'&&children.elements.some(row=>row?.callee?.object?.name==='__wtPanelLayout'&&row.callee.property?.name==='group')){
    assert(!settingsPanel,'Expected a single grouped settings panel');
    settingsRows=children;
    settingsPanel=p.parentPath.isSequenceExpression()?p.parentPath.node:n;
+   if(v106){
+    const cache=p.getFunctionParent().node.params[1];
+    assert.equal(cache.type,'Identifier');
+    prefix.push('const '+cache.name+'=[];');
+   }
   }
-  if(helper==='__wtPanelLayout'&&method==='room')room=slice(source,n);
+  if(helper==='__wtPanelLayout'&&method==='room'){
+   room=slice(source,n);
+   // Reuse the bundle's hoisted label/span attributes and dynamic prop
+   // names. Their minified identifiers vary with the upstream version.
+   if(v106)p.get('arguments.1').traverse({ReferencedIdentifier(ref){
+    const binding=ref.scope.getBinding(ref.node.name);
+    if(!binding?.scope.path.isProgram()||!binding.path.isVariableDeclarator())return;
+    const decl=binding.path.node;
+    if(['ObjectExpression','ArrayExpression'].includes(decl.init?.type))roomConstants.add(slice(source,decl));
+   }});
+  }
   if(helper==='__wtPanelLayout'&&method==='button'&&n.arguments[1].value==='历史房间')historyButtons++;
   if(n.callee.name==='e'&&n.arguments[1]?.properties?.some(p=>p.key?.name==='id'&&p.value?.value==='wt-monitor-settings'))monitor=slice(source,n);
   if(!v104&&['__wtKeyboardUi','__wtHotkeys','__wtSynthesis','__wtPanelLayout'].includes(helper)&&['renderSettings','render','renderBasicSettings','basic'].includes(method))controls.push(slice(source,n));
@@ -53,7 +77,8 @@ const render=sectionIds.map(id=>{
 const renderPanel=v104
  ? source.slice(settingsPanel.start,settingsRows.start)+'['+render.join(',')+']'+source.slice(settingsRows.end,settingsPanel.end)
  : "e('div',{class:'panel-content'},["+render.join(',')+"])";
-const roomProps=room.match(/null,40,([\w$]+)\)/)[1];
+const roomProps=v106?[...roomConstants].join(','):
+ `Er={class:'only-show-self'},Mc=Er,Ec={},Rc={},Tc={},${room.match(/null,40,([\w$]+)\)/)[1]}=['checked','onChange']`;
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});try{const context=await browser.newContext({viewport:{width:440,height:1000},deviceScaleFactor:2}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await context.route('http://tauri.localhost/',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<meta charset="utf-8"><style>body{background:#f7f3ed;font:14px "Microsoft YaHei",sans-serif;margin:0;color:#694832}#root,#room{width:min(400px,calc(100vw - 24px));margin:12px auto;padding:12px;box-sizing:border-box;background:#fff8e9;border-radius:16px}</style><div id="root"></div><div id="room"></div>'}));await page.goto('http://tauri.localhost/');
 if(v104){
  const packagedUi=path.join(out,'host-build/controller-ui.js');
@@ -77,11 +102,13 @@ async function ue(event){calls.push(event)}
 ${[...modules.values()].join('\n')}
 ${prefix.join('\n')}
 createApp({render:()=>(i(),m('div',null,[(${renderPanel})]))}).mount('#root');
-const Er={class:'only-show-self'},Mc=Er,Ec={},Rc={},Tc={},${roomProps}=['checked','onChange'],s={onlyShowSelf:true};
+const ${roomProps},s={onlyShowSelf:true};
 const t={},p=()=>()=>"仅显示自己",S=String,b=[],v=(type,checked)=>ue({type,checked});
 ${roomRestore}
 const __wtPlacement=__wtRoomPositions.settings(y,ue);
 createApp({render:()=>${room}}).mount('#room');`});
+assert.deepEqual(errors,[],'Settings fixture failed to mount: '+errors.join('; '));
+assert.equal(await page.locator('[data-wt-section="input"]').count(),1,'Expected the input section at mount');
 if(v104)await page.addStyleTag({content:fs.readFileSync(fixturePath('dist/upstream-1.0.3/index-C3fG-hsi.css'),'utf8')});
 await page.locator('#root').screenshot({path:path.join(out,'settings-overview.png')});
 const input=page.locator('[data-wt-section="input"]');
@@ -219,7 +246,11 @@ await page.getByRole('button',{name:'自动开箱：已关闭'}).click();
 assert.equal(await page.getByRole('button',{name:'自动开箱：已开启'}).getAttribute('aria-pressed'),'true');
 await page.getByRole('button',{name:'本地点击数 +10000',exact:true}).dblclick();
 assert.equal(await page.evaluate(()=>calls.filter(x=>x.type==='boost-local-clicks').length),1);
-await page.getByLabel('仅显示自己',{exact:true}).uncheck();
+const onlySelf=page.getByLabel('仅显示自己',{exact:true});
+assert(await onlySelf.isChecked());
+// The styled switch hides its native checkbox. Click its visible label.
+await page.locator('#room').getByText('仅显示自己',{exact:true}).click();
+assert.equal(await onlySelf.isChecked(),false);
 await page.getByRole('button',{name:'恢复显示全部'}).click();
 await page.getByLabel('联机桌宠排列').selectOption('vertical');
 assert.deepEqual(await page.evaluate(()=>calls.slice(-3)),[

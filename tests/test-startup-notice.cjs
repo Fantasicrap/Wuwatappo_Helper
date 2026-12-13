@@ -51,6 +51,12 @@ const output=process.env.WUWA_TEST_DISTRIBUTION_DIR||'dist/startup-notice-1.0.3.
    const chooser=page.getByRole('heading',{name:'选择界面语言',exact:true});
    await chooser.waitFor();
    assert(await page.getByRole('button',{name:'继续',exact:true}).isDisabled());
+   for(const [label,heading] of [['繁體中文','選擇介面語言'],['한국어','언어 선택']]){
+    await page.getByRole('button',{name:label,exact:true}).click();
+    await page.getByRole('heading',{name:heading,exact:true}).waitFor();
+    assert.equal(await page.evaluate(()=>noticeTitle),heading);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('wuwatappo-locale')),null);
+   }
    await page.getByRole('button',{name:'English',exact:true}).click();
    await page.getByRole('heading',{name:'Choose your language',exact:true}).waitFor();
    assert.equal(await page.evaluate(()=>noticeTitle),'Choose your language');

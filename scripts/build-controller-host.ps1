@@ -1,4 +1,5 @@
-﻿param([Parameter(Mandatory=$true)][string]$OutputDirectory,[string]$SdlPath,[string]$PayloadPath,[string]$GlobalPayloadPath,[string]$WebViewSdkPath,[switch]$Lite,[switch]$Alpha,[switch]$OriginalIcon)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory,[string]$SdlPath,[string]$PayloadPath,[string]$GlobalPayloadPath,[string]$WebViewSdkPath,[switch]$Lite,[switch]$Alpha,[switch]$OriginalIcon,[switch]$GlobalLite)
+if($GlobalLite -and !$Lite){throw 'GlobalLite requires -Lite'}
 $ErrorActionPreference='Stop'
 if($Lite -and $Alpha){throw 'Alpha requires the full Helper launcher'}
 $repoRoot=Split-Path -Parent $PSScriptRoot
@@ -14,7 +15,7 @@ $out=[IO.Path]::GetFullPath($OutputDirectory)
 $hostDir=Join-Path $out 'host-build'
 New-Item -ItemType Directory -Path $hostDir -Force|Out-Null
 $pkg=Get-Content -LiteralPath (Join-Path $repoRoot 'package.json') -Raw|ConvertFrom-Json
-$suffix=if($Lite){'-Lite'}elseif($Alpha){'-Alpha'}else{''}
+$suffix=if($GlobalLite){'-Lite-Global'}elseif($Lite){'-Lite'}elseif($Alpha){'-Alpha'}else{''}
 $payload=if($PayloadPath){[IO.Path]::GetFullPath($PayloadPath)}else{Join-Path $repoRoot ("dist/migration-"+$pkg.releaseVersion+$suffix.ToLowerInvariant()+"/payload.exe")}
 . (Join-Path $PSScriptRoot 'icon-resources.ps1')
 $iconFile=Join-Path $hostDir 'application.ico'
@@ -56,6 +57,7 @@ function Add-CompressedResource([string]$sourcePath,[string]$resourceName){
 Add-CompressedResource $payload 'WuwaTappo.exe'
 $globalPayload=$null
 $globalDelta=$null
+if($GlobalLite){$buildOptions+='/define:HELPER_GLOBAL_LITE'}
 if($Lite){$buildOptions+= '/define:HELPER_LITE'}else{
  if(!$GlobalPayloadPath -and !$Alpha -and ([version]$pkg.releaseVersion -ge [version]'1.0.5.3')){
   $GlobalPayloadPath=Join-Path $repoRoot ("dist/migration-"+$pkg.releaseVersion+"-global/payload.exe")
@@ -77,6 +79,9 @@ if($Lite){$buildOptions+= '/define:HELPER_LITE'}else{
  $resourcesToVerify+=,@('controller-ui.js',$uiFile)
  $resourcesToVerify+=,@('denia-blocks.html',$deniaGame)
  $resourcesToVerify+=,@('denia-falling.html',$fallingGame)
+}
+if(!$Lite -or $GlobalLite){
+ $buildOptions+=(Join-Path $repoRoot 'native/GlobalSignInWindow.cs')
  if(!$WebViewSdkPath){$WebViewSdkPath=& (Join-Path $PSScriptRoot 'get-webview2-sdk.ps1')}
  $sdkFiles=[ordered]@{
   'Microsoft.Web.WebView2.Core.dll'='lib/net462/Microsoft.Web.WebView2.Core.dll'
@@ -96,8 +101,9 @@ if($Lite){$buildOptions+= '/define:HELPER_LITE'}else{
   }
   if($entry.Key -like 'Microsoft.Web.WebView2.*'){$buildOptions+=('/reference:'+$dll)}
  }
+}
+if(!$Lite){
  $buildOptions+=(Join-Path $repoRoot 'native/DeniaGameWindow.cs')
- $buildOptions+=(Join-Path $repoRoot 'native/GlobalSignInWindow.cs')
  $buildOptions+=(Join-Path $repoRoot 'native/MusicLibrary.cs')
  $buildOptions+=(Join-Path $repoRoot 'native/LeaderboardClient.cs')
  $buildOptions+=(Join-Path $repoRoot 'native/HangBridge.cs')
@@ -122,5 +128,5 @@ if($globalPayload){
  $expectedGlobal=(Get-FileHash -LiteralPath $globalPayload -Algorithm SHA256).Hash.ToLowerInvariant()
  if($globalVerifiedHash -ne $expectedGlobal){throw 'Reconstructed global payload SHA-256 differs'}
 }
-$json=[ordered]@{passed=$true;singleExe=$true;lite=[bool]$Lite;alpha=[bool]$Alpha;icon='original';compressedResources=$true;deduplicatedGlobal=[bool]$globalPayload;globalPayloadSha256=$globalVerifiedHash;resources=$checks;sdlVersion=$(if(!$Lite){'3.4.18'});controllerRealHardwareTested=$false}|ConvertTo-Json -Depth 4
+$json=[ordered]@{passed=$true;singleExe=$true;lite=[bool]$Lite;globalLite=[bool]$GlobalLite;alpha=[bool]$Alpha;icon='original';compressedResources=$true;deduplicatedGlobal=[bool]$globalPayload;globalPayloadSha256=$globalVerifiedHash;resources=$checks;sdlVersion=$(if(!$Lite){'3.4.18'});controllerRealHardwareTested=$false}|ConvertTo-Json -Depth 4
 [IO.File]::WriteAllText((Join-Path $out 'controller-bundle-verification.json'),$json,[Text.UTF8Encoding]::new($false))

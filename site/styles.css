@@ -1686,9 +1686,26 @@ button {
   font-weight: 600;
 }
 
+.language-note {
+  margin: 12px 0 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dl-card [hidden] { display: none; }
+
+@media (min-width: 1061px) {
+  .dl-grid .dl-card { grid-column: span 2; }
+  .dl-grid .dl-card:nth-last-child(-n+2) { grid-column: span 3; }
+}
+@media (min-width: 721px) and (max-width: 1060px) {
+  .dl-grid .dl-card:first-child { grid-column: span 2; }
+}
+
 .dl-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }

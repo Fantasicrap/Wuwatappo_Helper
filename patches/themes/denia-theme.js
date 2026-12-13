@@ -410,13 +410,14 @@ export const helperDenia = (() => {
    scan();
   },stop};
  }
- function create({root,role,blocked,dialogue}){
+ function create({root,role,blocked,dialogue,paused=()=>false}){
   const pressed=new Set(),sequence=[];
   let cfg=read(),eligible=isDenia(role()),holdTimer=0,holdToken='',frame=0,canvas=null,printing='',handAt=-Infinity,paperAt=-Infinity;
   let cake=null,cakeLit=false,cakeTimer=0,idleTimer=0,lastActivity=performance.now(),idlePlayed=false,idleNext='idle-bubbles';
   let line=null,lineTimer=0,priorityUntil=0,quoteAt=-Infinity,quoteIndex=-1,quoteConfig=dialogue&&loadDialogue(dialogue);
   const active=()=>(cfg.hand||cfg.paper||cfg.idle||cfg.quotes)&&isDenia(role());
-  const canIdle=()=>cfg.idle&&isDenia(role())&&!document.hidden;
+  const canIdle=()=>cfg.idle&&isDenia(role())&&!document.hidden&&!paused();
+  let idlePaused=paused();
   const reporter=createReporter({root,enabled:()=>cfg.report&&isDenia(role())&&!document.hidden});
   function clearLine(){
    clearTimeout(lineTimer);
@@ -564,7 +565,11 @@ export const helperDenia = (() => {
    if(birthdayChanged){clearTimeout(cakeTimer);cakeTimer=0;cakeLit=false;paintBirthday();geometry()}
    configureCake();
    reporter.sync();
-   if(idleChanged)resetIdle();else armIdle();
+   if(idlePaused!==paused()){
+    idlePaused=paused();
+    if(idlePaused&&printing.startsWith('idle-'))clearFx();
+    resetIdle();
+   }else if(idleChanged)resetIdle();else armIdle();
   }
   return {active,input,release,sync,moved,dispose(){
    cfg={...cfg,idle:false};clearFx();clearLine();release();clearTimeout(idleTimer);

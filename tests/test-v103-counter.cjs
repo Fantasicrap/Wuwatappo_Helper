@@ -17,7 +17,7 @@ function fixture(){
  const R={isLoggedIn:true,userInfo:{cuid:'A'},localClickCount:27,get cumulativeClickCount(){return 100+this.localClickCount}};
  const context={R,performance:{now:()=>now},console:{warn:()=>calls.errors++},Number,
   setTimeout:(fn,ms)=>{timers.set(++tid,{fn,due:now+ms});return tid},clearTimeout:id=>timers.delete(id),
-  ge:{value:true},hc:()=>({localClickCount:R.localClickCount}),Au:async data=>calls.snapshots.push(data),
+  ge:{value:true},Fn:{value:true},hc:()=>({localClickCount:R.localClickCount}),Au:async data=>calls.snapshots.push(data),
   Xn:()=>{calls.saves++;return new Promise((resolve,reject)=>{resolveSave=resolve;rejectSave=reject})},Vs:async(...args)=>calls.persist.push(args)};
  // Use the actual upstream setter and parsers. No invented addLocalClickCount stub.
  vm.createContext(context);vm.runInContext(parse+';this.setter=({'+setter[0]+'}).setLocalClickCount;',context);R.setLocalClickCount=context.setter;

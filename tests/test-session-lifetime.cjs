@@ -1,13 +1,14 @@
-const {fixturePath,v105}=require('./fixtures/upstream-fixtures.cjs');
+const {fixturePath,v105,v106}=require('./fixtures/upstream-fixtures.cjs');
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{babelParse,traverse}=require('playwright/lib/transform/babelBundle');
-function extract(s){const found={};traverse(babelParse(s,'common',true),{FunctionDeclaration(p){if(['parseTokenExpireMs','getTokenRemainingMs','shouldRenewToken','applyAuthTokens','extendTokenExpireLocally','clearAuthTokens','renewTokenIfNeeded','handleApiCode','renewTokenBeforeRequest'].includes(p.node.id.name))found[p.node.id.name]=s.slice(p.node.start,p.node.end)},ClassDeclaration(p){if(p.node.id.name==='Request')found.Request=s.slice(p.node.start,p.node.end)},VariableDeclarator(p){if(p.node.id.name==='__wtLongRun')found.longRun=s.slice(p.node.init.start,p.node.init.end)}});return found}
+function extract(s){const found={};traverse(babelParse(s,'common',true),{FunctionDeclaration(p){if(['parseTokenExpireMs','getTokenRemainingMs','shouldRenewToken','applyAuthTokens','extendTokenExpireLocally','clearAuthTokens','renewTokenIfNeeded','handleApiCode','processResponseError','renewTokenBeforeRequest'].includes(p.node.id.name))found[p.node.id.name]=s.slice(p.node.start,p.node.end)},ClassDeclaration(p){if(p.node.id.name==='Request')found.Request=s.slice(p.node.start,p.node.end)},VariableDeclarator(p){if(p.node.id.name==='__wtLongRun')found.longRun=s.slice(p.node.init.start,p.node.init.end)}});return found}
 const original=extract(fs.readFileSync(fixturePath('dist/upstream-1.0.3/index-CuzHFfJW.js'),'utf8')),patched=extract(fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CuzHFfJW.js'),'utf8')),day=86400000;
 function setup(code=patched){
  let time=0,requests=0,logouts=0;const jar=new Map(),calls=[],hooks={};const renewal=()=>({data:v105?{expire_at_ms:1800000000000+time+7*day}:true});let response=async()=>renewal();
- const ctx={performance:{now:()=>time},Date:{now:()=>1800000000000+time,parse:Date.parse},Math,Number,String,console:{warn(){}},TOKEN_COOKIE_DAYS:7,TOKEN_RENEW_THRESHOLD_MS:2*day,renewInFlight:null,__wtRenewRetryAt:0,__wtRenewLastClock:0,
- getCookie:key=>{const e=jar.get(key);return e&&e.until>time?e.value:null},setCookie:(key,value,days)=>{if(days<0)jar.delete(key);else jar.set(key,{value,until:time+days*day})},
+ const ctx={performance:{now:()=>time},Date:class extends Date{static now(){return 1800000000000+time}},Math,Number,String,console:{warn(){}},...(!v106&&{TOKEN_COOKIE_DAYS:7}),TOKEN_RENEW_THRESHOLD_MS:2*day,renewInFlight:null,__wtRenewRetryAt:0,__wtRenewLastClock:0,
+ getCookie:key=>{const e=jar.get(key);return e&&e.until>time?e.value:null},setCookie:(key,value,days)=>{if(days<0)jar.delete(key);else jar.set(key,{value,until:days instanceof Date?days.getTime()-1800000000000:time+days*day})},
  refreshToken:()=>{requests++;return response()},unwrapApiData:e=>e.data,parseApiErrorCode:e=>typeof e.code==='number'?e.code:null,
  isApiSuccess:c=>c===0||c===200,logDiagnostic:(scope,event,props)=>calls.push({scope,event,props}),__vitePreload:async()=>({logoutAccount:()=>{logouts++}}),
+ AxiosHeaders:{from:headers=>({get:key=>headers?.[key]})},
  axios:{create:()=>({interceptors:{request:{use(fn){hooks.request=fn}},response:{use(success,error){hooks.success=success;hooks.error=error}}}})},
  useLoading:()=>({showLoading(){},hideLoading(){}}),getLocalStorage:()=>'',setLocalStorage(){},globalStore:{},generateUUID:()=>'',MAINTENANCE_HTTP_STATUS:599,parseApiEnvelope:e=>typeof e?.code==='number'?e:null,
  logApiNetworkError(){},logApiBusinessError(){},logTracedApiResult(){},reportApiBusinessFailure(){},showApiErrorToast(){},reportAlert(){},reportNetworkTransportFailure(){},isNetworkApiError:()=>false,ApiBusinessError:class extends Error{constructor(code,msg){super(msg);this.code=code}},HOST:'https://test.invalid/',AUTH_SKIP_RENEW_PATHS:['renew-token','api/auth/login']};
@@ -19,9 +20,20 @@ function setup(code=patched){
 const settle=async()=>{for(let i=0;i<8;i++)await Promise.resolve()};
 const error=(status,token='test-session-A',data)=>({config:{url:'api/frontend/user/me',headers:token?{Authorization:'Bearer '+token}:{}},response:{status,data,headers:{}},message:'HTTP '+status});
 (async()=>{
- const old=setup(original);old.setTime(5*day+60000);await old.ctx.renew();old.setTime(8*day);assert.equal(old.ctx.getCookie('infoToken'),null,'Reproduce original seven-day cookie expiration despite successful renewal');
+ const old=setup(original);old.setTime(5*day+60000);await old.ctx.renew();old.setTime(8*day);assert.equal(old.ctx.getCookie('infoToken'),v106?'test-session-A':null,'1.0.6 upstream uses the server expiration date');
  const fixed=setup();fixed.setTime(5*day+60000);assert.equal(await fixed.ctx.renew(),true);assert.equal(fixed.requests,1);assert.equal(fixed.ctx.remaining(),7*day,'Expiry estimate is based on renewal time, never inflated by adding to an old future expiry');fixed.setTime(8*day);assert.equal(fixed.ctx.getCookie('infoToken'),'test-session-A');
  if(!v105){const seconds=setup();seconds.ctx.setCookie('lastLoginTime',String(Math.floor((1800000000000+7*day)/1000)),7);seconds.ctx.extend();assert.equal(seconds.ctx.getCookie('lastLoginTime').length,10)}
+ if(v106){
+  const short=setup();short.setTime(6*day);const expires=1800000000000+6*day+7200000;
+  short.setResponse(async()=>({data:{expire_at_ms:expires}}));
+  assert.equal(await short.ctx.renew(),true);
+  assert.equal(short.jar.get('infoToken').until,expires-1800000000000);
+  assert.equal(short.jar.get('lastLoginTime').until,expires-1800000000000);
+  const invalidDate=setup();invalidDate.setTime(6*day);
+  invalidDate.setResponse(async()=>({data:{expire_at_ms:Number.MAX_SAFE_INTEGER}}));
+  assert.equal(await invalidDate.ctx.renew(),false);
+  assert.equal(invalidDate.jar.get('infoToken').until,7*day);
+ }
  const down=setup();down.setTime(6*day);down.setResponse(async()=>{throw new Error('Network Error')});assert.equal(await down.ctx.renew(),false);for(let i=0;i<50;i++)await down.ctx.renew();assert.equal(down.requests,1,'Transport failures back off instead of renewing before every save');assert.equal(down.ctx.getCookie('infoToken'),'test-session-A');down.advance(30000);down.setResponse(async()=>down.renewal());assert.equal(await down.ctx.renew(),true);assert.equal(down.requests,2);
  const race=setup();race.setTime(6*day);let release;race.setResponse(()=>new Promise(r=>release=r));const first=race.ctx.renew(),second=race.ctx.renew();assert.equal(race.requests,1);race.ctx.apply({token:'test-session-B',expire_time:String(1800000000000+20*day)});const expiry=race.ctx.getCookie('lastLoginTime');release(race.renewal());assert.equal(await first,false);assert.equal(await second,false);assert.equal(race.ctx.getCookie('lastLoginTime'),expiry,'Old renewals cannot extend another account');
  const plain=setup();await assert.rejects(plain.hooks.error(error(403)),/HTTP 403/);await settle();assert.equal(plain.ctx.getCookie('infoToken'),'test-session-A');assert.equal(plain.logouts,0,'A proxy/CDN/permission 403 is not proof of an invalid login');
@@ -34,5 +46,5 @@ const error=(status,token='test-session-A',data)=>({config:{url:'api/frontend/us
  const success=setup();await assert.rejects(success.hooks.success({config:{url:'api/frontend/user/me',headers:{Authorization:'Bearer test-session-A'}},headers:{},status:200,data:{code:10002}}));await settle();assert.equal(success.logouts,1);
  const preflight=setup();preflight.ctx.__vitePreload=async()=>({renewTokenIfNeeded:async()=>preflight.ctx.apply({token:'test-session-B',expire_time:'1900000000000'})});vm.runInContext(patched.renewTokenBeforeRequest.replaceAll('import.meta.url','"https://test.invalid/module.js"')+';this.preflight=renewTokenBeforeRequest;',preflight.ctx);await assert.rejects(preflight.ctx.preflight('api/frontend/chests/open'),e=>e.code===-1,'A pending request cannot be sent for an account logged in during its renewal');
  const soak=setup(),api=vm.runInNewContext(patched.longRun);let online=true;const keeper=api.session({online:()=>online,blocked:()=>false,now:()=>soak.ctx.performance.now(),renew:soak.ctx.renew});for(let minute=0;minute<=8*1440;minute++){soak.setTime(minute*60000);await keeper.tick()}assert.equal(soak.requests,1,'Eight simulated days only require the threshold-triggered renewal, not a request every minute');assert.equal(soak.ctx.getCookie('infoToken'),'test-session-A');keeper.dispose();
- const report={passed:true,originalCookieExpiryReproduced:true,simulatedSessionDays:8,simulatedRenewRequests:soak.requests,refreshesCookieOnlyAfterServerSuccess:true,networkFailurePreservesSession:true,plain403PreservesSession:true,genuineAuthFailureStillLogsOut:true,staleResponseAndDelayedLogoutGuard:true,realServerTested:false};fs.writeFileSync(fixturePath('dist/migration-1.0.3.4/session-lifetime-verification.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ const report={passed:true,originalCookieExpiryReproduced:!v106,simulatedSessionDays:8,simulatedRenewRequests:soak.requests,refreshesCookieOnlyAfterServerSuccess:true,networkFailurePreservesSession:true,plain403PreservesSession:true,genuineAuthFailureStillLogsOut:true,staleResponseAndDelayedLogoutGuard:true,realServerTested:false};fs.writeFileSync(fixturePath('dist/migration-1.0.3.4/session-lifetime-verification.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 })().catch(e=>{console.error(e);process.exitCode=1});

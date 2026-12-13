@@ -69,6 +69,9 @@ const root = path.resolve(__dirname, '..');
   assert.equal(destMap.get('wuwatappo-theme-v1'), 'aemeath');
   assert(!destMap.has('infoToken'));
   assert(!destMap.has('wuwatappo-denia-background-v1'));
+  const prefs = importHelperBackup(JSON.stringify({...withBg,entries:{'wuwatappo-locale':'tw','wuwatappo-save-resources-v1':'1'}}),dest);
+  assert.equal(prefs.locale,'tw');
+  assert.equal(destMap.get('wuwatappo-save-resources-v1'),'1');
   assert.throws(() => importHelperBackup('not json', dest));
   assert.throws(() => importHelperBackup(JSON.stringify({ schema: 'wrong', entries: {} }), dest));
 }

@@ -3,7 +3,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const {babelParse, traverse} = require('playwright/lib/transform/babelBundle');
-const {fixturePath,target} = require('./fixtures/upstream-fixtures.cjs');
+const {fixturePath,target,v106} = require('./fixtures/upstream-fixtures.cjs');
 
 const source = fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CuzHFfJW.js'),'utf8');
 const modules = [];
@@ -13,12 +13,12 @@ traverse(babelParse(source,'common.mjs',true),{VariableDeclaration(item) {
 }});
 assert.equal(modules.length,4);
 const globalDir = path.join('dist','migration-'+target+'-global');
-const globalCommon = fs.readFileSync(path.join(globalDir,'index-BelNnexT.js'),'utf8');
+const globalCommon = fs.readFileSync(path.join(globalDir,v106?'index-xsA2MGQ8.js':'index-BelNnexT.js'),'utf8');
 assert.match(globalCommon,/const APP_REGION="GLOBAL"/);
 assert.match(globalCommon,/https:\/\/api-wutheringwaves-wuwatappo\.kurogames-global\.com/);
 assert.doesNotMatch(globalCommon,/https:\/\/api-mc-wuwatappo\.kurogames-global\.com/);
-assert.match(fs.readFileSync(path.join(globalDir,'useLogin-Czal3z48.js'),'utf8'),/__wtRegionUi\.signIn\(\)/);
-const globalLogin = fs.readFileSync(path.join(globalDir,'login-D7Mrat3T.js'),'utf8');
+assert.match(fs.readFileSync(path.join(globalDir,v106?'useLogin-C3_W3LAq.js':'useLogin-Czal3z48.js'),'utf8'),/__wtRegionUi\.signIn\(\)/);
+const globalLogin = fs.readFileSync(path.join(globalDir,v106?'login-BrmTnfVB.js':'login-D7Mrat3T.js'),'utf8');
 assert.doesNotMatch(globalLogin,/login-dialog-button--uid/);
 assert.match(globalLogin,/__wtRegionUi\.installLoginLayout\(\)/);
 assert.match(globalLogin,/class:"login-select-popup wt-global-login"/);
@@ -58,6 +58,23 @@ assert.match(globalLogin,/class:"login-select-popup wt-global-login"/);
   const bubbleStyle=document.createElement('style');bubbleStyle.textContent=__wtKeyboardUi.css;document.head.append(bubbleStyle);
   `});
   assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');
+  for (const [id,tag,heading,region,rank,updated] of [
+   ['tw','zh-TW','帳號與兌換','登入伺服器','第 42 名','更新 '],
+   ['kr','ko','계정 및 리딤 코드','로그인 서버','42위','갱신 ']
+  ]) {
+   const result=await page.evaluate(({id,tag})=>{
+    localStorage.setItem('wuwatappo-locale',tag);
+    setLanguage(id);
+    document.querySelector('#dynamic').textContent='第 42 名';
+    return [__wtLocale.read(),document.documentElement.lang,__wtLocale.translate('更新 ',tag)];
+   },{id,tag});
+   assert.deepEqual(result,[id,tag,updated]);
+   await page.getByRole('heading',{name:heading}).waitFor();
+   assert.equal(await page.getByLabel(region).inputValue(),'cn');
+   await page.getByText(rank,{exact:true}).waitFor();
+   assert.equal(await page.locator('[data-wt-user-text]').textContent(),'好疼…');
+  }
+  await page.evaluate(()=>{setLanguage('zh');document.querySelector('#dynamic').replaceChildren()});
   await page.evaluate(()=>{localStorage.setItem('wuwatappo-locale','en');setLanguage('en')});
   await page.getByRole('heading',{name:'Account and codes'}).waitFor();
   const select=page.getByLabel('Account region');

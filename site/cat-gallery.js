@@ -9,6 +9,22 @@
       pages: '图鉴分页', empty: '没有找到匹配的角色', unit: '位角色',
       close: '关闭', prev: '上一位', next: '下一位'
     },
+    tw: {
+      nav: '貓耳圖鑑', title: '貓耳小人圖鑑', note: '暫未上線，僅供示例',
+      intro: '57 位角色的貓耳同人造型，依登場版本排列。目前無法在桌寵中使用。',
+      search: '搜尋角色名稱或編號', version: '登場版本', all: '全部版本',
+      pose: '造型', poses: ['鍵帽', '趴趴', '眨眼'], reset: '清除篩選',
+      pages: '圖鑑分頁', empty: '找不到符合條件的角色', unit: '位角色',
+      close: '關閉', prev: '上一位', next: '下一位'
+    },
+    ko: {
+      nav: '고양이 귀 도감', title: '고양이 귀 캐릭터 도감', note: '출시 전 · 예시용',
+      intro: '캐릭터 57명의 팬아트를 첫 등장 버전 순으로 모았습니다. 현재 데스크톱 펫에는 적용할 수 없습니다.',
+      search: '이름 또는 ID 검색', version: '첫 등장 버전', all: '모든 버전',
+      pose: '포즈', poses: ['키캡', '엎드리기', '윙크'], reset: '필터 초기화',
+      pages: '도감 페이지', empty: '일치하는 캐릭터가 없습니다', unit: '명',
+      close: '닫기', prev: '이전 캐릭터', next: '다음 캐릭터'
+    },
     ja: {
       nav: '猫耳図鑑', title: '猫耳ミニキャラ図鑑', note: '未実装・サンプルのみ',
       intro: '57人の猫耳ファンアートを初登場順に掲載。現在、デスクトップペットでは使用できません。',
@@ -34,7 +50,7 @@
   const pages = $('#cat-pages');
   const view = $('#cat-view');
   const poseGroups = gallery.querySelectorAll('.cat-poses');
-  const aliases = { 1502: '女漂 女主', 1501: '男漂 男主', 1211: '达尼娅' };
+  const aliases = { 1502: '女漂 女主', 1501: '男漂 男主', 1211: '达尼娅 達尼婭' };
   const pageSize = 12;
   let lang, t, current, matches, page = 0;
 
@@ -131,7 +147,7 @@
     const term = normalize(search.value);
     matches = roles.filter(role =>
       (!version.value || version.value === role.version) &&
-      [role.zh, role.en, role.ja, String(role.id), aliases[role.id] || '']
+      [role.zh, role.tw, role.ko, role.en, role.ja, String(role.id), aliases[role.id] || '']
         .some(name => normalize(name).includes(term))
     );
     page = 0;
@@ -145,7 +161,7 @@
   };
 
   function localize() {
-    const locale = document.documentElement.lang.split('-')[0];
+    const locale = document.documentElement.lang === 'zh-TW' ? 'tw' : document.documentElement.lang.split('-')[0];
     lang = copy[locale] ? locale : 'zh';
     t = copy[lang];
     document.querySelectorAll('[data-cat]').forEach(el => el.textContent = t[el.dataset.cat]);

@@ -1,7 +1,25 @@
 const C=ControllerCore,storage='wuwatappo-controller-v1';let savedLast=null;
 export function mount(root,{layout=()=>{},visible=()=>true,fetcher=fetch}={}){
  let cfg;try{cfg=C.config(JSON.parse(localStorage.getItem(storage)||'{}'))}catch{cfg=C.config()}let renderedSignature='',disposed=false,timer=null,cursor=0,all=[],selected=null,current=null,ms=0,lastSeq=0,learn=null,target=0,options=false,url=null;
- const pulses=Array(26).fill(0);let pulseDevice="";function clearDisplay(){pulses.fill(0);pulseDevice="";keys.forEach((k,i)=>{k.classList.remove("wt-key-on");if(i>=15)k.style.display="none"});dots.forEach(d=>d.style.transform="");fills.forEach(d=>{d.style.width="0%";d.parentElement.parentElement.classList.remove("wt-pad-trigger-active")});values.forEach((d,i)=>d.textContent=["LT · 0%","RT · 0%"][i])}
+ const pulses=Array(26).fill(0);
+ let pulseDevice="",cleared=false;
+ // Compare the source, not textContent. The locale observer may have translated it.
+ const displayed=new WeakMap();
+ function writeText(node,value){
+  if(displayed.get(node)===value)return;
+  displayed.set(node,value);
+  node.textContent=value;
+ }
+ function clearDisplay(){
+  pulses.fill(0);pulseDevice="";
+  if(cleared)return;
+  cleared=true;
+  keys.forEach((k,i)=>{k.classList.toggle("wt-key-on",false);if(i>=15)k.style.display="none"});
+  dots.forEach(d=>d.style.transform="");
+  fills.forEach(d=>{d.style.width="0%";d.parentElement.parentElement.classList.toggle("wt-pad-trigger-active",false)});
+  values.forEach((d,i)=>writeText(d,["LT · 0%","RT · 0%"][i]));
+  writeText(diagnostic,"");
+ }
  const rec=C.recorder();const style=document.createElement('style');style.textContent=`
 .wt-pad{font-size:10px;padding:2px 0 0;color:#825b45}.wt-pad button{font-size:10px;padding:4px 7px;line-height:1.35}.wt-pad-row{display:flex;gap:5px;justify-content:center;align-items:center;margin:5px 0}.wt-pad-device{gap:4px;margin:2px 0 6px}.wt-pad-device button:first-child{max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wt-pad-device button:last-child{font-size:9px;background:#f1ebda;border-color:#d5c6a8;padding:4px 6px}
 .wt-pad .wt-pad-board{position:relative;width:200px;height:160px;background:transparent;border:0;padding:0;isolation:isolate}.wt-pad-board>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.wt-pad .wt-pad-board kbd{position:absolute;display:flex;align-items:center;justify-content:center;margin:0;padding:0;min-width:0;font:bold 12px/1 "Microsoft YaHei",sans-serif;color:#79563f;background:#fff9ec;border:1px solid #b89471;border-bottom:2px solid #ac805e;box-shadow:0 1px 1px #c29b6a33;border-radius:50%;transform:none;transition:background .07s,box-shadow .07s}.wt-pad-board kbd span{pointer-events:none}.wt-pad .wt-pad-board kbd[class*=wt-pad-face-]{border-bottom-width:1px}.wt-pad-board kbd[class*=wt-pad-face-] span{display:grid;place-items:center;line-height:1}.wt-pad-board kbd svg{position:static;display:block;width:14px;height:14px;pointer-events:none;overflow:visible}.wt-pad .wt-pad-board kbd.wt-key-on{background:#ffc778;border-color:#a26a42;box-shadow:0 0 0 2px #ffe6b2,0 0 7px #f4b75d88;transform:scale(.96)}
@@ -43,15 +61,45 @@ export function mount(root,{layout=()=>{},visible=()=>true,fetcher=fetch}={}){
  function updateOptions(){dead.textContent='摇杆死区 '+Math.round(cfg.deadzone*100)+'%';triggerDead.textContent='扳机死区 '+Math.round(cfg.triggerDeadzone*100)+'%';targetButton.textContent='目标 '+(target<26?C.names[target]:C.axes[target-26])}
  function setLabel(i,ls){const text=i===4?'−':i===6?'≡':i===5?(ls[i]==='PS'?'PS':'✦'):ls[i],node=keyLabels[i];if(node.dataset.label===text)return;node.dataset.label=text;const shapes={'×':'<path d="M7 7L17 17M17 7L7 17"/>','○':'<circle cx="12" cy="12" r="6"/>','□':'<rect x="6" y="6" width="12" height="12" rx=".6"/>','△':'<path d="M12 6L18 18H6Z"/>'};if(i<4&&shapes[text])node.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><title>'+text+'</title><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shapes[text]+'</g></svg>';else node.textContent=text;node.style.fontSize=i>=11&&i<=14&&text.length>1?'8px':'';keys[i].setAttribute('aria-label',ls[i])}
 
- function renderDevice(){const sig=(selected?.id??'')+':'+cfg.layout;if(sig===renderedSignature)return;renderedSignature=sig;deviceButton.textContent=selected?selected.name.slice(0,16):'未检测到手柄';deviceButton.title=selected?.name??'连接后自动识别';layoutButton.textContent=({auto:'自动',xbox:'Xbox',ps:'PS',nintendo:'Nintendo',generic:'通用'})[cfg.layout]+' ▾';const ls=selected?C.labels(selected,cfg):C.names;keys.forEach((k,i)=>{setLabel(i,ls);k.title=ls[i]+' · 标准控件 B'+i});layout()}
- function draw(d){const ls=C.labels(d,cfg);keys.forEach((k,i)=>{setLabel(i,ls);const on=!!d.buttons[i]||pulses[i]>performance.now();k.classList.toggle('wt-key-on',on);if(i>=15){const display=on?'flex':'none';if(k.style.display!==display){k.style.display=display;layout()}}});dots.forEach((dot,i)=>{dot.style.transform='translate('+d.axes[i*2]*6+'px,'+d.axes[i*2+1]*6+'px)'});for(let i=0;i<2;i++){fills[i].style.width=Math.round(d.axes[i+4]*100)+'%';fills[i].parentElement.parentElement.classList.toggle('wt-pad-trigger-active',d.axes[i+4]>.02);values[i].textContent=(cfg.layout==='ps'||cfg.layout==='auto'&&d.layout==='ps'?['L2','R2'][i]:['LT','RT'][i])+' · '+Math.round(d.axes[i+4]*100)+'%'}diagnostic.textContent='设备 '+d.vendor.toString(16)+':'+d.product.toString(16)+' · '+d.mapping+'\n按下：'+d.buttons.map((v,i)=>v?'B'+i:'').filter(Boolean).join(' ')+'\n轴：'+d.axes.join(' / ')+'\n'+(d.mapping==='raw'?'通用设备：请用“目标→学习”校准。':'SDL 标准映射；可按需校准。')}
+ function renderDevice(){const sig=[selected?.id,selected?.generation,selected?.name,selected?.layout,cfg.layout].join(':');if(sig===renderedSignature)return;renderedSignature=sig;deviceButton.textContent=selected?selected.name.slice(0,16):'未检测到手柄';deviceButton.title=selected?.name??'连接后自动识别';layoutButton.textContent=({auto:'自动',xbox:'Xbox',ps:'PS',nintendo:'Nintendo',generic:'通用'})[cfg.layout]+' ▾';const ls=selected?C.labels(selected,cfg):C.names;keys.forEach((k,i)=>{setLabel(i,ls);k.title=ls[i]+' · 标准控件 B'+i});layout()}
+ function draw(d){
+  cleared=false;
+  const ls=C.labels(d,cfg);
+  keys.forEach((k,i)=>{
+   setLabel(i,ls);
+   const on=!!d.buttons[i]||pulses[i]>performance.now();
+   k.classList.toggle('wt-key-on',on);
+   if(i>=15){
+    const display=on?'flex':'none';
+    if(k.style.display!==display){k.style.display=display;layout()}
+   }
+  });
+  dots.forEach((dot,i)=>{
+   const transform='translate('+d.axes[i*2]*6+'px, '+d.axes[i*2+1]*6+'px)';
+   if(dot.style.transform!==transform)dot.style.transform=transform;
+  });
+  const names=cfg.layout==='ps'||cfg.layout==='auto'&&d.layout==='ps'?['L2','R2']:['LT','RT'];
+  for(let i=0;i<2;i++){
+   const width=Math.round(d.axes[i+4]*100)+'%';
+   if(fills[i].style.width!==width)fills[i].style.width=width;
+   fills[i].parentElement.parentElement.classList.toggle('wt-pad-trigger-active',d.axes[i+4]>.02);
+   writeText(values[i],names[i]+' · '+width);
+  }
+  writeText(diagnostic,'设备 '+d.vendor.toString(16)+':'+d.product.toString(16)+' · '+d.mapping+'\n按下：'+d.buttons.map((v,i)=>v?'B'+i:'').filter(Boolean).join(' ')+'\n轴：'+d.axes.join(' / ')+'\n'+(d.mapping==='raw'?'通用设备：请用“目标→学习”校准。':'SDL 标准映射；可按需校准。'));
+ }
  function showExport(){if(url)URL.revokeObjectURL(url);url=null;exports.replaceChildren();const r=rec.last??savedLast;if(!r)return;url=URL.createObjectURL(new Blob([C.txt(r)],{type:'text/plain;charset=utf-8'}));const a=el('a','导出手柄 TXT',exports);a.href=url;a.download='Wuwa-手柄录制-'+r.started.replace(/[:.]/g,'-')+'.txt';layout()}
- function refreshStatus(message){record.textContent=rec.active?'结束录制':'开始录制';layoutButton.disabled=rec.active;panel.classList.toggle('wt-pad-recording-active',rec.active);status.classList.toggle('wt-pad-recording',rec.active);status.textContent=message??(rec.active?'● 录制中 '+(rec.duration/1000).toFixed(1)+'s · '+rec.count+' 条':!selected?'未检测到手柄；检查连接及 PC/XInput 模式':selected.mapping==='raw'?'已连接通用手柄；建议先校准':savedLast?'已结束，可导出手柄 TXT':'已连接；按键仅显示，未录制')}
+ function refreshStatus(message){
+  writeText(record,rec.active?'结束录制':'开始录制');
+  if(layoutButton.disabled!==rec.active)layoutButton.disabled=rec.active;
+  panel.classList.toggle('wt-pad-recording-active',rec.active);
+  status.classList.toggle('wt-pad-recording',rec.active);
+  writeText(status,message??(rec.active?'● 录制中 '+(rec.duration/1000).toFixed(1)+'s · '+rec.count+' 条':!selected?'未检测到手柄；检查连接及 PC/XInput 模式':selected.mapping==='raw'?'已连接通用手柄；建议先校准':savedLast?'已结束，可导出手柄 TXT':'已连接；按键仅显示，未录制'));
+ }
  function finish(reason='手动结束'){if(rec.active){savedLast=rec.stop(reason,ms);showExport()}refreshStatus()}
  function toggle(){if(disposed)return;if(rec.active){finish();return}if(!current||!visible()){refreshStatus('请先连接手柄并保持手柄界面可见');return}savedLast=null;rec.begin(current,ms,C.labels(current,cfg));showExport();refreshStatus()}
  function learnFrom(d){if(!learn||d.id!==learn.before.id)return;const p=mutable(),t=learn.target;if(t<26){let i=d.buttons.findIndex((v,i)=>v&&!learn.before.buttons[i]);if(i>=0){p.buttons[t]=i;learn=null}else{for(let h=0;h<(d.hats?.length??0);h++){const changed=d.hats[h]&~(learn.before.hats?.[h]??0);const bit=[1,2,4,8].find(b=>changed&b);if(bit){p.buttons[t]='h'+h+':'+bit;learn=null;break}}}}else{const i=d.axes.findIndex((v,i)=>Math.abs(v-(learn.before.axes[i]??0))>.4);if(i>=0){p.axes[t-26]={index:i,invert:false,min:learn.before.axes[i]<-.5?-1:0,max:1};learn=null}}if(!learn){save();refreshStatus('校准已保存')}}
  let epoch=0,fresh=true;
- async function poll(){if(disposed)return;if(!visible()){finish('界面已隐藏');clearDisplay();learn=null;current=null;return}const generation=epoch;let delay=40;try{const response=await fetcher('http://127.0.0.1:48642/state?after='+cursor,{cache:'no-store',signal:AbortSignal.timeout(2000)});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(disposed||generation!==epoch||!visible())return;if(data.protocol!==1||!Array.isArray(data.frames))throw Error('服务版本不匹配');if(data.error)throw Error(data.error);if(data.gap){finish('采集缓存溢出，录制已停止');clearDisplay();learn=null;current=null}if(data.seq<cursor){finish('采集服务已重启');cursor=0;lastSeq=0}const frames=fresh?data.frames.slice(-1):data.frames;fresh=false;for(const f of frames){if(f.seq<=lastSeq)continue;ms=f.ms;all=f.devices;const old=selected?.id;selected=all.find(d=>d.id===old)??all.find(d=>d.key===cfg.device)??all[0]??null;if(rec.active&&old!==selected?.id)finish(selected?'设备已更换':'设备已断开');if(selected){const identity=selected.id+':'+(selected.generation??0);if(pulseDevice!==identity){pulses.fill(0);pulseDevice=identity;learn=null;current=null}learnFrom(selected);const next=C.normalise(selected,cfg);for(let i=0;i<26;i++)if(next.buttons[i]&&!current?.buttons[i])pulses[i]=performance.now()+70;current=next;rec.input(current,ms)}else{current=null;learn=null;pulses.fill(0);pulseDevice=''};cursor=f.seq;lastSeq=f.seq}if(selected&&current)draw(current);else{clearDisplay()}if(rec.last&&rec.last!==savedLast){savedLast=rec.last;showExport()}renderDevice();refreshStatus()}catch(e){if(disposed||generation!==epoch)return;delay=1000;finish('采集连接中断');current=null;selected=null;learn=null;clearDisplay();refreshStatus('手柄服务未连接：请运行新版完整 EXE。'+e.message)}finally{if(!disposed&&generation===epoch&&visible())timer=setTimeout(poll,delay)}}
+ async function poll(){if(disposed)return;if(!visible()){finish('界面已隐藏');clearDisplay();learn=null;current=null;return}const generation=epoch;let delay=40;try{const response=await fetcher('http://127.0.0.1:48642/state?after='+cursor,{cache:'no-store',signal:AbortSignal.timeout(2000)});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(disposed||generation!==epoch||!visible())return;if(data.protocol!==1||!Array.isArray(data.frames))throw Error('服务版本不匹配');if(data.error)throw Error(data.error);if(data.gap){finish('采集缓存溢出，录制已停止');clearDisplay();learn=null;current=null}if(data.seq<cursor){finish('采集服务已重启');cursor=0;lastSeq=0}const frames=fresh?data.frames.slice(-1):data.frames;fresh=false;for(const f of frames){if(f.seq<=lastSeq)continue;ms=f.ms;all=f.devices;const old=selected?.id;selected=all.find(d=>d.id===old)??all.find(d=>d.key===cfg.device)??all[0]??null;if(rec.active&&old!==selected?.id)finish(selected?'设备已更换':'设备已断开');if(selected){const identity=selected.id+':'+(selected.generation??0);if(pulseDevice!==identity){pulses.fill(0);pulseDevice=identity;learn=null;current=null}learnFrom(selected);const next=C.normalise(selected,cfg);for(let i=0;i<26;i++)if(next.buttons[i]&&!current?.buttons[i])pulses[i]=performance.now()+70;current=next;rec.input(current,ms)}else{current=null;learn=null;pulses.fill(0);pulseDevice=''};cursor=f.seq;lastSeq=f.seq}if(selected&&current)draw(current);else{clearDisplay()}if(rec.last&&rec.last!==savedLast){savedLast=rec.last;showExport()}renderDevice();refreshStatus()}catch(e){if(disposed||generation!==epoch)return;delay=1000;if(rec.active)finish('采集连接中断');current=null;selected=null;all=[];learn=null;clearDisplay();renderDevice();refreshStatus('手柄服务未连接：请运行新版完整 EXE。'+e.message)}finally{if(!disposed&&generation===epoch&&visible())timer=setTimeout(poll,delay)}}
  function syncActivity(){epoch++;fresh=true;clearTimeout(timer);timer=null;if(!visible()){finish('界面已隐藏');clearDisplay();learn=null;current=null;return}poll()}
  updateOptions();showExport();poll();return {toggle,syncActivity,get recording(){return rec.active},dispose(){if(disposed)return;finish('离开手柄界面');disposed=true;epoch++;clearTimeout(timer);if(url)URL.revokeObjectURL(url);root.replaceChildren()}};
 }

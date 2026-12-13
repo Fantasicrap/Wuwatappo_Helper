@@ -10,6 +10,7 @@ const root=path.resolve(__dirname,'..'),tests=[
 if(v104)tests.push('tests/test-v104-protocol-races.cjs','tests/test-helper-update-ui.cjs');
 if(process.argv.includes('--ui'))tests.push('tests/test-v103-settings-ui.cjs','tests/test-monitor-settings-ui.cjs','tests/test-idle-input-ui.cjs','tests/test-room-render-cycle.cjs','tests/test-startup-notice.cjs','tests/test-auto-emotes-ui.cjs','tests/test-pet-fun-ui.cjs','tests/test-halo-occlusion-ui.cjs','tests/test-pet-fun-scaling-ui.cjs','tests/test-local-wardrobe-ui.cjs','tests/test-synthesis-reminder-ui.cjs');
 if(v104&&process.argv.includes('--ui'))tests.push('tests/test-denia-theme-ui.cjs');
+if(process.argv.includes('--ui'))tests.push('tests/test-controller-idle-dom.cjs','tests/test-save-resources.cjs');
 if(v105&&Number(target.split('.')[3])>=3&&process.argv.includes('--ui'))tests.push('tests/test-region-locale-ui.cjs');
 const out=path.resolve(process.env.WUWA_TEST_DISTRIBUTION_DIR||path.join(root,'dist/local-'+target));fs.mkdirSync(out,{recursive:true});
 const failed=[];

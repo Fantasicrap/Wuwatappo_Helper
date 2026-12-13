@@ -1,9 +1,10 @@
-const {fixturePath}=require('./fixtures/upstream-fixtures.cjs');
+const {fixturePath,v106}=require('./fixtures/upstream-fixtures.cjs');
+const sendName=v106?'__wu106_163936':'Ap';
 const fs=require('fs'),path=require('path'),assert=require('assert/strict'),{chromium}=require('playwright'),{babelParse,traverse}=require('playwright/lib/transform/babelBundle');
 const common=fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CuzHFfJW.js'),'utf8'),settings=fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CiT_jZa7.js'),'utf8'),main=fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-pp8VWaUF.js'),'utf8');let moduleCode,selectHandler,sendFunction,slotGetter,selectedIds;const functions=[];
 traverse(babelParse(common,'c.js',true),{VariableDeclaration(p){if(p.node.declarations.some(d=>d.id.name==='__wtLocalWardrobe'))moduleCode=common.slice(p.node.start,p.node.end)}});
 traverse(babelParse(settings,'s.js',true),{ObjectExpression(p){if(p.node.properties.some(x=>x.key?.name==='__name'&&x.value?.value==='MainPanelAtlasTab'))p.traverse({FunctionDeclaration(f){if(['l','J','x'].includes(f.node.id.name))functions.push(settings.slice(f.node.start,f.node.end))}})}});
-traverse(babelParse(main,'m.js',true),{FunctionDeclaration(p){if(p.node.id.name==='lh')selectHandler=main.slice(p.node.start,p.node.end);if(p.node.id.name==='Ap')sendFunction=main.slice(p.node.start,p.node.end)},VariableDeclarator(p){const code=main.slice(p.node.init?.start??0,p.node.init?.end??0);if(p.node.id.name==='La'&&code.includes('__wtLocalEmotes'))slotGetter=code;if(p.node.id.name==='Ac'&&code.includes('La.value'))selectedIds=code}});assert.equal(functions.length,3);assert(slotGetter&&selectedIds);
+traverse(babelParse(main,'m.js',true),{FunctionDeclaration(p){if(p.node.id.name==='lh')selectHandler=main.slice(p.node.start,p.node.end);if(p.node.id.name===sendName)sendFunction=main.slice(p.node.start,p.node.end)},VariableDeclarator(p){const code=main.slice(p.node.init?.start??0,p.node.init?.end??0);if(p.node.id.name==='La'&&code.includes('__wtLocalEmotes'))slotGetter=code;if(p.node.id.name==='Ac'&&code.includes('La.value'))selectedIds=code}});assert.equal(functions.length,3);assert(slotGetter&&selectedIds);
 const {catalog,atlas}=require('./fixtures/wardrobe-catalog.json'),items=[atlas.data.find(r=>r.asset_name==='role_1608_1001.png'),atlas.data.find(r=>r.asset_name==='accessory_1124.png'),atlas.data.find(r=>r.asset_type==='emote_atlas')].map((r,i)=>({...r,owned:false,quantity:0,label:['弗洛洛 · 未获得','共鸣回响·鸣式·利维亚坦 · 未获得','表情 · 未获得'][i]}));const runtime=require('./fixtures/vue-runtime-fixture.cjs')(common,['computed','ref','watch','createVNode']),out=path.resolve(process.env.WUWA_TEST_DISTRIBUTION_DIR||'dist/local-emotes-1.0.3.4');fs.mkdirSync(out,{recursive:true});
 (async()=>{const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});try{
  const page=await browser.newPage({viewport:{width:760,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -18,7 +19,7 @@ const {catalog,atlas}=require('./fixtures/wardrobe-catalog.json'),items=[atlas.d
  async function emit(name){if(name==='wt-wardrobe-mode-updated')__wtWardrobe.sync();if(name==='wt-wardrobe-reset')__wtWardrobe.clear()}
  ${selectHandler}
  const _t=ref([]);let Pd=0;const ih=id=>sentIds.push(id),Mm=()=>{},Hf=()=>({offsetX:0,offsetY:0}),mn=()=>{};
- const Ap=(()=>{const J=()=>null;${sendFunction};return Ap})();
+ const Ap=(()=>{const J=()=>null;${sendFunction};return ${sendName}})();
  const __wtTrial=__wtLocalWardrobe.settings(ref,m=>messages.push(m)),Ke=value=>String(value).replace(/_atlas$/,''),t={get selectedEmoteAssetIds(){return Ac.value}},__wu105_46509=t,u=item=>__wtLocalWardrobe.canEmote(item,Ac.value),B=(name,item)=>{if(name==='select-appearance')lh(item)};
  ${functions.join('\n')}
  window.state={slots:La,selected:Ac,local:__wtLocalEmotes,shown,userInfo,logged,wardrobe:__wtWardrobe,trial:__wtTrial,bubbles:_t};

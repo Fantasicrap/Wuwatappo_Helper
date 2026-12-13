@@ -13,12 +13,12 @@ const lite=process.argv.includes('--lite');
 const alpha=process.argv.includes('--alpha');
 assert(!lite||v104,'Lite requires WuwaTappo 1.0.4');
 assert(!alpha||(v104&&!lite),'Alpha requires the full WuwaTappo 1.0.4 build');
-assert(!globalRegion||(v105&&!lite),'Global region requires the complete 1.0.5+ build');
+assert(!globalRegion||(v105&&(!lite||v106)),'Global Lite requires 1.0.6+');
 const base=v106?'1.0.6':v105?'1.0.5':v104?'1.0.4':'1.0.3';
 const configuredTarget=require('../../../package.json').releaseVersion;
 const target=configuredTarget.startsWith(base+'.')?configuredTarget:v106?'1.0.6.1':v105?'1.0.5.3':v104?'1.0.4.7':'1.0.3.4';
 const edition=lite?'lite':alpha?'alpha':'full';
-const root=path.resolve(__dirname,'../../..'),input=process.env.WUWA_SOURCE_EXE||'F:/WuwaTappo/WuwaTappo.exe',stage=path.join(root,'dist/upstream-'+base),out=path.join(root,'dist/migration-'+target+(globalRegion?'-global':edition==='full'?'':'-'+edition));fs.mkdirSync(out,{recursive:true});
+const root=path.resolve(__dirname,'../../..'),input=process.env.WUWA_SOURCE_EXE||'F:/WuwaTappo/WuwaTappo.exe',stage=path.join(root,'dist/upstream-'+base),out=path.join(root,'dist/migration-'+target+(globalRegion&&lite?'-lite-global':globalRegion?'-global':edition==='full'?'':'-'+edition));fs.mkdirSync(out,{recursive:true});
 const original=fs.readFileSync(input),hash=b=>crypto.createHash('sha256').update(b).digest('hex'),manifest=JSON.parse(fs.readFileSync(path.join(stage,'extraction-manifest.json'),'utf8'));
 const sourceHashes={
  '1.0.6':'6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96',
@@ -158,6 +158,9 @@ common+='\n'+read('core/long-run.js')+'\nexport {__wtLongRun,renewTokenIfNeeded 
 common=editFunction(common,'renewTokenIfNeeded',()=>{
  const runtime=read('core/session-renewal-runtime.js');
  if(!v105)return runtime;
+ if(v106)return once(once(runtime,'if(data!==true)',
+  'const expires=data?.expire_at_ms,deadline=new Date(expires);\n   if(!Number.isSafeInteger(expires)||expires<=Date.now()||!Number.isFinite(deadline.getTime()))'),
+  'extendTokenExpireLocally();','setCookie("infoToken",token,deadline);setCookie("lastLoginTime",String(expires),deadline);');
  return once(once(runtime,'if(data!==true)', 'const expires=data?.expire_at_ms;\n   if(!Number.isSafeInteger(expires)||expires<=Date.now())'),
   'extendTokenExpireLocally();','setCookie("infoToken",token,TOKEN_COOKIE_DAYS);setCookie("lastLoginTime",String(expires),TOKEN_COOKIE_DAYS);');
 });
@@ -345,7 +348,7 @@ function groupSettings(source){
   available.splice(available.indexOf(matches[0]),1);
   return matches[0];
  };
- const group=(id,items)=>'__wtPanelLayout.group(e,"'+id+'",['+items.join(',')+']'+(id==='interaction'?',__wtPhrolovaPanel':'')+')';
+ const group=(id,items)=>'__wtPanelLayout.group(e,"'+id+'",['+items.join(',')+']'+(!lite&&id==='interaction'?',__wtPhrolovaPanel':'')+')';
  const region=v105&&!lite?['__wtRegionUi.render(e,"'+(globalRegion?'global':'cn')+'",Oe,()=>import("./quitApp-KiLkJnLY.js").then(m=>m.quitApp()))']:[];
  const sections=[
   group('basic',[take('__wtPanelLayout.basic'),take('__wtSynthesis.renderBasicSettings')]),
@@ -373,18 +376,28 @@ function groupSettings(source){
 }
 if(v105){
  const localeCode=read('i18n/helper-locale.js')
-  .replace('__WT_LOCALE_MESSAGES__',JSON.stringify(readText('i18n/helper-en.txt')))
-  .replace('__WT_LOCALE_MESSAGES_JP__',JSON.stringify(readText('i18n/helper-jp.txt')))
+  .replace('__WT_LOCALE_MESSAGES_TW__',()=>JSON.stringify(readText('i18n/helper-tw.txt')))
+  .replace('__WT_LOCALE_MESSAGES_KR__',()=>JSON.stringify(readText('i18n/helper-kr.txt')))
+  .replace('__WT_LOCALE_MESSAGES__',()=>JSON.stringify(readText('i18n/helper-en.txt')))
+  .replace('__WT_LOCALE_MESSAGES_JP__',()=>JSON.stringify(readText('i18n/helper-jp.txt')))
   .replace('__WT_LOCALE_ENDPOINT__',JSON.stringify(lite?null:'http://127.0.0.1:48642/region/language'));
  common=editFunction(common,'getInitialAppLocale',()=>localeCode+'\nfunction getInitialAppLocale(){return __wtLocale.read()}');
- common=common.replace(/GLOBAL_LOCALE_OPTIONS=\[[^\]]+\]/,'GLOBAL_LOCALE_OPTIONS=[{locale:"zh",label:"简体中文"},{locale:"en",label:"English"},{locale:"jp",label:"日本語"}]');
+ common=common.replace(/GLOBAL_LOCALE_OPTIONS=\[[^\]]+\]/,'GLOBAL_LOCALE_OPTIONS=[{locale:"zh",label:"简体中文"},{locale:"tw",label:"繁體中文"},{locale:"en",label:"English"},{locale:"jp",label:"日本語"},{locale:"kr",label:"한국어"}]');
+ // The 1.0.6 bundle has a fixed compressed size. Keep the five selectable
+ // dictionaries and omit only the five that Helper has never offered.
+ if(v106){
+  const from=common.indexOf(',id$4="de",lang$4="de"');
+  const to=common.indexOf(',messages={zh,en,tw,jp,kr,de,es,fr,pt,th}');
+  assert(from>0&&to>from,'Unexpected 1.0.6 bundled locale layout');
+  common=common.slice(0,from)+',messages={zh,en,tw,jp,kr}'+common.slice(to+',messages={zh,en,tw,jp,kr,de,es,fr,pt,th}'.length);
+ }
  common=editFunction(common,'setAppLocale',source=>once(source,'emitSettingsLocale(e)}','emitSettingsLocale(e);return __wtLocale.remember(e)}'));
  common=once(common,'i18n=createI18n({legacy:!1,locale:initialLocale,messages});','i18n=createI18n({legacy:!1,locale:initialLocale,messages});\nconst __wtSetDocumentLocale=__wtLocale.install(document,initialLocale);watch(()=>i18n.global.locale.value,__wtSetDocumentLocale);globalThis.__wtTranslate=value=>__wtLocale.translate(value,i18n.global.locale.value);\n');
  common+='\nglobalThis.__wtLaunchLanguage={restore:__wtLocale.restore,current:()=>i18n.global.locale.value,select:setAppLocale,apply:locale=>{applyAppLocaleLocally(locale);return emitSettingsLocale(locale).catch(console.warn)}};\n';
  const langRow=v106?'(i(),m("div",ai,[e("div",__wu106_9712,[e("div",Ec,S(p(t)("setting_language"))':'(i(),m("div",ai,[e("div",hl,[e("div",wl,S(p(t)("setting_language"))';
  settings=once(settings,'p(Yt)?'+langRow,'true?'+langRow);
+ if(!lite||globalRegion)common+='\n'+read('core/helper-region.js');
  if(!lite){
-  common+='\n'+read('core/helper-region.js');
   settings+='\nimport{__wtRegionUi}from"./index-CuzHFfJW.js";\n';
  }
  if(globalRegion){
@@ -423,7 +436,7 @@ if(alpha){
 }
 let about=upstream(assets.about);
 about=once(about,'y=q();let g;','y=q();const __wtLegal=__wtNotice.about(y,R);let g;');
-about=once(about,'function A(){const r=b.value;','function A(){if(__wtLegal.active.value){y.setTitle("免责说明");return}const r=b.value;');
+about=once(about,'function A(){const r=b.value;','function A(){if(__wtLegal.active.value){__wtLegal.title();return}const r=b.value;');
 about=once(about,'u.value=m()}).then','u.value=m(),A()}).then');
 let aboutRender;
 traverse(babelParse(about,'about.mjs',true),{ReturnStatement(p){const a=p.node.argument;if(a?.type==='ArrowFunctionExpression'&&about.slice(a.start,a.end).includes('about-root')){assert(!aboutRender);aboutRender=a.body}}});
@@ -516,5 +529,3 @@ for(const r of resources){
 }
 let cursor=0;for(const c of [...checks].sort((a,b)=>a.offset-b.offset)){assert(original.subarray(cursor,c.offset).equals(output.subarray(cursor,c.offset)));cursor=c.offset+c.budget}assert(original.subarray(cursor).equals(output.subarray(cursor)));fs.writeFileSync(path.join(out,'payload.exe'),output);
 fs.writeFileSync(path.join(out,'checkpoint.json'),JSON.stringify({target,edition,sourceSha256:hash(original),resources:checks,nativeMachineCodeChanged:false,payloadProduced:true,allFeaturesReady:false,realAccountOrHardwareTested:false},null,2));console.log(JSON.stringify(checks,null,2));
-
-

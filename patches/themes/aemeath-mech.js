@@ -111,7 +111,7 @@ const __wtAemeathMech=(()=>{
   root.append(field);update();return update;
  }
  function isAemeath(role){return Number(role?.id)===1210||/(?:^|[\\/])role_1210(?:[_-]|$)/i.test(role?.name??'')}
- function create({root,role,activity,subscribeTheme,random=Math.random}){
+ function create({root,role,activity,subscribeTheme,random=Math.random,paused=()=>false}){
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)'),held=new Set();
   let cfg=read(),host,mech,dock,sprite='',unlisten,stopTheme,started=false,disposed=false,demand=false;
   let holdTimer,flashTimer,orbitTimer,swordTimer,frame,layoutFrame,side=-1,lastOrbit=-8000,inputs=[],lastPath,watchdog;
@@ -205,12 +205,12 @@ const __wtAemeathMech=(()=>{
   }
   function planOrbit(){
    clearTimeout(orbitTimer);
-   if(!mech||special||!cfg.orbit||motion.matches||document.hidden)return;
+   if(!mech||special||!cfg.orbit||motion.matches||document.hidden||paused())return;
    orbitTimer=setTimeout(fly,18000+random()*6000);
   }
   function planSword(){
    clearTimeout(swordTimer);
-   if(!mech||special||!cfg.sword||motion.matches||document.hidden)return;
+   if(!mech||special||!cfg.sword||motion.matches||document.hidden||paused())return;
    swordTimer=setTimeout(()=>{
     if(frame===undefined&&!held.size&&host.getClientRects().length){
      mech.dataset.sword=random()<.5?'sweep':'spin';
@@ -365,15 +365,15 @@ const __wtAemeathMech=(()=>{
    const target=root();
    if(!target?.isConnected){clear();return}
    if(target!==host||!mech?.isConnected){clear();attach(target)}
-   cfg.idle?mech.setAttribute('data-idle',''):mech.removeAttribute('data-idle');
+   cfg.idle&&!paused()?mech.setAttribute('data-idle',''):mech.removeAttribute('data-idle');
    if(!cfg.input||!cfg.wings){clearTimeout(holdTimer);delete mech.dataset.held}
    if(cfg.input&&cfg.flash)mech.dataset.core='';
    else{clearTimeout(flashTimer);delete mech.dataset.core;delete mech.dataset.flash}
-   if(!cfg.orbit||motion.matches)cancelOrbit();
+   if(!cfg.orbit||motion.matches||paused())cancelOrbit();
    if(special&&!specialEnabled(special.kind))endSpecial();
    if(!specialEnabled('laser')){clearTimeout(laserTimer);laserTimer=null}
    if(!inputActive())release();
-   if(!cfg.sword||motion.matches)delete mech.dataset.sword;
+   if(!cfg.sword||motion.matches||paused())delete mech.dataset.sword;
    if(frame===undefined&&!special){park();planOrbit();planSword()}
    updateDemand();
   }

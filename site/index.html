@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261212-1">
-  <link rel="stylesheet" href="rover.css?v=20261212-hands">
+  <link rel="stylesheet" href="styles.css?v=lang5-20261213">
+  <link rel="stylesheet" href="rover.css?v=lang5-20261213">
   <link rel="stylesheet" href="cat-gallery.css?v=20261213">
 </head>
 <body>
@@ -67,6 +67,8 @@
 
         <div class="lang-switch" role="group" aria-label="Language Switcher">
           <button type="button" class="lang-btn" data-set-lang="zh" aria-pressed="true">简中</button>
+          <button type="button" class="lang-btn" data-set-lang="tw" aria-pressed="false" lang="zh-Hant">繁中</button>
+          <button type="button" class="lang-btn" data-set-lang="ko" aria-pressed="false" lang="ko">한국어</button>
           <button type="button" class="lang-btn" data-set-lang="ja" aria-pressed="false">日本語</button>
           <button type="button" class="lang-btn" data-set-lang="en" aria-pressed="false">EN</button>
         </div>
@@ -234,9 +236,9 @@
           <p class="metric-sub" data-i18n="metrics.m3Sub">爱弥斯音乐播放器、达妮娅方块小游戏、弗洛洛 i弗TV</p>
         </div>
         <div class="metric-card">
-          <div class="metric-num" data-i18n="metrics.m4Num">双区 · 三语</div>
+          <div class="metric-num" data-i18n="metrics.m4Num">双区 · 多语</div>
           <div class="metric-label" data-i18n="metrics.m4Title">国服/国际服与更轻快的体验</div>
-          <p class="metric-sub" data-i18n="metrics.m4Sub">双区不串号、简中/日/英三语，闲置降耗且支持在线热更新</p>
+          <p class="metric-sub" data-i18n="metrics.m4Sub">双区独立登录，源码版支持五种语言，闲置降耗且支持在线热更新</p>
         </div>
       </div>
     </section>
@@ -314,7 +316,7 @@
           <article class="opt-card">
             <div class="opt-header">
               <span class="opt-icon">🌏</span>
-              <h3 data-i18n="opt.c5Title">多区与生态：国服/国际服双区、三语与推送联动</h3>
+              <h3 data-i18n="opt.c5Title">多区与生态：国服/国际服双区、多语与推送联动</h3>
             </div>
             <div class="compare-row before">
               <span class="compare-tag" data-i18n="opt.before">原版体验</span>
@@ -322,7 +324,7 @@
             </div>
             <div class="compare-row after">
               <span class="compare-tag" data-i18n="opt.after">Helper 升级</span>
-              <p data-i18n="opt.c5After">单程序一键切换国服/国际服（独立登录互不串号）、完整简中/日语/英语三语、配置一键导出备份，并支持配置 ServerChan 或外部推送播报出金/紫和上下线。</p>
+              <p data-i18n="opt.c5After">单程序一键切换国服/国际服（独立登录互不串号）、配置一键导出备份，并支持配置 ServerChan 或外部推送播报出金/紫和上下线。</p>
             </div>
           </article>
 
@@ -410,10 +412,10 @@
           <article class="bento-card" data-category="system">
             <div class="bento-top">
               <span class="bento-icon">🌏</span>
-              <span class="bento-pill" data-i18n="feat.pillRegion">国服 / 国际服 · 三语</span>
+              <span class="bento-pill" data-i18n="feat.pillRegion">国服 / 国际服 · 多语</span>
             </div>
-            <h3 data-i18n="feat.c6Title">双区独立登录、三语界面与多屏适配</h3>
-            <p data-i18n="feat.c6Desc">设置页一键切换国服与国际服且各自保留登录状态；原生支持简体中文、日本語、English 三语切换；多显示器用户可直接指定桌宠停靠在哪一块屏幕上。</p>
+            <h3 data-i18n="feat.c6Title">双区独立登录、多语界面与多屏适配</h3>
+            <p data-i18n="feat.c6Desc">设置页一键切换国服与国际服且各自保留登录状态；源码版支持简中、繁中、韩语、日语和英语，v1.0.6.5 仅支持简中、日语和英语；多显示器用户可直接指定桌宠停靠在哪一块屏幕上。</p>
           </article>
 
           <article class="bento-card bento-wide" data-category="system">
@@ -729,6 +731,7 @@
           <span class="section-kicker" data-i18n="dl.kicker">GET WUWATAPPO HELPER</span>
           <h2 class="section-title" data-i18n="dl.title">立即下载与加入社区交流</h2>
           <p class="section-lead" data-i18n="dl.lead">下载链接会自动同步 GitHub 最新版本。国内网络推荐保持开启 GH-Proxy 加速；启动新版前请先从系统托盘退出旧版桌宠。</p>
+          <p class="language-note" data-i18n="dl.languages">v1.0.6.5 支持简中、日语和英语。繁中和韩语已加入源码版，需使用包含这次更新的新版 Helper。</p>
         </div>
 
         <!-- Mirror Toggle + Live Release Status -->
@@ -758,7 +761,7 @@
           <article class="dl-card dl-card-featured">
             <div class="dl-card-badge" data-i18n="dl.recommended">推荐首选</div>
             <h3 data-i18n="dl.fullTitle">完整版单文件 EXE</h3>
-            <p data-i18n="dl.fullDesc">免安装双击即用，包含国服/国际服双区、三语、全部实用功能、在线更新与主题包下载。</p>
+            <p data-i18n="dl.fullDesc">免安装双击即用，包含国服/国际服双区、多语、全部实用功能、在线更新与主题包下载。</p>
             <div class="dl-meta mono">
               <span id="dl-full-name">Wuwatappo_Helper-1.0.6.5.exe</span>
               <span id="dl-full-size">66.5 MB</span>
@@ -790,13 +793,25 @@
 
           <article class="dl-card">
             <div class="dl-card-badge subtle" data-i18n="dl.badgeLite">极简轻量</div>
-            <h3 data-i18n="dl.liteTitle">轻量版 Lite EXE</h3>
-            <p data-i18n="dl.liteDesc">只想纯粹挂机？仅保留 +10000、自动低保、自动开箱与合成提醒，极致精简。</p>
+            <h3 data-i18n="dl.liteTitle">国服 Lite EXE</h3>
+            <p data-i18n="dl.liteDesc">仅限国服，无法切换区服。提供 +10000、自动低保、自动开箱和合成提醒。</p>
             <div class="dl-meta mono">
               <span id="dl-lite-name">Wuwatappo_Helper-1.0.6.5-Lite.exe</span>
               <span id="dl-lite-size">64.2 MB</span>
             </div>
-            <a class="btn btn-secondary btn-block" id="dl-lite-link" href="https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe" target="_blank" rel="noopener noreferrer" data-i18n="dl.btnLite">下载轻量版 Lite</a>
+            <a class="btn btn-secondary btn-block" id="dl-lite-link" href="https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.5/Wuwatappo_Helper-1.0.6.5-Lite.exe" target="_blank" rel="noopener noreferrer" data-i18n="dl.btnLite">下载国服 Lite</a>
+          </article>
+
+          <article class="dl-card">
+            <div class="dl-card-badge subtle" data-i18n="dl.badgeLite">极简轻量</div>
+            <h3 data-i18n="dl.globalTitle">国际服 Lite EXE</h3>
+            <p data-i18n="dl.globalDesc">仅限国际服，无法切换区服。提供 +10000、自动低保、自动开箱和合成提醒。</p>
+            <div class="dl-meta" id="dl-global-pending" data-i18n="dl.globalPending">源码预览 · 当前发行版暂无国际服 Lite 下载</div>
+            <div class="dl-meta mono" id="dl-global-meta" hidden>
+              <span id="dl-global-name"></span>
+              <span id="dl-global-size"></span>
+            </div>
+            <a class="btn btn-secondary btn-block" id="dl-global-link" target="_blank" rel="noopener noreferrer" data-i18n="dl.btnGlobal" hidden>下载国际服 Lite</a>
           </article>
         </div>
 
@@ -882,10 +897,10 @@
   <!-- Live Toast Feedback -->
   <div id="site-toast" class="site-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="i18n.js?v=20261212-1"></script>
-  <script src="rover.js?v=20261212-hands"></script>
-  <script src="cat-roles.js?v=20261213"></script>
-  <script src="cat-gallery.js?v=20261213"></script>
-  <script src="app.js?v=20261212-1"></script>
+  <script src="i18n.js?v=lang5-20261213"></script>
+  <script src="rover.js?v=lang5-20261213"></script>
+  <script src="cat-roles.js?v=lang5-20261213"></script>
+  <script src="cat-gallery.js?v=lang5-20261213"></script>
+  <script src="app.js?v=lang5-20261213"></script>
 </body>
 </html>

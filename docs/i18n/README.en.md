@@ -6,7 +6,9 @@
 
 <p>
   <a href="../../README.md"><img src="https://img.shields.io/badge/🇨🇳_简体中文-切换-555555?style=for-the-badge" alt="简体中文"></a>
+  <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/繁體中文-切換-555555?style=for-the-badge" alt="繁體中文"></a>
   <a href="README.ja.md"><img src="https://img.shields.io/badge/🇯🇵_日本語-切り替え-555555?style=for-the-badge" alt="日本語"></a>
+  <a href="README.ko.md"><img src="https://img.shields.io/badge/한국어-전환-555555?style=for-the-badge" alt="한국어"></a>
   <a href="README.en.md"><img src="https://img.shields.io/badge/🇺🇸_English-Active-2ea44f?style=for-the-badge" alt="English"></a>
 </p>
 
@@ -26,6 +28,24 @@
 > [!IMPORTANT]
 > **Free and open source. For entertainment only. The creators accept no liability for its use.**  
 > This is an unofficial Windows companion modification for WuwaTappo 1.0.6 and is not affiliated with KURO GAMES. Original executables, characters, accessories, emotes, and assets belong to their respective rights holders. If you paid for a copy, request a refund from the seller immediately.
+
+## 🌐 Helper display languages
+
+| Build | Available languages |
+| :--- | :--- |
+| [v1.0.6.5 release](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5) | 简体中文, 日本語, English |
+| Current source build (unreleased) | 简体中文, **繁體中文**, 日本語, **한국어**, English |
+
+Choose a language on first launch or change it under **Settings → Application and updates → Language**. The source build adds Traditional Chinese and Korean for CN, Global and Lite. Changing the language of the website or README leaves the app setting untouched.
+
+**Choosing a Lite server.** The v1.0.6.5 release of `Wuwatappo_Helper-<version>-Lite.exe` connects to the China server only. The current source also builds a separate `Wuwatappo_Helper-<version>-Lite-Global.exe` (unreleased) with embedded WebView2 sign-in for the Global server. Both Lite builds provide the same basic helpers and use a fixed server. Changing the display language leaves the server unchanged.
+
+## Two optional settings in the source build
+
+Both are off by default and unavailable in the v1.0.6.5 release.
+
+- **Settings → Desktop and game mode → Resource saver** pauses decorative animations while the pet is hidden. Counting, multiplayer and automatic chest opening continue as usual.
+- **Inventory → Inventory sharing → Low-memory export** saves a long image in shorter sections at the original width and quality. The setting applies only to the current inventory page.
 
 ---
 
@@ -61,7 +81,7 @@
 
 ---
 
-## 🧩 Full vs Lite Edition
+## 🧩 Full vs Lite Edition (v1.0.6.5)
 
 | Edition | Features |
 | :--- | :--- |
@@ -101,15 +121,17 @@ SHA-256: 6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96
 ```
 
 ```powershell
-# 1. Extract official 1.0.6 assets and build CN / Global / Lite payloads
+# 1. Extract official 1.0.6 assets and build CN / Global / Lite CN / Lite Global payloads
 node scripts/inspect-upstream.cjs "<path to WuwaTappo.exe>" dist\upstream-1.0.6
 pnpm run build:v106
 pnpm run build:v106:global
 pnpm run build:v106:lite
+pnpm run build:v106:lite:global
 
 # 2. Compile Full and Lite single-file EXEs (requires Windows .NET 4.x csc.exe & SDL3 3.4.18 x64)
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -SdlPath "<path to SDL3.dll>"
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite
+pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite -GlobalLite
 
 # 3. Package Setup installer, Portable ZIP, and SHA256SUMS.txt (requires Inno Setup 6)
 pwsh -File scripts/package.ps1 -IsccPath "<path to ISCC.exe>" -OutputDirectory dist\out

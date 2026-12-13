@@ -6,7 +6,9 @@
 
 <p>
   <a href="../../README.md"><img src="https://img.shields.io/badge/🇨🇳_简体中文-切换-555555?style=for-the-badge" alt="简体中文"></a>
+  <a href="README.zh-TW.md"><img src="https://img.shields.io/badge/繁體中文-切換-555555?style=for-the-badge" alt="繁體中文"></a>
   <a href="README.ja.md"><img src="https://img.shields.io/badge/🇯🇵_日本語-表示中-2ea44f?style=for-the-badge" alt="日本語"></a>
+  <a href="README.ko.md"><img src="https://img.shields.io/badge/한국어-전환-555555?style=for-the-badge" alt="한국어"></a>
   <a href="README.en.md"><img src="https://img.shields.io/badge/🇺🇸_English-Switch-555555?style=for-the-badge" alt="English"></a>
 </p>
 
@@ -27,13 +29,31 @@
 > **完全無料・オープンソース。娯楽目的専用であり、制作者は一切の責任を負いません。**  
 > 本プロジェクトは『鳴潮』デスクトップマスコット「WuwaTappo 1.0.6」の非公式補助改変版であり、KURO GAMES とは一切の公式関係がありません。オリジナルプログラム・キャラクター・アクセサリー・スタンプ・その他素材の権利は各権利者に帰属します。有料で購入された場合は直ちに販売元へ返金を申請してください。
 
+## 🌐 Helper の表示言語
+
+| バージョン | 選択できる言語 |
+| :--- | :--- |
+| [正式版 v1.0.6.5](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5) | 简体中文、日本語、English |
+| 現在のソースからビルドした開発版（未リリース） | 简体中文、**繁體中文**、日本語、**한국어**、English |
+
+初回起動時に選ぶか、「設定 → アプリと更新 → 言語」で変更できます。開発版では中国版、グローバル版、Lite 版で繁体字中国語と韓国語も選べます。サイトや README の表示言語を変えても、アプリの設定は変わりません。
+
+**Lite 版のサーバー選択**。正式版 v1.0.6.5 の `Wuwatappo_Helper-<バージョン>-Lite.exe` は中国サーバー専用です。現在のソースからは、グローバルサーバー専用の `Wuwatappo_Helper-<バージョン>-Lite-Global.exe`（未リリース）も別途ビルドできます。グローバル版は内蔵の WebView2 でログインします。いずれの Lite 版も基本補助のみで、アプリ内でサーバーを切り替えることはできません。表示言語を変更しても接続先は変わりません。
+
+## ソースからビルドした開発版の追加設定
+
+どちらも初期設定ではオフです。正式版 v1.0.6.5 には含まれていません。
+
+- **設定 → デスクトップとゲームモード → リソース節約モード**。マスコットを非表示にすると、装飾用のアニメーションだけが一時停止します。カウント、マルチプレイ、宝箱の自動開封は継続します。
+- **所持品 → 所持品シェア → 省メモリ出力**。縦長の画像を、幅と画質を保ったまま高さを抑えて分割保存します。現在の所持品ページでのみ有効です。
+
 ---
 
 ## ✨ v1.0.6.5 の主な新機能
 
 - 🏆 **ランキング再参加不具合の修正＆クライアント間シームレス移行（v1.0.6.5）**：「ランキング退出」時にローカル認証トークンが削除され再参加時に回復クールダウンへ引っかかる不具合を修正しました（退出時もローカル認証を保持し、「同意して参加／再有効化」初回同期で自動的に `rejoin: true` を付与して即座にランキング復帰）。また `401` エラー文言を細分化し、新版サーバーとの連携により Helper ↔ WuwaTappoNative 間のデータ引き継ぎに対応しました。
 - 🪶 **省メモリ・省CPU最適化＆インストーラー刷新（v1.0.6.4+）**：Setup 版のインストール先と `runtime/` 実行パスを統一し、アンインストール時の残存プロセス終了・展開キャッシュ自動削除に対応。内部検証ドキュメントを除外してパッケージをスリム化し、待機中の入力ポーリング完全停止・メモリワーキングセット自動圧縮・旧キャッシュ即時削除で常駐負荷を大幅削減しました。
-- 🌐 **3言語フル対応（簡体字中国語 / 日本語 / 英語）**：初回起動時の言語選択および「設定 → アプリと更新 → 言語」で **日本語** を選択可能に。公式 1.0.6 の原生日語 UI に加え、Helper の全メニュー・ランキング・Webhook・テーマ演出・ミニゲーム「ラハイロイ・ブロック」・グローバル版ログイン画面・操作記録 TXT・免責事項まで完全日本語化しました。
+- 🌐 **3言語フル対応（簡体字中国語 / 日本語 / 英語）**：初回起動時の言語選択および「設定 → アプリと更新 → 言語」で **日本語** を選択可能に。公式 1.0.6 の日本語 UI に加え、Helper の全メニュー・ランキング・Webhook・テーマ演出・ミニゲーム「ラハイロイ・ブロック」・グローバル版ログイン画面・操作記録 TXT・免責事項まで完全日本語化しました。
 - ⚡ **3段階スマートアップデートエンジン（再起動不要ホット更新 + 差分パッチ + フル版フォールバック）**：
   - **UI ホットアップデート（`*-hotui-*.js`）**：UI・スクリプトのみの変更時は約百 KB をダウンロード・SHA-256 検証し、**アプリを再起動せず・公式接続を切らずに即時反映**。
   - **バイナリ差分パッチ（`.wtdelta` / `WTDP0002`）**：ネイティブコード変更時は小容量の差分のみ取得（`1.0.6.4 → 1.0.6.5` はわずか **1.94 MB**、約 **97.1% 削減**；`1.0.6.3 → 1.0.6.5` は **3.24 MB**）し、ローカルでミリ秒合成＆SHA-256 検証。更新再起動時は終了 Webhook を自動スキップしクラウド放置との競合を防止。
@@ -61,7 +81,7 @@
 
 ---
 
-## 🧩 フル版 vs 軽量版
+## 🧩 フル版 vs 軽量版（v1.0.6.5）
 
 | エディション | 主な機能 |
 | :--- | :--- |
@@ -101,15 +121,17 @@ SHA-256: 6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96
 ```
 
 ```powershell
-# 1. 公式 1.0.6 リソースを展開し、CN / Global / Lite ペイロードを生成
+# 1. 公式 1.0.6 リソースを展開し、CN / Global / Lite CN / Lite Global ペイロードを生成
 node scripts/inspect-upstream.cjs "<WuwaTappo.exe パス>" dist\upstream-1.0.6
 pnpm run build:v106
 pnpm run build:v106:global
 pnpm run build:v106:lite
+pnpm run build:v106:lite:global
 
 # 2. フル版・Lite 版の単体 EXE をビルド（Windows .NET 4.x csc.exe と SDL3 3.4.18 x64 が必要）
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -SdlPath "<SDL3.dll パス>"
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite
+pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite -GlobalLite
 
 # 3. インストーラー・ポータブル ZIP・SHA256SUMS.txt を生成（Inno Setup 6 が必要）
 pwsh -File scripts/package.ps1 -IsccPath "<ISCC.exe パス>" -OutputDirectory dist\out

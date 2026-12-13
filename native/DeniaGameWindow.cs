@@ -15,7 +15,7 @@ static class DeniaGameWindow
 
     static string WindowTitle(string locale)
     {
-        return locale == "en" ? "Lahai-Roi Blocks" : (locale == "jp" || locale == "ja" ? "ラハイロイ・ブロック" : Title);
+        return locale == "tw" ? "拉海洛方塊" : locale == "kr" ? "라하이 로이 블록" : locale == "en" ? "Lahai-Roi Blocks" : (locale == "jp" || locale == "ja" ? "ラハイロイ・ブロック" : Title);
     }
 
     internal static bool Show(string address, string profile, Action prepare, string locale)
@@ -60,7 +60,7 @@ static class DeniaGameWindow
         }
         catch (Exception error)
         {
-            string openErr = locale == "en"
+            string openErr = locale == "tw" ? "無法開啟小遊戲視窗。請檢查 Microsoft Edge WebView2 Runtime。\n" : locale == "kr" ? "미니 게임을 열 수 없습니다. Microsoft Edge WebView2 Runtime을 확인해 주세요.\n" : locale == "en"
                 ? "Could not open the game. Check the Microsoft Edge WebView2 Runtime.\n"
                 : (locale == "jp" || locale == "ja"
                     ? "ミニゲームウィンドウを開けませんでした。Microsoft Edge WebView2 Runtime をご確認ください。\n"
@@ -121,7 +121,7 @@ static class DeniaGameWindow
                 catch (Exception error)
                 {
                     if (form.IsDisposed) return;
-                    string loadErr = locale == "en"
+                    string loadErr = locale == "tw" ? "無法載入本機小遊戲。\n" : locale == "kr" ? "로컬 미니 게임을 불러올 수 없습니다.\n" : locale == "en"
                         ? "Could not load the local game.\n"
                         : (locale == "jp" || locale == "ja"
                             ? "ローカルミニゲームを読み込めませんでした。\n"

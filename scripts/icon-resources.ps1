@@ -26,11 +26,16 @@ namespace WuwaHelper {
    IntPtr module=LoadLibraryEx(path,IntPtr.Zero,0x22);
    if(module==IntPtr.Zero)throw new System.ComponentModel.Win32Exception();
    try {
-    var names=new List<IntPtr>();EnumNames callback=(m,t,n,p)=>{names.Add(n);return true;};
+    // String resource names are only valid for the duration of the callback.
+    var groups=new List<byte[]>();Exception failure=null;
+    EnumNames callback=(m,t,n,p)=>{
+     try{groups.Add(Read(m,n,14));return true;}
+     catch(Exception error){failure=error;return false;}
+    };
     EnumResourceNames(module,new IntPtr(14),callback,IntPtr.Zero);GC.KeepAlive(callback);
+    if(failure!=null)throw failure;
     var icons=new List<byte[]>();
-    foreach(IntPtr name in names){
-     byte[] group=Read(module,name,14);
+    foreach(byte[] group in groups){
      if(group.Length<6||BitConverter.ToUInt16(group,0)!=0||BitConverter.ToUInt16(group,2)!=1)throw new InvalidDataException("Invalid icon group header");
      int count=BitConverter.ToUInt16(group,4);
      if(count==0||count>256||group.Length<6+count*14)throw new InvalidDataException("Invalid icon group entries");

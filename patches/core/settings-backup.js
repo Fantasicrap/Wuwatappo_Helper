@@ -23,6 +23,7 @@ const BACKUP_EXACT=new Set([
  'wuwatappo-room-positions-v1',
  'wuwatappo-snowfluff-prefs-v1',
  'wuwatappo-default-monitor-v1',
+ 'wuwatappo-save-resources-v1',
  'wuwatappo-locale'
 ]);
 const BACKUP_BG_KEYS=new Set([
@@ -62,13 +63,13 @@ export function importHelperBackup(rawText,storage=localStorage){
  try{parsed=JSON.parse(rawText)}catch{throw Error('无法解析 JSON 配置文件。')}
  if(!parsed||parsed.schema!==BACKUP_SCHEMA||!parsed.entries||typeof parsed.entries!=='object'||Array.isArray(parsed.entries))
   throw Error('不是有效的 Wuwatappo Helper 备份文件。');
- let imported=0,skipped=0;
+ let imported=0,skipped=0,locale;
  for(const [key,value] of Object.entries(parsed.entries)){
   if(!isAllowedBackupKey(key,true)||typeof value!=='string'){skipped++;continue}
   if(BACKUP_BG_KEYS.has(key)&&!/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(value)){skipped++;continue}
-  try{storage.setItem(key,value);imported++}catch{skipped++}
+  try{storage.setItem(key,value);imported++;if(key==='wuwatappo-locale')locale=value}catch{skipped++}
  }
- return {imported,skipped};
+ return {imported,skipped,locale};
 }
 
 export function mountSettingsBackup(root){
@@ -97,6 +98,13 @@ export function mountSettingsBackup(root){
   try{
    const text=await file.text();
    const result=importHelperBackup(text,localStorage);
+   // The full host restores its saved locale before WebView storage at startup.
+   // Sync an imported locale through the same path as a manual selection.
+   const {locale}=result;
+   if(locale&&globalThis.__wtLaunchLanguage){
+    const language=locale==='ja'?'jp':locale==='ko'?'kr':locale==='zh-TW'?'tw':locale;
+    if(['zh','tw','en','jp','kr'].includes(language))await globalThis.__wtLaunchLanguage.select(language);
+   }
    window.dispatchEvent(new StorageEvent('storage',{key:null}));
    status.textContent='已导入 '+result.imported+' 项配置，重开面板或重启后完全生效。';
   }catch(error){status.textContent=error.message||'导入配置失败。'}

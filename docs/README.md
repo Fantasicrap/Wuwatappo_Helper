@@ -2,11 +2,15 @@
 
 欢迎查阅 **Wuwatappo_Helper** 文档库。这里按「普通玩家使用手册」与「开发者架构/工程参考」分为两大板块，方便按需查阅。
 
-> 🌐 多语言 README：[简体中文](../README.md) · [日本語](i18n/README.ja.md) · [English](i18n/README.en.md)
+> 🌐 [简体中文](../README.md) · [繁體中文](i18n/README.zh-TW.md) · [日本語](i18n/README.ja.md) · [한국어](i18n/README.ko.md) · [English](i18n/README.en.md)
+
+Helper v1.0.6.5 正式版提供简体中文、日语和英语。当前源码新增繁体中文和韩语，尚未发布。首次启动或在「设置 → 程序与更新 → 显示语言」中选择，详见[切换显示语言](guides/使用说明.md#切换显示语言)。
 
 ---
 
 ## 📖 玩家使用指南（`docs/guides/`）
+
+[选择 Lite 区服](guides/使用说明.md#选择-lite-区服)时，v1.0.6.5 正式版提供国服 Lite。国际服 Lite 是独立的源码构建，尚未发布。
 
 | 文档 | 内容简介 |
 | :--- | :--- |

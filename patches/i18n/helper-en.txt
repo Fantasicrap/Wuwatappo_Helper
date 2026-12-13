@@ -741,3 +741,7 @@ A/D 或 ←/→ 移动　R 或 ↑ 旋转|A/D or ←/→: Move · R or ↑: Rota
 补丁合成后的 Helper 校验失败。|Reconstructed Helper verification failed.
 前端热更新文件 SHA-256 校验失败。|UI hot-update SHA-256 verification failed.
 前端热更新脚本结构无效。|Invalid UI hot-update script format.
+省资源模式|Resource saver
+桌宠隐藏时暂停装饰动画，显示后自动恢复|Pause decorative animations while the pet is hidden. Resume when visible.
+省资源模式设置保存失败|Could not save Resource saver settings.
+低内存导出（分段保存，画质不变）|Low-memory export (split images, same quality)

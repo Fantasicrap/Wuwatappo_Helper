@@ -47,11 +47,63 @@ const __wtPanelLayout=(()=>{
  };
  // Optional modules add their own settings card without this file naming them.
  const slots={};
+ const powerKey='wuwatappo-save-resources-v1';
+ function saving(){try{return localStorage.getItem(powerKey)==='1'}catch{return false}}
+ function powerSetting(h){
+  const toggle=event=>{
+   const input=event.target;
+   try{localStorage.setItem(powerKey,input.checked?'1':'0')}
+   catch{input.checked=saving();input.parentElement.querySelector('[role=status]').textContent='省资源模式设置保存失败';return}
+   input.parentElement.querySelector('[role=status]').textContent='';
+   window.dispatchEvent(new Event(powerKey));
+  };
+  return dynamic(h,'label',{class:'setting-item'},[
+   h('span',{class:'setting-label'},[
+    h('span',{class:'setting-title'},'省资源模式'),
+    h('span',{class:'setting-sub'},'桌宠隐藏时暂停装饰动画，显示后自动恢复')
+   ]),
+   dynamic(h,'input',{type:'checkbox','aria-label':'省资源模式',checked:saving(),onChange:toggle}),
+   h('span',{role:'status'})
+  ]);
+ }
+ // Tauri hides the dock via Vue v-show. The WebView itself can stay visible.
+ function watchPower(root,update){
+  if(window.__TAURI_INTERNALS__?.metadata?.currentWindow?.label!=='main')return;
+  let dock,observer,stop,paused=false;
+  function refresh(){
+   const next=!!dock&&(document.hidden||dock.style.display==='none'||dock.hidden);
+   if(next!==paused){paused=next;update(paused)}
+  }
+  function attach(node){
+   observer?.disconnect();dock=node;
+   if(dock)observer.observe(dock,{attributes:true,attributeFilter:['style','hidden']});
+   refresh();
+  }
+  function load(){
+   stop?.();stop=null;
+   document.removeEventListener('visibilitychange',refresh);
+   if(!saving()){attach(null);return}
+   observer??=new MutationObserver(refresh);
+   document.addEventListener('visibilitychange',refresh);
+   stop=watch(()=>root()?.closest('.pet-dock'),attach,{immediate:true,flush:'post'});
+  }
+  function storage(e){if(!e.key||e.key===powerKey)load()}
+  window.addEventListener('storage',storage);
+  window.addEventListener(powerKey,load);
+  load();
+  return ()=>{
+   stop?.();observer?.disconnect();
+   document.removeEventListener('visibilitychange',refresh);
+   window.removeEventListener('storage',storage);
+   window.removeEventListener(powerKey,load);
+  };
+ }
  function extend(id,title,description,render){sections[id]=[title,description];slots[id]=render}
  function group(h,id,children,slotContent){
   styles();
   const [title,description]=sections[id];
   const primary=id==='basic';
+  if(id==='desktop'&&typeof __wtPetFun!=='undefined')children=[...children,powerSetting(h)];
   if(slots[id])children=[...children,slots[id](h,slotContent)];
   const heading=h(primary?'h2':'span',{class:'wt-ui-card-title'},title);
   const label=h('div',null,[heading,h('p',{class:'wt-ui-card-description'},description)]);
@@ -91,6 +143,6 @@ const __wtPanelLayout=(()=>{
    }
   });
  }
- return{styles,group,button,basic,room,monitor,extend};
+ return{styles,group,button,basic,room,monitor,extend,watchPower};
 })();
 export {__wtPanelLayout};

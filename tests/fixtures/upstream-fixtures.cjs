@@ -1,7 +1,15 @@
 const target = process.env.WUWA_TEST_TARGET || require('../../package.json').releaseVersion;
-const v105 = target.startsWith('1.0.5.');
+const v106 = target.startsWith('1.0.6.');
+const v105 = v106 || target.startsWith('1.0.5.');
 const v104 = v105 || target.startsWith('1.0.4.');
-const assets = new Map(v105 ? [
+const assets = new Map(v106 ? [
+  ['index-pp8VWaUF.js', 'index-BIjyJvO4.js'],
+  ['index-CuzHFfJW.js', 'index-xsA2MGQ8.js'],
+  ['index-CiT_jZa7.js', 'index-BCb7EsMS.js'],
+  ['switchDisplayMonitor-B50jXMGD.js', 'switchDisplayMonitor-BrGq9p38.js'],
+  ['index-BEWn23m-.js', 'index-D3U9U4xf.js'],
+  ['index-C3fG-hsi.css', 'index-DgN7tvXV.css']
+] : v105 ? [
   ['index-pp8VWaUF.js', 'index-BGIVWra7.js'],
   ['index-CuzHFfJW.js', 'index-BelNnexT.js'],
   ['index-CiT_jZa7.js', 'index-Gk2CevxF.js'],
@@ -21,7 +29,7 @@ function fixturePath(filename) {
   const file = filename.replace(/\\/g, '/');
   if (!/dist\/(?:migration-1\.0\.3\.4|upstream-1\.0\.3)(?:\/|$)/.test(file)) return filename;
   return file.replace('dist/migration-1.0.3.4', 'dist/migration-' + target)
-    .replace('dist/upstream-1.0.3', v105 ? 'dist/upstream-1.0.5' : 'dist/upstream-1.0.4')
+    .replace('dist/upstream-1.0.3', 'dist/upstream-' + target.split('.').slice(0, 3).join('.'))
     .replace(/[^/]+$/, name => assets.get(name) ?? name);
 }
-module.exports = { fixturePath, target, v104, v105 };
+module.exports = { fixturePath, target, v104, v105, v106 };

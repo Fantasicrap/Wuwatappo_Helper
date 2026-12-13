@@ -13,12 +13,22 @@ const __wtPetFun=(()=>{
   const inputs=new Set(),items=new Set(),controllers=new Map();let position=0;
   const branch=()=>!theme?.phrolovaEnabled||!__wtPhrolovaReaction.isPhrolova(role())?null:cfg.badEnding&&__wtAccessoryThrust.matches(part())?'be':cfg.happyEnding&&__wtHappyEnding.matches(part())?'he':null;
   const active=()=>started&&!disposed&&cfg.master&&(branch()==='be'?[cfg.weapon,cfg.bubble,cfg.tears,cfg.drops].some(Boolean):branch()==='he'&&(cfg.happyAnimation||cfg.happyBubble||cfg.happyTears||cfg.happyFlowers)),eligible=()=>branch()!==null;
-  const effectOptions={root,role,blocked,activity:()=>{activity();syncController()}};
+  let idlePaused=false;
+  const effectOptions={root,role,blocked,paused:()=>idlePaused,activity:()=>{activity();syncController()}};
   const companions=[
    theme?.onMech&&typeof __wtAemeathMech!=='undefined'&&__wtAemeathMech.create({...effectOptions,subscribeTheme:theme.onMech}),
    typeof __wtTheme!=='undefined'&&__wtTheme.createDenia(effectOptions)
   ].filter(Boolean);
   const syncCompanions=()=>companions.forEach(effect=>effect.sync());
+  let stopPower;
+  function start(){
+   if(started||disposed)return;
+   if(typeof __wtPanelLayout!=='undefined')stopPower=__wtPanelLayout.watchPower?.(root,value=>{
+    idlePaused=value;
+    if(started&&!disposed)syncCompanions();
+   });
+   started=true;sync();companions.forEach(effect=>effect.start());
+  }
   const stopRole=companions.length&&typeof watch==='function'?watch(()=>role()?.id,syncCompanions):null;
   const inputActive=()=>active()||companions.some(effect=>effect.inputActive());
   const controllerDemand=()=>started&&!disposed&&(inputActive()||controllerDisplay());
@@ -80,7 +90,7 @@ const __wtPetFun=(()=>{
   function sync(){const before=cfg;cfg=read();cfgState.value=cfg;if(theme?.phrolovaEnabled)createPhrolova();else disposePhrolova();happy?.reset();if(before.bubble!==cfg.bubble||before.tears!==cfg.tears||!cfg.master||!cfg.badEnding)reaction?.reset();if(!cfg.weapon||!cfg.master||!cfg.badEnding)resetMotion();if(!cfg.master||!cfg.drops||branch()!=='be'){for(const item of [...items])remove(item);stopAuto()}else for(const item of items)schedulePickup(item);status();activity();releaseInputs();syncController()}
   const changedStorage=event=>{if(event.key===key||event.key===null)sync()};window.addEventListener('storage',changedStorage);
   const stopTheme=theme?.onPhrolova?.(()=>{if(started&&!disposed)sync()});
-  return{active:inputActive,eligible,branch,input,pointerMoved(){for(const effect of companions)effect.moved?.()},releaseInputs,releasePointerInputs(){releaseInputs('keyboard');releaseInputs('mouse')},controllerFrame,syncController,visual:()=>branch()==='be'&&cfg.dialogue.be.mode==='random'&&reaction?.trigger(),style:()=>active()&&branch()==='he'?happy?.style()??{}:{},sync,get config(){return cfgState.value},start(){started=true;sync();companions.forEach(effect=>effect.start())},appearanceChanged(){reset();if(started){sync();queueMicrotask(syncCompanions)}},accountChanged(){reset();owner=account();if(core)core=__wtOathCore.create({account:owner,random});status();if(started){sync();queueMicrotask(syncCompanions)}},reset,dispose(){disposed=true;stopTheme?.();stopRole?.();companions.forEach(effect=>effect.dispose());reset();controllerEpoch++;clearTimeout(controllerTimer);disposePhrolova();window.removeEventListener('storage',changedStorage)},get count(){return core.count}};
+  return{active:inputActive,eligible,branch,input,pointerMoved(){for(const effect of companions)effect.moved?.()},releaseInputs,releasePointerInputs(){releaseInputs('keyboard');releaseInputs('mouse')},controllerFrame,syncController,visual:()=>branch()==='be'&&cfg.dialogue.be.mode==='random'&&reaction?.trigger(),style:()=>active()&&branch()==='he'?happy?.style()??{}:{},sync,get config(){return cfgState.value},start,appearanceChanged(){reset();if(started){sync();queueMicrotask(syncCompanions)}},accountChanged(){reset();owner=account();if(core)core=__wtOathCore.create({account:owner,random});status();if(started){sync();queueMicrotask(syncCompanions)}},reset,dispose(){disposed=true;stopPower?.();stopTheme?.();stopRole?.();companions.forEach(effect=>effect.dispose());reset();controllerEpoch++;clearTimeout(controllerTimer);disposePhrolova();window.removeEventListener('storage',changedStorage)},get count(){return core.count}};
  }
  function settings(ref,toast){
   const model={config:ref(read()),dialogueDraft:{be:ref({key:'',text:''}),he:ref({key:'',text:''})}};

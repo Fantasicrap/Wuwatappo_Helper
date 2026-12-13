@@ -52,6 +52,6 @@ export async function clearMusicFolder(){
 
 export async function openDeniaBlocks(){
  const lang=document.documentElement.lang;
- const language=lang==='en'?'?lang=en':((lang==='ja'||lang==='jp')?'?lang=ja':'');
+ const language=lang==='zh-TW'?'?lang=tw':lang==='ko'?'?lang=kr':lang==='en'?'?lang=en':((lang==='ja'||lang==='jp')?'?lang=ja':'');
  if(!(await helperThemeAction('/denia-blocks/open'+language)).accepted)throw Error('请先导入达妮娅主题包。');
 }

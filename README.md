@@ -6,7 +6,9 @@
 
 <p>
   <a href="README.md"><img src="https://img.shields.io/badge/🇨🇳_简体中文-当前阅读-2ea44f?style=for-the-badge" alt="简体中文"></a>
+  <a href="docs/i18n/README.zh-TW.md"><img src="https://img.shields.io/badge/繁體中文-切換-555555?style=for-the-badge" alt="繁體中文"></a>
   <a href="docs/i18n/README.ja.md"><img src="https://img.shields.io/badge/🇯🇵_日本語-切り替え-555555?style=for-the-badge" alt="日本語"></a>
+  <a href="docs/i18n/README.ko.md"><img src="https://img.shields.io/badge/한국어-전환-555555?style=for-the-badge" alt="한국어"></a>
   <a href="docs/i18n/README.en.md"><img src="https://img.shields.io/badge/🇺🇸_English-Switch-555555?style=for-the-badge" alt="English"></a>
 </p>
 
@@ -26,6 +28,24 @@
 > [!IMPORTANT]
 > **完全免费开源，仅供娱乐使用，创作者概不负责。**  
 > 本项目为 WuwaTappo 1.0.6 的非官方辅助增强版本，与库洛游戏不存在官方关联；原程序、角色、配件、表情及素材权利归各自权利人所有。若你通过任何渠道付费购得本工具，请立即申请退款。
+
+## 🌐 Helper 显示语言
+
+| 使用版本 | 可选语言 |
+| :--- | :--- |
+| [v1.0.6.5 正式版](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5) | 简体中文、日本語、English |
+| 当前源码构建（尚未发布） | 简体中文、**繁體中文**、日本語、**한국어**、English |
+
+首次启动时选择语言，之后可在「设置 → 程序与更新 → 显示语言」中更改。新增的繁中、韩语适用于国服、国际服和 Lite。官网和 README 的语言可单独切换，不影响桌宠设置。
+
+**Lite 的区服选择**。v1.0.6.5 正式版的 `Wuwatappo_Helper-<版本>-Lite.exe` 仅支持国服。当前源码另可构建国际服 `Wuwatappo_Helper-<版本>-Lite-Global.exe`（尚未发布），通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
+
+## 源码版的两项可选功能
+
+这两项功能均默认关闭，v1.0.6.5 正式版尚未提供。
+
+- **设置 → 桌面与游戏模式 → 省资源模式**。隐藏桌宠时暂停纯装饰动画，计数、联机和自动开箱照常运行。
+- **库存 → 库存分享 → 低内存导出**。把长图分成高度较小的图片保存，保持原有宽度和画质。仅对当前库存页生效。
 
 ---
 
@@ -61,7 +81,7 @@
 
 ---
 
-## 🧩 完整版 vs 轻量版
+## 🧩 完整版 vs 轻量版（v1.0.6.5）
 
 | 版本 | 包含功能 |
 | :--- | :--- |
@@ -103,7 +123,7 @@ Wuwatappo_Helper/
 ├── native/              # Windows .NET 4.x 原生宿主（生命周期、本地 HTTP、SDL3、增量更新、主题托管、排行榜与 Webhook）
 ├── patches/             # WebView2 前端增强模块（按功能域分包）
 │   ├── core/            # 基础辅助、自动开箱、设置分组、更新 UI、按需运行与备份
-│   ├── i18n/            # 简中 / 日语 / 英语三语懒加载运行库与词表
+│   ├── i18n/            # 简中 / 繁中 / 日语 / 韩语 / 英语运行库与按需加载词表
 │   ├── input/           # 键鼠/手柄映射面板、自定义快捷键与输入录制
 │   ├── room/            # 联机房间历史、排布位置记忆与逐人显隐
 │   ├── social/          # 社区排行榜、库存分享长图、图鉴试装与互动动效
@@ -114,7 +134,7 @@ Wuwatappo_Helper/
 ├── installer/           # Inno Setup 6 安装与干净卸载脚本
 ├── tests/               # 单元测试、Playwright 界面测试、宿主/更新/安装包自动化验证与夹具
 ├── docs/                # 分层文档（guides/ 用户指南、dev/ 开发文档、i18n/ 多语 README、archive/ 归档）
-├── site/                # GitHub Pages 项目官网（支持 4 套真实主题实时换肤、三语切换与自动同步 Release）
+├── site/                # GitHub Pages 项目官网（支持 4 套真实主题实时换肤、五语切换与自动同步 Release）
 └── .github/             # Issue / PR 模板与校验发布 / Pages 工作流
 ```
 
@@ -131,15 +151,17 @@ SHA-256: 6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96
 ```
 
 ```powershell
-# 1. 解包官方 1.0.6 资源并生成国服 / 国际服 / Lite 载荷
+# 1. 解包官方 1.0.6 资源并生成完整版和 Lite 的国服、国际服载荷
 node scripts/inspect-upstream.cjs "<WuwaTappo.exe 路径>" dist\upstream-1.0.6
 pnpm run build:v106
 pnpm run build:v106:global
 pnpm run build:v106:lite
+pnpm run build:v106:lite:global
 
 # 2. 编译完整版与 Lite 版单文件 EXE（需 Windows .NET 4.x csc.exe 与 SDL3 3.4.18 x64）
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -SdlPath "<SDL3.dll 路径>"
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite
+pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite -GlobalLite
 
 # 3. 打包安装程序、便携 ZIP 与 SHA256SUMS.txt（需 Inno Setup 6）
 pwsh -File scripts/package.ps1 -IsccPath "<ISCC.exe 路径>" -OutputDirectory dist\out

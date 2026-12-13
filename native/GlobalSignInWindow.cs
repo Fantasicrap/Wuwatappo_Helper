@@ -205,10 +205,11 @@ static class GlobalSignInWindow
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     static void Show(string id, string locale, string profile)
     {
+        bool tw = locale == "tw", kr = locale == "kr";
         bool english = locale == "en";
         bool japanese = locale == "jp" || locale == "ja";
         var workArea = Screen.FromPoint(Cursor.Position).WorkingArea;
-        using (var form = new Form { Text = english ? "Wuwatappo Helper · Global sign-in" : (japanese ? "Wuwatappo Helper · グローバル版ログイン" : "Wuwatappo Helper · 国际服登录"),
+        using (var form = new Form { Text = tw ? "Wuwatappo Helper · 國際服登入" : kr ? "Wuwatappo Helper · 글로벌 서버 로그인" : english ? "Wuwatappo Helper · Global sign-in" : (japanese ? "Wuwatappo Helper · グローバル版ログイン" : "Wuwatappo Helper · 国际服登录"),
             Width = 660, Height = 735, Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
             AutoScaleMode = AutoScaleMode.Dpi, StartPosition = FormStartPosition.Manual, Location = workArea.Location })
         using (var timeout = new System.Windows.Forms.Timer { Interval = 600000 })
@@ -217,8 +218,8 @@ static class GlobalSignInWindow
             var footer = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true,
                 FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(10, 3, 10, 3),
                 BackColor = Color.FromArgb(247, 241, 231) };
-            var help = new Button { Text = english ? "Sign-in help" : (japanese ? "ログインヘルプ" : "登录帮助"), AutoSize = true };
-            var retry = new Button { Text = english ? "Reload page" : (japanese ? "再読み込み" : "重新加载"), AutoSize = true, Visible = false };
+            var help = new Button { Text = tw ? "登入說明" : kr ? "로그인 도움말" : english ? "Sign-in help" : (japanese ? "ログインヘルプ" : "登录帮助"), AutoSize = true };
+            var retry = new Button { Text = tw ? "重新載入" : kr ? "새로고침" : english ? "Reload page" : (japanese ? "再読み込み" : "重新加载"), AutoSize = true, Visible = false };
             foreach (var button in new[] { help, retry })
             {
                 button.Font = SystemFonts.MessageBoxFont;
@@ -233,13 +234,17 @@ static class GlobalSignInWindow
             form.Controls.Add(view);
             form.Controls.Add(footer);
             form.Load += (sender, args) => FitWindow(form, workArea, workArea);
-            string googleNotice = english
+            string googleNotice = tw ? "如果 Google 拒絕在這個視窗登入，請使用已綁定庫洛帳號的電子信箱登入 Helper，或在官方國際服用戶端透過預設瀏覽器登入。"
+                : kr ? "Google에서 이 창의 로그인을 거부하면 KURO 계정에 연결된 이메일을 사용하거나 공식 글로벌 클라이언트에서 기본 브라우저로 로그인해 주세요."
+                : english
                 ? "If Google rejects sign-in in this window, use an email linked to your KURO account in Helper, or sign in through the official Global client in your default browser."
                 : (japanese
                     ? "このウィンドウ内で Google ログインが拒否される場合は、KURO アカウントに連携済みのメールアドレスでログインするか、公式グローバル版クライアント経由で既定のブラウザからログインしてください。"
                     : "如果 Google 拒绝在当前窗口登录，可以用已绑定库洛账号的邮箱登录 Helper，也可以在官方国际服客户端里通过默认浏览器登录。");
             help.Click += (sender, args) => MessageBox.Show(form,
-                (english
+                (tw ? "若庫洛頁面顯示 20003，請確認網路能連上庫洛登入服務，再按「重新登入」。\n\n"
+                    : kr ? "KURO 페이지에 20003이 표시되면 네트워크 연결을 확인하고 다시 로그인해 주세요.\n\n"
+                    : english
                     ? "If KURO shows 20003, make sure your network can reach KURO's login service, then click Sign in again.\n\n"
                     : (japanese
                         ? "KURO ページに 20003 が表示された場合は、ネットワークが KURO ログインサービスへ接続可能か確認し、再度ログインをお試しください。\n\n"
@@ -297,7 +302,7 @@ static class GlobalSignInWindow
                     };
                     core.NavigationCompleted += (source, args) =>
                         retry.Visible = !args.IsSuccess && args.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled;
-                    string lang = english ? "en" : (japanese ? "ja" : "zh-Hans");
+                    string lang = tw ? "zh-Hant" : kr ? "ko" : english ? "en" : (japanese ? "ja" : "zh-Hans");
                     string loginUrl = "https://" + LoginHost + "/login/?state=" + id + "&scheme=wuwa-buddy&lang=" + lang;
                     retry.Click += (source, args) => core.Navigate(loginUrl);
                     core.Navigate(loginUrl);

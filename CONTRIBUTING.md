@@ -1,6 +1,6 @@
 # 参与贡献与本地构建指南（Contributing）
 
-感谢你对 **Wuwatappo_Helper** 的关注！无论是修复 Bug、优化性能、完善日语/英语翻译还是补充文档，都非常欢迎提交 Issue 或 Pull Request。
+感谢你对 **Wuwatappo_Helper** 的关注！无论是修复 Bug、优化性能、完善繁中、韩语、日语和英语翻译，还是补充文档，都非常欢迎提交 Issue 或 Pull Request。
 
 在动手修改之前，建议先花 2 分钟阅读 [技术架构总览](ARCHITECTURE.md) 与 [界面与工程设计约定](docs/dev/设计约定.md)。
 
@@ -29,18 +29,22 @@
 
 ## 3. 从官方原件完整构建
 
+**Lite 的区服选择**。v1.0.6.5 正式版的 `Wuwatappo_Helper-<版本>-Lite.exe` 仅支持国服。当前源码另可构建国际服 `Wuwatappo_Helper-<版本>-Lite-Global.exe`（尚未发布），通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
+
 ```powershell
 # 0. 解包官方 1.0.6 前端资源到 dist/upstream-1.0.6（首次执行一次即可）
 node scripts/inspect-upstream.cjs "<WuwaTappo.exe 路径>" dist\upstream-1.0.6
 
-# 1. 生成国服 / 国际服 / Lite 前端注入载荷（会校验语法与 Brotli 体积预算）
+# 1. 分别生成完整版和 Lite 的国服、国际服前端载荷（会校验语法与 Brotli 体积预算）
 pnpm run build:v106
 pnpm run build:v106:global
 pnpm run build:v106:lite
+pnpm run build:v106:lite:global
 
-# 2. 编译完整版与轻量版 C# 单文件宿主 EXE
+# 2. 依次编译完整版、国服 Lite、国际服 Lite 三个单文件宿主
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -SdlPath "<SDL3.dll 路径>"
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite
+pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite -GlobalLite
 
 # 3. （可选）生成二进制增量补丁 (.wtdelta) 与免重启前端热更新包 (-hotui-)
 node scripts/build-helper-patch.cjs "<旧版.exe>" "dist\out\Wuwatappo_Helper-<新版>.exe" "dist\out\Wuwatappo_Helper-<新版>-from-<旧版>.wtdelta"
@@ -77,5 +81,5 @@ pwsh -File tests/test-icon.ps1 -DistributionDirectory dist\out -IncludeInstaller
 ## 5. 开发与 PR 建议
 
 1. **优先把新面板 UI 放在宿主 `/ui.js`**：官方 `panel` 和 `settings` 资源块的 Brotli 压缩余量非常紧俏；新增设置卡片或独立功能面板建议接入 `scripts/build-controller-host.ps1` 与 `scripts/build-helper-hotui.cjs` 托管的模块清单。
-2. **同步维护三语词表**：若新增中文界面文案，请同步补充 [helper-en.txt](patches/i18n/helper-en.txt) 与 [helper-jp.txt](patches/i18n/helper-jp.txt)，保持三语条目一一对应。
+2. **同步维护五种语言**。新增简中界面文案时，请同步更新[繁中](patches/i18n/helper-tw.txt)、[韩语](patches/i18n/helper-kr.txt)、[日语](patches/i18n/helper-jp.txt)和[英语](patches/i18n/helper-en.txt)词表，保持原文键与占位符一致。涉及首启或设置时，请检查五种语言都能选中、保存和再次切换。
 3. **小步提交、清晰说明**：PR 请按模板说明改动动机、涉及模块以及你实际跑过的测试项。

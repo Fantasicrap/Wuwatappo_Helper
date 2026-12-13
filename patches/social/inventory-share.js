@@ -12,6 +12,8 @@ const __wtInventoryShare=(()=>{
   ];
   const collator=new Intl.Collator('zh-Hans-CN-u-co-pinyin',{numeric:true,sensitivity:'base'});
   const width=1000,pad=30,gap=14,columns=5,cell=(width-pad*2-gap*4)/5,rowHeight=206,maxHeight=32000;
+  // Limit each drawing surface to 15.625 MiB of RGBA pixels without resizing the artwork.
+  const compactHeight=4096;
   function translated(prefix,value,fallback){
     const key=prefix+value;
     try{const name=dictLookup(prefix==='select_role_'?'character':'series',String(value));if(name)return name}catch{}
@@ -174,15 +176,22 @@ const __wtInventoryShare=(()=>{
       return {blob,failed,width,height:page.height};
     }finally{canvas.width=1;canvas.height=1}
   }
-  function preview(doc,cancel){
+  function preview(doc,cancel,compact=false){
     const root=doc.createElement('div');
     root.style.cssText='position:fixed;inset:12px;z-index:2147483647;background:var(--wt-ui-field,#fff3dd);border:2px solid var(--wt-ui-border,#e7b77c);border-radius:16px;display:flex;flex-direction:column;padding:16px;gap:12px;color:var(--wt-ui-text,#8e5e43);font:16px "Microsoft YaHei",sans-serif;box-shadow:0 8px 32px #0003;';
     const bar=doc.createElement('div'),status=doc.createElement('span'),close=doc.createElement('button'),list=doc.createElement('div');
     bar.style.cssText='display:flex;align-items:center;gap:10px;flex:none';status.style.flex='1';list.style.cssText='overflow:auto;flex:1;min-height:0;';
     const urls=[];let busy=true;
+    const observer=compact&&typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(!target.isConnected)continue;
+        if(isIntersecting)target.src=target.dataset.src;
+        else target.removeAttribute('src');
+      }
+    },{root:list,rootMargin:'100px 0px'}):null;
     const button=(label,action)=>{const b=doc.createElement('button');b.textContent=label;b.style.cssText='position:static;background:var(--wt-ui-accent-fill,#fed291);color:var(--wt-ui-text,#8e5e43);border:1px solid var(--wt-ui-border,#e7b77c);border-radius:12px;padding:7px 14px;cursor:pointer;font:inherit;';b.onclick=action;return b};
     close.textContent='取消';close.style.cssText='position:static;cursor:pointer;padding:7px 14px;font:inherit;background:var(--wt-ui-surface,#fffaf1);color:var(--wt-ui-text,#8e5e43);border:1px solid var(--wt-ui-border,#e7b77c);border-radius:12px;';
-    close.onclick=()=>{if(busy)cancel();root.remove();urls.forEach(url=>URL.revokeObjectURL(url))};
+    close.onclick=()=>{if(busy)cancel();observer?.disconnect();root.remove();urls.forEach(url=>URL.revokeObjectURL(url))};
     root.addEventListener('mousedown',event=>event.stopPropagation());root.addEventListener('click',event=>event.stopPropagation());
     bar.append(status,close);root.append(bar,list);doc.body.append(root);
     return {
@@ -196,12 +205,19 @@ const __wtInventoryShare=(()=>{
           try{if(!navigator.clipboard?.write||typeof ClipboardItem==='undefined')throw Error();await navigator.clipboard.write([new ClipboardItem({'image/png':result.blob})]);status.textContent='已复制，可以粘贴分享'}
           catch{status.textContent='复制未成功，请使用“保存 PNG”'}
         }));
-        img.src=url;img.alt=name;img.style.cssText='display:block;width:100%;height:auto;border-radius:10px;';list.append(tools,img);
+        img.alt=name;img.style.cssText='display:block;width:100%;height:auto;border-radius:10px;';
+        if(compact){
+          img.style.aspectRatio=result.width+' / '+result.height;
+          img.decoding='async';
+          if(observer){img.dataset.src=url;observer.observe(img)}
+          else{img.loading='lazy';img.src=url}
+        }else img.src=url;
+        list.append(tools,img);
       }
     };
   }
   function create(ref,get,notify){
-    const busy=ref(false),label=ref('分享库存长图');
+    const busy=ref(false),label=ref('分享库存长图'),lowMemory=ref(false);
     async function run(){
       if(busy.value)return;
       const snapshot=get();
@@ -215,11 +231,12 @@ const __wtInventoryShare=(()=>{
       };
       const groups=owned(snapshot.items),total=groups.reduce((sum,group)=>sum+group.items.length,0);
       if(!total){notify('当前没有可分享的库存');return}
-      busy.value=true;const controller=new AbortController(),ui=preview(document,()=>controller.abort());let bg;
+      const compact=lowMemory.value;
+      busy.value=true;const controller=new AbortController(),ui=preview(document,()=>controller.abort(),compact);let bg;
       try{
         label.value='正在生成…';ui.status('正在读取 WuwaTappo 背景…');bg=await background(document,controller.signal);
         checkAccount();
-        const stats=composition(groups),pages=layout(groups,maxHeight),date=new Date(),timestamp=date.toLocaleString(),stamp=date.toISOString().replace(/[:.]/g,'-');let done=0,failed=0;
+        const stats=composition(groups),pages=layout(groups,compact?compactHeight:maxHeight),date=new Date(),timestamp=date.toLocaleString(),stamp=date.toISOString().replace(/[:.]/g,'-');let done=0,failed=0;
         for(let index=0;index<pages.length;index++){
           if(controller.signal.aborted)throw Error('已取消生成');
           const result=await draw(pages[index],groups,{document,composition:stats,background:bg,signal:controller.signal,loadImage:url=>image(url,controller.signal),resolveUrl:item=>resolveBagAppearanceImageUrl(snapshot.host,item),timestamp,pageLabel:(index+1)+' / '+pages.length,progress(){done++;ui.status('正在生成 '+done+' / '+total)}});
@@ -231,7 +248,7 @@ const __wtInventoryShare=(()=>{
       }catch(error){ui.status('生成失败：'+String(error?.message||error))}
       finally{bg?.pattern?.close?.();Object.values(bg?.frames??{}).forEach(bitmap=>bitmap.close?.());busy.value=false;label.value='分享库存长图';ui.finish()}
     }
-    return {busy,label,run};
+    return {busy,label,lowMemory,run};
   }
   function render(h,model){
     __wtPanelLayout.styles();
@@ -240,12 +257,16 @@ const __wtInventoryShare=(()=>{
         h('div',null,[h('h3',{class:'wt-ui-card-title'},'库存分享'),h('p',null,'按角色、配件和表情分组生成长图。')]),
         __wtPanelLayout.button(h,model.label.value,event=>{event.stopPropagation();model.run()},
           {class:'wt-ui-button wt-ui-button--primary',disabled:model.busy.value,onMousedown:event=>event.stopPropagation()})
+      ]),
+      h('label',{style:'display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:12px;cursor:pointer',onMousedown:event=>event.stopPropagation(),onClick:event=>event.stopPropagation()},[
+        h('input',{type:'checkbox',checked:model.lowMemory.value,disabled:model.busy.value,onChange:event=>{model.lowMemory.value=event.target.checked}}),
+        h('span',null,'低内存导出（分段保存，画质不变）')
       ])
     ],512);
     node.patchFlag=-2;
     return node;
   }
-  return {image,preview,owned,layout,positions,composition,draw,create,render,compare,roleName,seriesName,caption,rarityFiles,width,columns,maxHeight};
+  return {image,preview,owned,layout,positions,composition,draw,create,render,compare,roleName,seriesName,caption,rarityFiles,width,columns,maxHeight,compactHeight};
 })();
 async function __wtNormalPanel(panel){
   await panel.setAlwaysOnTop(false);

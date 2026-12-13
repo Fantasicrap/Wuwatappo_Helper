@@ -3,9 +3,11 @@ const __wtLocale = (() => {
  const endpoint = __WT_LOCALE_ENDPOINT__;
  const parseTable = raw => new Map(String(raw || '').split('\n').filter(Boolean).map(row => {
   const divider = row.indexOf('|');
-  return divider > 0 ? [row.slice(0, divider), row.slice(divider + 1)] : ['', ''];
+  return divider > 0 ? [row.slice(0, divider).trim(), row.slice(divider + 1).trim()] : ['', ''];
  }).filter(([k]) => k));
  const rawByLocale = {
+  tw: __WT_LOCALE_MESSAGES_TW__,
+  kr: __WT_LOCALE_MESSAGES_KR__,
   en: __WT_LOCALE_MESSAGES__,
   jp: __WT_LOCALE_MESSAGES_JP__
  };
@@ -99,6 +101,176 @@ const __wtLocale = (() => {
    [/^拉取背包失败\(HTTP (\d+)\)$/, (_, code) => 'Failed to fetch bag (HTTP ' + code + ')'],
    [/^拉取背包异常[：:]\s*(.*)$/, (_, msg) => 'Bag fetch error: ' + msg]
   ],
+  tw: [
+   [/^缚誓之核 (\d+\/5)(?: · (.*))?$/, (_, count, status) => '縛誓之核 ' + count + (status ? ' · ' + translate(status, 'tw') : '')],
+   [/^自动 (\d+)s$/, (_, seconds) => '自動 ' + seconds + ' 秒'],
+   [/^未识别稀有度 (\d+) 件，未计入饼图$/, (_, n) => '有 ' + n + ' 件未識別稀有度，未計入圓餅圖'],
+   [/^有 (\d+) 个素材未加载，请重试$/, (_, n) => '有 ' + n + ' 個素材未載入，請重試'],
+   [/^暂无已拥有的(.+)$/, (_, name) => '尚未擁有' + translate(name, 'tw')],
+   [/^(.+)（续）$/, (_, name) => translate(name, 'tw') + '（續）'],
+   [/^(吹泡泡|泡泡) · (\d+)\s*\/\s*(\d+)$/, (_, action, n, total) => (action === '吹泡泡' ? '吹泡泡' : '泡泡') + ' · ' + n + ' / ' + total],
+   [/^最高 (\d+) 分$/, (_, score) => '最高 ' + score + ' 分'],
+   [/^已导入(.+)主题包。$/, (_, name) => '已匯入' + translate(name, 'tw') + '主題包。'],
+   [/^已卸载(.+)主题包。$/, (_, name) => '已移除' + translate(name, 'tw') + '主題包。'],
+   [/^仅用于(.+)主题。图片保存在本机。$/, (_, name) => '僅用於' + translate(name, 'tw') + '主題。圖片儲存在本機。'],
+   [/^已载入 (\d+) 首本地音乐$/, (_, n) => '已載入 ' + n + ' 首本機音樂'],
+   [/^正在加入房间 (.+)$/, (_, room) => '正在加入房間 ' + room],
+   [/^已进入房间 (.+)$/, (_, room) => '已進入房間 ' + room],
+   [/^已复制房间号 (.+)$/, (_, room) => '已複製房間號碼 ' + room],
+   [/^显示器 (\d+)(（主屏）)?$/, (_, monitor, primary) => '顯示器 ' + monitor + (primary ? '（主螢幕）' : '')],
+   [/^录制中 (\d+) 条$/, (_, n) => '錄製中 ' + n + ' 筆'],
+   [/^● 录制中 (\d+) 条$/, (_, n) => '● 錄製中 ' + n + ' 筆'],
+   [/^已结束 · (\d+) 条 · (\d+) APM，可导出$/, (_, n, apm) => '已結束 · ' + n + ' 筆 · ' + apm + ' APM，可匯出'],
+   [/^已结束 · (\d+) 条，可导出$/, (_, n) => '已結束 · ' + n + ' 筆，可匯出'],
+   [/^已更新槽位为 (.+)$/, (_, name) => '已將欄位更新為 ' + translate(name, 'tw')],
+   [/^已导出 (\d+) 项本地配置。$/, (_, n) => '已匯出 ' + n + ' 項本機設定。'],
+   [/^已导入 (\d+) 项配置，重开面板或重启后完全生效。$/, (_, n) => '已匯入 ' + n + ' 項設定，重新開啟面板或重新啟動後才會全部生效。'],
+   [/^未录制 · (.+)$/, (_, k) => '未錄製 · ' + translate(k, 'tw')],
+   [/^条目达上限，已结束 · (.+)$/, (_, count) => '已達筆數上限，錄製結束 · ' + count],
+   [/^发送表情 · 槽位 (\d+)$/, (_, slot) => '傳送表情 · 欄位 ' + slot],
+   [/^导出 (.+)$/, (_, type) => '匯出 ' + type],
+   [/^设备 (.+)$/, (_, name) => '裝置 ' + name],
+   [/^按下：(.+)$/, (_, keys) => '按下：' + keys],
+   [/^轴：(.+)$/, (_, axes) => '軸：' + axes],
+   [/^目标 (.+)$/, (_, target) => '目標 ' + target],
+   [/^(.+) · 标准控件 B(\d+)$/, (_, name, number) => name + ' · 標準按鈕 B' + number],
+   [/^图鉴试装失败[：:]\s*(.*)$/, (_, reason) => '圖鑑試裝失敗：' + translate(reason, 'tw')],
+   [/^名称未加载 #(\d+)$/, (_, id) => '名稱未載入 #' + id],
+   [/^已生成，有 (\d+) 个素材加载失败；关闭后重试可补全$/, (_, n) => '已產生圖片，' + n + ' 個素材載入失敗，請關閉後重試'],
+   [/^已生成 (\d+) 张长图（库存较多，已分段）$/, (_, n) => '已產生 ' + n + ' 張長圖（庫存較多，已分段）'],
+   [/^(.+) · 官方试听$/, (_, track) => translate(track, 'tw') + ' · 官方試聽'],
+   [/^曲目：(.+)$/, (_, track) => '曲目：' + translate(track, 'tw')],
+   [/^Helper v([\d.]+) 已下载并校验。$/, (_, version) => 'Helper v' + version + ' 已下載並驗證。'],
+   [/^Helper v([\d.]+) 已通过增量补丁（([^）]+)）完成校验。$/, (_, version, sz) => 'Helper v' + version + ' 已透過增量修補程式（' + sz + '）完成驗證。'],
+   [/^已免重启热更新至 v([\d.]+)（([^）]+)），界面已立即生效。$/, (_, version, sz) => '已更新至 v' + version + '（' + sz + '），介面已立即套用，不必重新啟動。'],
+   [/^正在尝试通过 GH-Proxy 下载 Helper v([\d.]+)…$/, (_, version) => '正在嘗試透過 GH-Proxy 下載 Helper v' + version + '…'],
+   [/^正在从 GitHub 下载 Helper v([\d.]+)…$/, (_, version) => '正在從 GitHub 下載 Helper v' + version + '…'],
+   [/^正在通过 GH-Proxy 下载增量补丁（([^）]+)）…$/, (_, sz) => '正在透過 GH-Proxy 下載增量修補程式（' + sz + '）…'],
+   [/^加速补丁下载未完成，正在从 GitHub 重试（([^）]+)）…$/, (_, sz) => '加速下載未完成，正在從 GitHub 重試（' + sz + '）…'],
+   [/^正在从 GitHub 下载增量补丁（([^）]+)）…$/, (_, sz) => '正在從 GitHub 下載增量修補程式（' + sz + '）…'],
+   [/^正在应用增量补丁并校验 Helper v([\d.]+)…$/, (_, version) => '正在套用增量修補程式並驗證 Helper v' + version + '…'],
+   [/^正在通过 GH-Proxy 下载前端热更新（([^）]+)）…$/, (_, sz) => '正在透過 GH-Proxy 下載介面熱更新（' + sz + '）…'],
+   [/^加速热更新未完成，正在从 GitHub 重试（([^）]+)）…$/, (_, sz) => '熱更新下載未完成，正在從 GitHub 重試（' + sz + '）…'],
+   [/^正在从 GitHub 下载前端热更新（([^）]+)）…$/, (_, sz) => '正在從 GitHub 下載介面熱更新（' + sz + '）…'],
+   [/^GitHub 暂无适配官方 ([\d.]+) 的 Helper，可继续使用当前版本。$/, (_, version) => 'GitHub 尚無支援官方 ' + version + ' 的 Helper，可繼續使用目前版本。'],
+   [/^还需 (\d+) 秒$/, (_, seconds) => '還需 ' + seconds + ' 秒'],
+   [/^正在生成 (\d+)\s*\/\s*(\d+)$/, (_, done, total) => '正在產生 ' + done + ' / ' + total],
+   [/^已发送(\d+)s$/, (_, seconds) => '已傳送 ' + seconds + ' 秒'],
+   [/^发送过于频繁，请等待(\d+)分(\d+)秒后再试$/, (_, minutes, seconds) => '傳送過於頻繁，請等候 ' + minutes + ' 分 ' + seconds + ' 秒後再試'],
+   [/^生成失败[：:]\s*(.*)$/, (_, reason) => '產生失敗：' + translate(reason, 'tw')],
+   [/^赛季 (.+)$/, (_, season) => '賽季 ' + season],
+   [/^共 (\d+) 人上榜$/, (_, n) => '共 ' + n + ' 人上榜'],
+   [/^第 (\d+) 名$/, (_, n) => '第 ' + n + ' 名'],
+   [/^欧气指数 ([\d.]+)$/, (_, v) => '歐氣指數 ' + v],
+   [/^欧气分 ([\d.]+)$/, (_, v) => '歐氣分 ' + v],
+   [/^均权 ([\d.]+)$/, (_, v) => '均權 ' + v],
+   [/^收集 ([\d.]+)%$/, (_, v) => '收集 ' + v + '%'],
+   [/^收集度 ([\d.]+)%$/, (_, v) => '收集度 ' + v + '%'],
+   [/^本地图鉴 (\d+) 件$/, (_, n) => '本機圖鑑 ' + n + ' 件'],
+   [/^本月开箱 (\d+) 次$/, (_, n) => '本月開箱 ' + n + ' 次'],
+   [/^(\d+)\s*箱$/, (_, n) => n + ' 箱'],
+   [/^([\d.]+)分$/, (_, v) => v + ' 分'],
+   [/^(\d+)\s*件$/, (_, n) => n + ' 件'],
+   [/^金 (\d+) \/ 紫 (\d+) \/ 蓝 (\d+) \/ 绿 (\d+)$/, (_, e, r, u, c) => '金 ' + e + ' / 紫 ' + r + ' / 藍 ' + u + ' / 綠 ' + c],
+   [/^金 (\d+) · 紫 (\d+) · 蓝 (\d+) · 绿 (\d+)$/, (_, e, r, u, c) => '金 ' + e + ' · 紫 ' + r + ' · 藍 ' + u + ' · 綠 ' + c],
+   [/^已保存：(.+)（输入新链接可覆盖）$/, (_, u) => '已儲存：' + u + '（輸入新連結可覆寫）'],
+   [/^已保存推送地址 \((.+)\)$/, (_, t) => '已儲存推播網址 (' + t + ')'],
+   [/^已发送启动推送 \((.+)\)$/, (_, t) => '已傳送啟動推播 (' + t + ')'],
+   [/^已发送退出推送 \((.+)\)$/, (_, t) => '已傳送結束推播 (' + t + ')'],
+   [/^已推送开箱记录 \((.+)\)$/, (_, t) => '已推播開箱紀錄 (' + t + ')'],
+   [/^测试推送成功 \((.+)\)$/, (_, t) => '測試推播成功 (' + t + ')'],
+   [/^推送失败（HTTP (\d+)）$/, (_, code) => '推播失敗（HTTP ' + code + '）'],
+   [/^推送不可达[：:]\s*(.*)$/, (_, msg) => '無法連線至推播服務：' + msg],
+   [/^加载失败[：:]\s*(.*)$/, (_, msg) => '載入失敗：' + msg],
+   [/^同步成功（图鉴：(.+)）$/, (_, msg) => '同步成功（圖鑑：' + translate(msg, 'tw') + '）'],
+   [/^拉取背包失败\(HTTP (\d+)\)$/, (_, code) => '取得背包失敗（HTTP ' + code + '）'],
+   [/^拉取背包异常[：:]\s*(.*)$/, (_, msg) => '取得背包時發生錯誤：' + msg]
+  ],
+  kr: [
+   [/^缚誓之核 (\d+\/5)(?: · (.*))?$/, (_, count, status) => '서약의 핵 ' + count + (status ? ' · ' + translate(status, 'kr') : '')],
+   [/^自动 (\d+)s$/, (_, seconds) => '자동 ' + seconds + '초'],
+   [/^未识别稀有度 (\d+) 件，未计入饼图$/, (_, n) => '희귀도를 알 수 없는 아이템 ' + n + '개를 차트에서 제외했습니다.'],
+   [/^有 (\d+) 个素材未加载，请重试$/, (_, n) => '소재 ' + n + '개를 불러오지 못했습니다. 다시 시도해 주세요.'],
+   [/^暂无已拥有的(.+)$/, (_, name) => '보유한 ' + translate(name, 'kr') + ' 없음'],
+   [/^(.+)（续）$/, (_, name) => translate(name, 'kr') + ' (계속)'],
+   [/^(吹泡泡|泡泡) · (\d+)\s*\/\s*(\d+)$/, (_, action, n, total) => (action === '吹泡泡' ? '비눗방울 불기' : '비눗방울') + ' · ' + n + ' / ' + total],
+   [/^最高 (\d+) 分$/, (_, score) => '최고 ' + score + '점'],
+   [/^已导入(.+)主题包。$/, (_, name) => translate(name, 'kr') + ' 테마 팩을 가져왔습니다.'],
+   [/^已卸载(.+)主题包。$/, (_, name) => translate(name, 'kr') + ' 테마 팩을 제거했습니다.'],
+   [/^仅用于(.+)主题。图片保存在本机。$/, (_, name) => translate(name, 'kr') + ' 테마에만 적용됩니다. 이미지는 이 기기에 저장됩니다.'],
+   [/^已载入 (\d+) 首本地音乐$/, (_, n) => '로컬 음악 ' + n + '곡을 불러왔습니다.'],
+   [/^正在加入房间 (.+)$/, (_, room) => '방 ' + room + ' 입장 중'],
+   [/^已进入房间 (.+)$/, (_, room) => '방 ' + room + '에 입장했습니다.'],
+   [/^已复制房间号 (.+)$/, (_, room) => '방 번호 ' + room + ' 복사 완료'],
+   [/^显示器 (\d+)(（主屏）)?$/, (_, monitor, primary) => '모니터 ' + monitor + (primary ? ' (주 모니터)' : '')],
+   [/^录制中 (\d+) 条$/, (_, n) => '기록 중 · ' + n + '건'],
+   [/^● 录制中 (\d+) 条$/, (_, n) => '● 기록 중 · ' + n + '건'],
+   [/^已结束 · (\d+) 条 · (\d+) APM，可导出$/, (_, n, apm) => '종료 · ' + n + '건 · ' + apm + ' APM · 내보내기 가능'],
+   [/^已结束 · (\d+) 条，可导出$/, (_, n) => '종료 · ' + n + '건 · 내보내기 가능'],
+   [/^已更新槽位为 (.+)$/, (_, name) => '슬롯 변경 완료 · ' + translate(name, 'kr')],
+   [/^已导出 (\d+) 项本地配置。$/, (_, n) => '로컬 설정 ' + n + '개를 내보냈습니다.'],
+   [/^已导入 (\d+) 项配置，重开面板或重启后完全生效。$/, (_, n) => '설정 ' + n + '개를 가져왔습니다. 모두 적용하려면 패널을 다시 열거나 앱을 재시작하세요.'],
+   [/^未录制 · (.+)$/, (_, k) => '기록 안 함 · ' + translate(k, 'kr')],
+   [/^条目达上限，已结束 · (.+)$/, (_, count) => '한도 도달로 기록 종료 · ' + count],
+   [/^发送表情 · 槽位 (\d+)$/, (_, slot) => '이모티콘 전송 · 슬롯 ' + slot],
+   [/^导出 (.+)$/, (_, type) => type + ' 내보내기'],
+   [/^设备 (.+)$/, (_, name) => '장치 ' + name],
+   [/^按下：(.+)$/, (_, keys) => '누른 키: ' + keys],
+   [/^轴：(.+)$/, (_, axes) => '축: ' + axes],
+   [/^目标 (.+)$/, (_, target) => '대상 ' + target],
+   [/^(.+) · 标准控件 B(\d+)$/, (_, name, number) => name + ' · 표준 버튼 B' + number],
+   [/^图鉴试装失败[：:]\s*(.*)$/, (_, reason) => '도감 미리 입기 실패: ' + translate(reason, 'kr')],
+   [/^名称未加载 #(\d+)$/, (_, id) => '이름을 불러오지 못했습니다 #' + id],
+   [/^已生成，有 (\d+) 个素材加载失败；关闭后重试可补全$/, (_, n) => '이미지를 생성했습니다. 소재 ' + n + '개를 불러오지 못했습니다. 닫고 다시 시도하세요.'],
+   [/^已生成 (\d+) 张长图（库存较多，已分段）$/, (_, n) => '보유 아이템이 많아 긴 이미지 ' + n + '장으로 나눴습니다.'],
+   [/^(.+) · 官方试听$/, (_, track) => translate(track, 'kr') + ' · 공식 미리 듣기'],
+   [/^曲目：(.+)$/, (_, track) => '곡: ' + translate(track, 'kr')],
+   [/^Helper v([\d.]+) 已下载并校验。$/, (_, version) => 'Helper v' + version + ' 다운로드 및 검증 완료'],
+   [/^Helper v([\d.]+) 已通过增量补丁（([^）]+)）完成校验。$/, (_, version, sz) => '증분 패치(' + sz + ')로 Helper v' + version + ' 검증 완료'],
+   [/^已免重启热更新至 v([\d.]+)（([^）]+)），界面已立即生效。$/, (_, version, sz) => 'v' + version + ' 핫 업데이트 완료(' + sz + '). 재시작 없이 즉시 적용됩니다.'],
+   [/^正在尝试通过 GH-Proxy 下载 Helper v([\d.]+)…$/, (_, version) => 'GH-Proxy에서 Helper v' + version + ' 다운로드 시도 중…'],
+   [/^正在从 GitHub 下载 Helper v([\d.]+)…$/, (_, version) => 'GitHub에서 Helper v' + version + ' 다운로드 중…'],
+   [/^正在通过 GH-Proxy 下载增量补丁（([^）]+)）…$/, (_, sz) => 'GH-Proxy에서 증분 패치 다운로드 중(' + sz + ')…'],
+   [/^加速补丁下载未完成，正在从 GitHub 重试（([^）]+)）…$/, (_, sz) => '패치 다운로드 실패. GitHub에서 다시 시도 중(' + sz + ')…'],
+   [/^正在从 GitHub 下载增量补丁（([^）]+)）…$/, (_, sz) => 'GitHub에서 증분 패치 다운로드 중(' + sz + ')…'],
+   [/^正在应用增量补丁并校验 Helper v([\d.]+)…$/, (_, version) => '증분 패치 적용 및 Helper v' + version + ' 검증 중…'],
+   [/^正在通过 GH-Proxy 下载前端热更新（([^）]+)）…$/, (_, sz) => 'GH-Proxy에서 UI 핫 업데이트 다운로드 중(' + sz + ')…'],
+   [/^加速热更新未完成，正在从 GitHub 重试（([^）]+)）…$/, (_, sz) => '핫 업데이트 다운로드 실패. GitHub에서 다시 시도 중(' + sz + ')…'],
+   [/^正在从 GitHub 下载前端热更新（([^）]+)）…$/, (_, sz) => 'GitHub에서 UI 핫 업데이트 다운로드 중(' + sz + ')…'],
+   [/^GitHub 暂无适配官方 ([\d.]+) 的 Helper，可继续使用当前版本。$/, (_, version) => 'GitHub에 공식 ' + version + ' 버전에 맞는 Helper가 없습니다. 현재 버전을 계속 사용할 수 있습니다.'],
+   [/^还需 (\d+) 秒$/, (_, seconds) => seconds + '초 남음'],
+   [/^正在生成 (\d+)\s*\/\s*(\d+)$/, (_, done, total) => '생성 중 ' + done + ' / ' + total],
+   [/^已发送(\d+)s$/, (_, seconds) => '전송 완료 · ' + seconds + '초'],
+   [/^发送过于频繁，请等待(\d+)分(\d+)秒后再试$/, (_, minutes, seconds) => '전송이 너무 잦습니다. ' + minutes + '분 ' + seconds + '초 후에 다시 시도하세요.'],
+   [/^生成失败[：:]\s*(.*)$/, (_, reason) => '생성 실패: ' + translate(reason, 'kr')],
+   [/^赛季 (.+)$/, (_, season) => '시즌 ' + season],
+   [/^共 (\d+) 人上榜$/, (_, n) => '총 ' + n + '명 순위 진입'],
+   [/^第 (\d+) 名$/, (_, n) => n + '위'],
+   [/^欧气指数 ([\d.]+)$/, (_, v) => '행운 지수 ' + v],
+   [/^欧气分 ([\d.]+)$/, (_, v) => '행운 점수 ' + v],
+   [/^均权 ([\d.]+)$/, (_, v) => '평균 가중치 ' + v],
+   [/^收集 ([\d.]+)%$/, (_, v) => '수집 ' + v + '%'],
+   [/^收集度 ([\d.]+)%$/, (_, v) => '수집률 ' + v + '%'],
+   [/^本地图鉴 (\d+) 件$/, (_, n) => '로컬 도감 ' + n + '개'],
+   [/^本月开箱 (\d+) 次$/, (_, n) => '이번 달 보물상자 ' + n + '회'],
+   [/^(\d+)\s*箱$/, (_, n) => '상자 ' + n + '개'],
+   [/^([\d.]+)分$/, (_, v) => v + '점'],
+   [/^(\d+)\s*件$/, (_, n) => n + '개'],
+   [/^金 (\d+) \/ 紫 (\d+) \/ 蓝 (\d+) \/ 绿 (\d+)$/, (_, e, r, u, c) => '금색 ' + e + ' / 보라색 ' + r + ' / 파란색 ' + u + ' / 초록색 ' + c],
+   [/^金 (\d+) · 紫 (\d+) · 蓝 (\d+) · 绿 (\d+)$/, (_, e, r, u, c) => '금색 ' + e + ' · 보라색 ' + r + ' · 파란색 ' + u + ' · 초록색 ' + c],
+   [/^已保存：(.+)（输入新链接可覆盖）$/, (_, u) => '저장됨: ' + u + ' (새 URL을 입력해 변경)'],
+   [/^已保存推送地址 \((.+)\)$/, (_, t) => '알림 주소 저장 완료 (' + t + ')'],
+   [/^已发送启动推送 \((.+)\)$/, (_, t) => '시작 알림 전송 완료 (' + t + ')'],
+   [/^已发送退出推送 \((.+)\)$/, (_, t) => '종료 알림 전송 완료 (' + t + ')'],
+   [/^已推送开箱记录 \((.+)\)$/, (_, t) => '보물상자 개봉 기록 알림 전송 완료 (' + t + ')'],
+   [/^测试推送成功 \((.+)\)$/, (_, t) => '테스트 알림 전송 성공 (' + t + ')'],
+   [/^推送失败（HTTP (\d+)）$/, (_, code) => '알림 전송 실패 (HTTP ' + code + ')'],
+   [/^推送不可达[：:]\s*(.*)$/, (_, msg) => '알림 서비스 연결 실패: ' + msg],
+   [/^加载失败[：:]\s*(.*)$/, (_, msg) => '불러오기 실패: ' + msg],
+   [/^同步成功（图鉴：(.+)）$/, (_, msg) => '동기화 완료 (도감: ' + translate(msg, 'kr') + ')'],
+   [/^拉取背包失败\(HTTP (\d+)\)$/, (_, code) => '인벤토리 요청 실패 (HTTP ' + code + ')'],
+   [/^拉取背包异常[：:]\s*(.*)$/, (_, msg) => '인벤토리 요청 오류: ' + msg]
+  ],
   jp: [
    [/^缚誓之核 (\d+\/5)(?: · (.*))?$/, (_, count, status) => '誓いの核 ' + count + (status ? ' · ' + translate(status, 'jp') : '')],
    [/^自动 (\d+)s$/, (_, seconds) => '自動 ' + seconds + '秒'],
@@ -185,8 +357,17 @@ const __wtLocale = (() => {
    [/^拉取背包异常[：:]\s*(.*)$/, (_, msg) => '所持品取得エラー：' + msg]
   ]
  };
- const normalize = value => value === 'ja' ? 'jp' : value;
- const valid = value => value === 'en' || value === 'zh' || value === 'jp';
+ const tags={zh:'zh-CN',tw:'zh-TW',en:'en',jp:'ja',kr:'ko'};
+ const normalize = value => {
+  switch (value) {
+   case 'ja': return 'jp';
+   case 'ko': case 'ko-KR': return 'kr';
+   case 'zh-TW': case 'zh-Hant': case 'zh-HK': return 'tw';
+   case 'zh-CN': case 'zh-Hans': return 'zh';
+   default: return value;
+  }
+ };
+ const valid = value => typeof value==='string' && Object.hasOwn(tags,value);
  function saved() {
   try { const value = normalize(localStorage.getItem(key)); return valid(value) ? value : null; }
   catch { return null; }
@@ -214,12 +395,15 @@ const __wtLocale = (() => {
  }
  function translate(value, locale = read()) {
   const lang = normalize(locale);
-  if ((lang !== 'en' && lang !== 'jp') || typeof value !== 'string') return value;
+  if (lang === 'zh' || !valid(lang) || typeof value !== 'string') return value;
   const words = value.trim();
   if (!words) return value;
   const table = getTable(lang);
   const match = table && table.get(words);
   if (match) return value.replace(words, () => match);
+  // Every dynamic pattern has a Chinese literal. Skip counters, timestamps
+  // and already localized text before testing the full set of patterns.
+  if (!/[\u3400-\u9fff]/.test(words)) return value;
   const formats = formatsByLocale[lang] || [];
   for (const [pattern, format] of formats) {
    const parts = words.match(pattern);
@@ -234,13 +418,14 @@ const __wtLocale = (() => {
   const records = new WeakMap();
   function textRecord(node, name, value) {
    const previous = records.get(node)?.get(name);
+   if (previous?.localized === value && previous?.lang === locale) return;
    const source = previous?.localized === value ? previous.source : value;
    if (!source) return;
    const localized = translate(source, locale);
    if (localized !== value) {
     let entry = records.get(node);
     if (!entry) records.set(node, entry = new Map());
-    entry.set(name, { source, localized });
+    entry.set(name, { source, localized, lang:locale });
     if (name) node.setAttribute(name, localized);
     else node.nodeValue = localized;
    } else if (previous && previous.localized !== value) {
@@ -263,20 +448,21 @@ const __wtLocale = (() => {
    while (walker.nextNode()) inspect(walker.currentNode);
   }
   const observer = new MutationObserver(changes => {
-   if (locale !== 'en' && locale !== 'jp') return;
+   if (locale === 'zh') return;
    for (const change of changes) {
-    if (change.type === 'childList') change.addedNodes.forEach(tree);
-    else inspect(change.target);
+    if (change.type === 'childList') {
+     for(const node of change.addedNodes) if(node.isConnected) tree(node);
+    } else if(change.target.isConnected) inspect(change.target);
    }
   });
   let observing = false;
   function setLanguage(next) {
    const norm = normalize(next);
    const chosen = valid(norm) ? norm : 'zh';
-   const hadNonZh = locale === 'en' || locale === 'jp';
+   const hadNonZh = locale !== 'zh';
    locale = chosen;
-   doc.documentElement.lang = chosen === 'en' ? 'en' : (chosen === 'jp' ? 'ja' : 'zh-CN');
-   if (chosen === 'en' || chosen === 'jp') {
+   doc.documentElement.lang = tags[chosen];
+   if (chosen !== 'zh') {
     tree(doc.documentElement);
     if (!observing) {
      observer.observe(doc.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: names });

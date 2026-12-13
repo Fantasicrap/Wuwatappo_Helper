@@ -13,18 +13,18 @@ if (Test-Path -LiteralPath $portableDir) { Remove-Item -LiteralPath $portableDir
 New-Item -ItemType Directory -Path $portableDir -Force | Out-Null
 $exeName = "Wuwatappo_Helper-$helperVersion.exe"
 Copy-Item -LiteralPath (Join-Path $distDir $exeName) -Destination $portableDir -Force
-foreach ($name in @('README.md','DISCLAIMER.txt','THIRD_PARTY_NOTICES.md')) {
+foreach ($name in @('README.md','DISCLAIMER.txt','THIRD_PARTY_NOTICES.md','CONTRIBUTING.md','ARCHITECTURE.md','CHANGELOG.md')) {
     Copy-Item -LiteralPath (Join-Path $repoRoot $name) -Destination $portableDir -Force
 }
-foreach ($name in @('docs/i18n/README.ja.md','docs/i18n/README.en.md')) {
-    Copy-Item -LiteralPath (Join-Path $repoRoot $name) -Destination $portableDir -Force
-}
+Copy-Item -LiteralPath (Join-Path $repoRoot 'docs') -Destination $portableDir -Recurse
 New-Item -ItemType Directory -Path (Join-Path $portableDir 'licenses') -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $repoRoot 'licenses/SDL3-LICENSE.txt') -Destination (Join-Path $portableDir 'licenses') -Force
 $zipPath = Join-Path $distDir "Wuwatappo_Helper-$helperVersion-Portable.zip"
 if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
 Compress-Archive -LiteralPath $portableDir -DestinationPath $zipPath -Force
 $releaseNames = @($exeName,"Wuwatappo_Helper-$helperVersion-Lite.exe","Wuwatappo_Helper-$helperVersion-Setup.exe","Wuwatappo_Helper-$helperVersion-Portable.zip")
+$globalLiteName = "Wuwatappo_Helper-$helperVersion-Lite-Global.exe"
+if (Test-Path -LiteralPath (Join-Path $distDir $globalLiteName)) { $releaseNames += $globalLiteName }
 foreach ($extra in @(Get-ChildItem -LiteralPath $distDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "Wuwatappo_Helper-$helperVersion-from-*.wtdelta" -or $_.Name -like "Wuwatappo_Helper-$helperVersion-hotui-for-*.js" } | Sort-Object Name)) {
     $releaseNames += $extra.Name
 }

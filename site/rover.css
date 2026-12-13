@@ -235,7 +235,11 @@
 .rover-switch {display:flex;flex:none;border-radius:2em;background:var(--surface);border:1px solid var(--border);padding:3px}
 .rover-switch button {font-family:inherit;font-weight:700;font-size:14px;color:var(--text);background:transparent;cursor:pointer;border:none;border-radius:2em;min-width:48px;min-height:32px;padding:0 .56em}
 .rover-switch button[aria-pressed="true"] {color:var(--surface);background:var(--text-strong)}
-.site-header .header-inner {width:min(1280px,96%);gap:10px}
+.site-header .header-inner {width:min(1380px,96%);gap:10px}
+.site-header .lang-btn,.site-header .rover-switch button {white-space:nowrap}
+html[lang=ko] body {font-family:'Plus Jakarta Sans','Malgun Gothic','Apple SD Gothic Neo',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+html[lang=ko] #tappo-views .wt-picks b {white-space:normal}
+html[lang=zh-TW] body {font-family:'Plus Jakarta Sans','Microsoft JhengHei','PingFang TC',sans-serif}
 .site-header .main-nav {gap:0}
 .site-header .main-nav a {padding-inline:8px;white-space:nowrap}
 .site-header .header-controls {gap:8px}
@@ -247,11 +251,12 @@
 .keyboard-preview .mockup-body {display:block}
 .keyboard-preview .mockup-window {margin:1rem auto}
 html[lang^=en] #tappo-views .wt-play h1 {font-size:clamp(27px,4.2cqw,65px);letter-spacing:-.045em}
+html[lang^=ko] #tappo-views .wt-play h1,
 html[lang^=ja] #tappo-views .wt-play h1 {font-size:4.25cqw}
 html:not([lang^=zh]) #tappo-views .wt-picks small {white-space:normal;line-height:1.2}
 html:not([lang^=zh]) #tappo-views .wt-bar button {font-size:.92em;padding-inline:.5em}
 html:not([lang^=zh]) #tappo-views .wt-compare>div {grid-template-columns:5em 1fr}
-@media(max-width:1250px){.site-header .main-nav {display:none}}
+@media(max-width:1399px){.site-header .main-nav {display:none}}
 @media(max-width:755px){
  .site-header .header-inner {min-height:60px;width:92%;flex-wrap:wrap;padding:9px 0;gap:6px}
  .site-header .header-controls {display:contents}
@@ -259,7 +264,7 @@ html:not([lang^=zh]) #tappo-views .wt-compare>div {grid-template-columns:5em 1fr
  .site-header .swatch-bar,.site-header .icon-link {display:none}
  .site-header .lang-switch {display:flex}
 }
-@media(max-width:530px){
+@media(max-width:680px){
  .site-header .header-inner {width:94%}
  .pet-brand {width:clamp(145px,44vw,213px)}
  .site-header .lang-switch {flex-basis:100%;justify-content:center;padding:0;background:none;border:0;gap:10px}
@@ -282,7 +287,7 @@ html:not([lang^=zh]) #tappo-views .wt-compare>div {grid-template-columns:5em 1fr
 #tappo-views .wt-home h1 {line-height:1.22}
 #tappo-views .wt-home .wt-picks button[aria-pressed="true"] {outline:2px solid var(--accent);outline-offset:-1px}
 #tappo-views .wt-home .wt-picks button:focus-visible {outline:3px solid #167db0;outline-offset:3px}
-@media(max-width:1250px){
+@media(max-width:1399px){
  .site-header .header-inner {display:flex;flex-wrap:wrap;gap:5px;padding-top:7px}
  .site-header .main-nav {display:flex;order:5;width:100%;justify-content:center;overflow-x:auto;gap:1em}
  .site-header .main-nav a {font-size:14px;padding:6px 0}

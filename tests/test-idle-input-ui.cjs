@@ -6,7 +6,7 @@ const output=process.env.WUWA_TEST_DISTRIBUTION_DIR||'dist/idle-optimized-1.0.3.
 const source=fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-pp8VWaUF.js'),'utf8'),fns={};
 traverse(babelParse(source,'main.mjs',true),{FunctionDeclaration(p){if(['Uc','Vc'].includes(p.node.id.name))fns[p.node.id.name]=source.slice(p.node.start,p.node.end)}});
 let claps=0,counts=0,releases=0;
-const c={__wtKeyboard:{key:()=>{}},__wtAutoEmote:{down:()=>false},__wtPerformHelperAction:()=>{},__wtHotkeys:{nativeDown:()=>null,nativeUp:()=>{}},qr:new Set(),va:new Set(),Fo:false,Wa:false,Bs:()=>false,Ie:()=>false,se:{value:''},Yo:()=>{claps++},Wl:()=>{releases++},R:{incrementLocalClickCount:()=>counts++},nn:null,A:{value:3}};
+const c={__wtKeyboard:{key:()=>{}},__wtAutoEmote:{down:()=>false},__wu106_164147(){},__wtPerformHelperAction:()=>{},__wtHotkeys:{nativeDown:()=>null,nativeUp:()=>{}},qr:new Set(),va:new Set(),Fo:false,Wa:false,Bs:()=>false,Ie:()=>false,se:{value:''},Yo:()=>{claps++},Wl:()=>{releases++},R:{incrementLocalClickCount:()=>counts++},nn:null,A:{value:3}};
 c.__wtThrust={down(){},up(){}};c.__wtFun={input(){}};c.__wtKey=(key,down)=>{c.__wtKeyboard.key(key,down);c.__wtFun.input("keyboard",key,down)};vm.createContext(c);vm.runInContext(fns.Uc+';'+fns.Vc+';Uc("Q");Uc("Q");Vc("Q");',c);
 assert.equal(claps,1);assert.equal(counts,1);assert.equal(releases,1);assert.equal(c.A.value,1);
 (async()=>{

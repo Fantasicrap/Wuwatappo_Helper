@@ -46,7 +46,7 @@ function setup(){
   persistCumulativeClickCount:async(...args)=>reports.push(args),persistKeyPressClickCount:()=>caches.push(store.localClickCount),
   window:{dispatchEvent:()=>caches.push(store.localClickCount)},CustomEvent:class{},
   A:1,r:{connected:true},f:{connected:true},Ze:blank,ki:ack=>ack?.c===0,ot:async(event,body)=>{sends.push([event,body.num]);return{c:0}},
-  __wu105_137801:ref(false),__wu105_343:blank,
+  __wu106_140492:ref(false),__wu105_137801:ref(false),__wu105_343:blank,
   Ie:()=>false,Fn:ref(false),kt:ref(false),Ei:ref(false),Oi:ref(false),xi:ref(false),Fi:ref(false),Wn:ref(true),Gn:ref(false),
   Qn:ref(true),Mi:ref(false),br:ref(false),nt:ref({status:'online'}),Ns:1000,__wtAutoChestEnabled:()=>auto,
   mt:blank,lu:blank,q:blank,go:blank,me:blank,an:blank,od:blank,$:v=>v,gr:blank,Up:async()=>{},G:async()=>{},yt:v=>v,

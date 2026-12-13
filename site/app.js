@@ -11,11 +11,11 @@
   const STORAGE_THEME = 'wt-site-theme';
   const STORAGE_LANG = 'wt-site-lang';
   const STORAGE_MIRROR = 'wt-site-mirror';
-  const CACHE_RELEASE = 'wt-site-latest-release-v2';
+  const CACHE_RELEASE = 'wt-site-latest-release-v3';
   const CACHE_TTL_MS = 10 * 60 * 1000;
 
   const VALID_THEMES = ['default', 'aemeath', 'denia', 'phrolova'];
-  const VALID_LANGS = ['zh', 'ja', 'en'];
+  const VALID_LANGS = ['zh', 'tw', 'ko', 'ja', 'en'];
   const VALID_LAYERS = ['host', 'bridge', 'inject', 'update'];
   const VALID_MIRRORS = ['gh-proxy', 'github'];
 
@@ -231,24 +231,26 @@
   }
 
   /* --------------------------------------------------------------------------
-     Trilingual i18n Engine (zh / ja / en)
+     Language preferences and localized content
      -------------------------------------------------------------------------- */
+  function languageCode(value) {
+    const code = (value || '').trim().toLowerCase().replace(/_/g, '-');
+    if (/^zh-(hant|tw|hk|mo)(-|$)/.test(code)) return 'tw';
+    const primary = code.split('-')[0];
+    if (primary === 'kr') return 'ko';
+    if (primary === 'jp') return 'ja';
+    return VALID_LANGS.includes(primary) ? primary : null;
+  }
+
   function detectInitialLang() {
-    const saved = readStorage('local', STORAGE_LANG);
-    if (VALID_LANGS.includes(saved)) return saved;
-    try {
-      const param = new URLSearchParams(window.location.search).get('lang');
-      if (param === 'jp') return 'ja';
-      if (VALID_LANGS.includes(param)) return param;
-    } catch { /* ignore */ }
-    const nav = (navigator.language || '').toLowerCase();
-    if (nav.startsWith('ja')) return 'ja';
-    if (nav.startsWith('en')) return 'en';
-    return 'zh';
+    const saved = languageCode(readStorage('local', STORAGE_LANG));
+    if (saved) return saved;
+    const param = languageCode(new URLSearchParams(window.location.search).get('lang'));
+    return param || languageCode(navigator.language) || 'zh';
   }
 
   function applyLang(next) {
-    const chosen = next === 'jp' ? 'ja' : (VALID_LANGS.includes(next) ? next : 'zh');
+    const chosen = languageCode(next) || 'zh';
     state.lang = chosen;
     writeStorage('local', STORAGE_LANG, chosen);
 
@@ -264,6 +266,12 @@
 
     document.querySelectorAll('.lang-btn[data-set-lang]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.setLang === chosen));
+    });
+
+    const guide = chosen === 'tw' ? 'i18n/README.zh-TW.md'
+      : chosen === 'ko' ? 'i18n/README.ko.md' : 'README.md';
+    document.querySelectorAll('#rover-guide, [data-i18n="comm.ghDocs"]').forEach(link => {
+      link.href = REPO_URL + '/blob/main/docs/' + guide;
     });
 
     syncThemeText();
@@ -368,7 +376,8 @@
       ['full', 'dl-full-name', 'dl-full-size', 'dl-full-link'],
       ['setup', 'dl-setup-name', 'dl-setup-size', 'dl-setup-link'],
       ['portable', 'dl-portable-name', 'dl-portable-size', 'dl-portable-link'],
-      ['lite', 'dl-lite-name', 'dl-lite-size', 'dl-lite-link']
+      ['lite', 'dl-lite-name', 'dl-lite-size', 'dl-lite-link'],
+      ['globalLite', 'dl-global-name', 'dl-global-size', 'dl-global-link']
     ];
     for (const [key, nameId, sizeId, linkId] of slots) {
       const asset = rel.assets[key];
@@ -381,6 +390,13 @@
       if (linkEl) linkEl.href = assetUrl(asset, tag);
       if (key === 'full') document.getElementById('rover-download').href = assetUrl(asset, tag);
     }
+
+    const hasGlobalLite = Boolean(rel.assets.globalLite);
+    const globalLink = document.getElementById('dl-global-link');
+    document.getElementById('dl-global-pending').hidden = hasGlobalLite;
+    document.getElementById('dl-global-meta').hidden = !hasGlobalLite;
+    globalLink.hidden = !hasGlobalLite;
+    if (!hasGlobalLite) globalLink.removeAttribute('href');
 
     for (const packKey of ['aemeath', 'denia', 'phrolova']) {
       const pack = rel.assets[packKey];
@@ -442,6 +458,13 @@
       const found = byName.get(fileName);
       if (!found) return null;
       assets[slot] = { name: found.name, size: Number(found.size) || 0, tag };
+    }
+
+    // Global Lite is optional. Never synthesize a link to a missing or older build.
+    const globalLite = byName.get('Wuwatappo_Helper-' + version + '-Lite-Global.exe');
+    if (globalLite && globalLite.browser_download_url === DOWNLOAD_PREFIX + tag + '/' + globalLite.name &&
+        (!globalLite.state || globalLite.state === 'uploaded')) {
+      assets.globalLite = { name: globalLite.name, size: Number(globalLite.size) || 0, tag };
     }
 
     // Theme packs are cross-version compatible; if omitted on a minor release, link to verified fallback tag

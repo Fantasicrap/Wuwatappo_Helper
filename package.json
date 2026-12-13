@@ -6,6 +6,7 @@
   "scripts": {
     "build:v106": "node patches/versions/v103/build-preview.cjs --v106",
     "build:v106:global": "node patches/versions/v103/build-preview.cjs --v106 --global",
+    "build:v106:lite:global": "node patches/versions/v103/build-preview.cjs --v106 --lite --global",
     "build:v106:lite": "node patches/versions/v103/build-preview.cjs --v106 --lite",
     "test": "node tests/test-v103-suite.cjs",
     "test:settings-ui": "node tests/test-v103-settings-ui.cjs",

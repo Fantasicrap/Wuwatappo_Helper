@@ -6,6 +6,8 @@
 
 ## 1. 系统整体拓扑
 
+下图展示完整版。Lite 按区服单独构建，详见[构建指南](CONTRIBUTING.md)。
+
 ```mermaid
 flowchart LR
     subgraph Host["Wuwatappo_Helper.exe (.NET Framework 4.x / C#)"]
@@ -45,11 +47,11 @@ flowchart LR
 | 目录 | 定位 | 核心内容 |
 | :--- | :--- | :--- |
 | `native/` | Windows 原生宿主（C#） | 单文件外壳、资源流式解压与缓存清理、本地 HTTP 服务、SDL3 手柄与键鼠按需采集、三层更新器、开机自启重定向、主题包与本地音乐托管、社区排行榜客户端与 Webhook 桥接 |
-| `patches/` | WebView2 前端补丁（JS/HTML） | 按功能域拆分为 `core/`（核心守护/自动开箱/设置/更新 UI）、`i18n/`（三语懒加载词表）、`input/`（键鼠手柄映射与录制）、`room/`（联机房间/历史/排布）、`social/`（排行榜/分享长图/图鉴试装/互动）、`themes/`（三套角色主题与小游戏）、`versions/`（各官方版本符号表与打包脚本） |
+| `patches/` | WebView2 前端补丁（JS/HTML） | 按功能域拆分为 `core/`（核心守护/自动开箱/设置/更新 UI）、`i18n/`（五种界面语言及按需加载的词表）、`input/`（键鼠手柄映射与录制）、`room/`（联机房间/历史/排布）、`social/`（排行榜/分享长图/图鉴试装/互动）、`themes/`（三套角色主题与小游戏）、`versions/`（各官方版本符号表与打包脚本） |
 | `scripts/` | 构建与发布工具链 | 前端资源差量注入、C# 宿主编译、资源 Deflate 压缩、国服→国际服差量生成（`WTDP0001`）、版本升级补丁生成（`WTDP0002`）、前端热更新包生成（`hotui`）与 Inno Setup 打包 |
 | `installer/` | 安装与卸载脚本 | `Wuwatappo_Helper.iss`：标准安装、精确 PID 关停旧进程、统一安装/运行目录及干净卸载清理 |
 | `tests/` | 自动化回归测试套件 | 覆盖纯逻辑单测、Playwright 无头界面测试、本地 HTTP 鉴权测试、增量更新与安装包静默安装校验 |
-| `docs/` | 分层文档体系 | `guides/`（用户手册）、`dev/`（工程与优化文档）、`i18n/`（日/英 README）、`archive/`（历史迁移归档） |
+| `docs/` | 分层文档体系 | `guides/`（用户手册）、`dev/`（工程与优化文档）、`i18n/`（繁中、韩语、日语、英语 README）、`archive/`（历史迁移归档） |
 
 ---
 
@@ -58,6 +60,7 @@ flowchart LR
 ### 3.1 资源压缩与差量封装
 - **流式 Deflate 内嵌（`PayloadDelta.cs`）**：将 `WuwaTappo.exe`、`SDL3.dll` 与 `WebView2` 依赖按 Raw Deflate 压缩并附带 `.meta`（原始长度 + SHA-256），启动时直接流式校验/解压，避免大字节数组滞留 LOH；桌面拉起后通过 `TrimWorkingSetAsync` 压缩 LOH 并回收物理工作集。
 - **国服 / 国际服单文件共享（`WTDP0001`）**：完整版内仅存一份国服载荷 + 一份极小的国服→国际服二进制差量（`global/WuwaTappo.delta`），切换国际服时本机实时还原。
+- **Lite 单区服构建**。`-Lite` 生成国服 `Wuwatappo_Helper-<版本>-Lite.exe`。当前源码还可使用 `-Lite -GlobalLite` 生成独立的国际服 `Wuwatappo_Helper-<版本>-Lite-Global.exe`，登录使用内置 WebView2。两种 Lite 均不提供应用内切服或完整版扩展功能。显示语言与区服选择相互独立。
 - **统一运行路径（Setup 安装版）**：Setup 安装的 `Wuwatappo_Helper.exe` 直接在 `{安装目录}\runtime\` 下释放运行库，实现安装路径与运行进程路径一致；单文件便携版保持使用 `%LOCALAPPDATA%\Wuwatappo_Helper\runtime\`。
 
 ### 3.2 原位 Brotli 注入与体积预算
@@ -73,4 +76,4 @@ flowchart LR
 ### 3.4 按需唤醒与零闲置开销
 - **键鼠采集（`MouseCapture.cs`）**：无前端 `/mouse` 或 `/player-scroll` 请求时完全停止定时器和低级钩子（0 次/秒唤醒）；仅在需求活跃的 750ms 窗口内挂载钩子并以 30 Hz 轮询 `GetAsyncKeyState`（兼顾管理员权限游戏窗口的 UIPI 穿透）。
 - **手柄采集（`ControllerHost.cs`）**：仅在前端轮询 `/state` 时初始化 SDL3，无需求时立即 `SDL_Quit()` 释放句柄。
-- **多语言懒加载（`patches/i18n/helper-locale.js`）**：默认简体中文模式下不解析英/日词典 `Map`，且保持 `MutationObserver` 断开，仅在切换至 `en` / `jp` 时按需解析并开启监听。
+- **多语言按需加载（`patches/i18n/helper-locale.js`）**。简中（`zh`）模式下不解析翻译词表，`MutationObserver` 保持断开。切换到繁中（`tw`）、韩语（`kr`）、日语（`jp`）或英语（`en`）时，按需解析所选语言的词表并开启监听。

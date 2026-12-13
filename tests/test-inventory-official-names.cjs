@@ -3,6 +3,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{babelPa
 const common=fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CuzHFfJW.js'),'utf8'),functions=new Map();
 traverse(babelParse(common,'common.mjs',true),{FunctionDeclaration(p){functions.set(p.node.id.name,common.slice(p.node.start,p.node.end))}});
 const names=['dictLookup','stripAssetExt','dictLookupByAssetName','parseRoleAssetName','parseAccessoryAssetName','parseEmoteAssetName','joinDisplayParts','resolveCharacterSkinDisplayName','resolveAccessoryDisplayName','resolveEmoteDisplayName','resolveAssetDisplayName'];
+if(functions.has('resolveRoleDisplayName'))names.push('resolveRoleDisplayName');
 for(const name of names)assert(functions.has(name),'Missing official resolver '+name);
 const source=fs.readFileSync('patches/social/inventory-share.js','utf8').replace('export {__wtInventoryShare,__wtNormalPanel};','this.share=__wtInventoryShare;');
 // Synthetic names deliberately differ from role names. Exercise the actual
