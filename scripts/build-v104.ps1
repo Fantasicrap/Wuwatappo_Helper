@@ -32,6 +32,15 @@ if($LASTEXITCODE -ne 0){throw 'Lite migration verification failed'}
 $liteOut=Join-Path $out 'lite'
 & (Join-Path $PSScriptRoot 'build-controller-host.ps1') -OutputDirectory $liteOut -Lite
 Copy-Item -LiteralPath (Join-Path $liteOut "Wuwatappo_Helper-$version-Lite.exe") -Destination $out -Force
+if($upstream -eq '1.0.6' -and [version]$version -ge [version]'1.0.6.6'){
+ & node (Join-Path $repoRoot 'patches/versions/v103/build-preview.cjs') $migrationFlag --lite --global
+ if($LASTEXITCODE -ne 0){throw 'Global Lite resource migration failed'}
+ & node (Join-Path $testsDir 'test-v103-preview.cjs') --lite --global
+ if($LASTEXITCODE -ne 0){throw 'Global Lite migration verification failed'}
+ $globalLiteOut=Join-Path $out 'lite-global'
+ & (Join-Path $PSScriptRoot 'build-controller-host.ps1') -OutputDirectory $globalLiteOut -Lite -GlobalLite
+ Copy-Item -LiteralPath (Join-Path $globalLiteOut "Wuwatappo_Helper-$version-Lite-Global.exe") -Destination $out -Force
+}
 & (Join-Path $testsDir 'test-launcher.ps1') -DistributionDirectory $out -PayloadPath $payload
 & (Join-Path $testsDir 'test-helper-update.ps1') -DistributionDirectory $out
 $extractArgs=@{DistributionDirectory=$out;PayloadPath=$payload}

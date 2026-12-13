@@ -24,7 +24,9 @@ if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force 
 Compress-Archive -LiteralPath $portableDir -DestinationPath $zipPath -Force
 $releaseNames = @($exeName,"Wuwatappo_Helper-$helperVersion-Lite.exe","Wuwatappo_Helper-$helperVersion-Setup.exe","Wuwatappo_Helper-$helperVersion-Portable.zip")
 $globalLiteName = "Wuwatappo_Helper-$helperVersion-Lite-Global.exe"
-if (Test-Path -LiteralPath (Join-Path $distDir $globalLiteName)) { $releaseNames += $globalLiteName }
+if ([version]$helperVersion -ge [version]'1.0.6.6' -or (Test-Path -LiteralPath (Join-Path $distDir $globalLiteName))) {
+    $releaseNames += $globalLiteName
+}
 foreach ($extra in @(Get-ChildItem -LiteralPath $distDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "Wuwatappo_Helper-$helperVersion-from-*.wtdelta" -or $_.Name -like "Wuwatappo_Helper-$helperVersion-hotui-for-*.js" } | Sort-Object Name)) {
     $releaseNames += $extra.Name
 }

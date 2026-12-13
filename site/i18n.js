@@ -51,7 +51,7 @@ window.SITE_I18N = {
       m3Sub: '爱弥斯音乐播放器、达妮娅方块小游戏、弗洛洛 i弗TV',
       m4Num: '双区 · 多语',
       m4Title: '国服/国际服与更轻快的体验',
-      m4Sub: '双区独立登录，源码版支持五种语言，闲置降耗且支持在线热更新'
+      m4Sub: '双区独立登录，自 v1.0.6.6 起支持五种语言，闲置降耗且支持在线热更新'
     },
     opt: {
       kicker: 'WHY WUWATAPPO HELPER',
@@ -104,7 +104,7 @@ window.SITE_I18N = {
       c5Title: '高清库存分享长图 & 本地图鉴试装',
       c5Desc: '一键生成按角色/配件/表情分类的高清库存长图（含稀有度占比饼图）；图鉴试装让你本地自由预览任意未拥有角色、配件和 6 槽表情，关闭即刻恢复云端真实穿搭。',
       c6Title: '双区独立登录、多语界面与多屏适配',
-      c6Desc: '设置页一键切换国服与国际服且各自保留登录状态；源码版支持简中、繁中、韩语、日语和英语，v1.0.6.5 仅支持简中、日语和英语；多显示器用户可直接指定桌宠停靠在哪一块屏幕上。',
+      c6Desc: '设置页一键切换国服与国际服且各自保留登录状态；自 v1.0.6.6 起支持简中、繁中、韩语、日语和英语；多显示器用户可直接指定桌宠停靠在哪一块屏幕上。',
       c7Title: '出金/上下线通知推送、设置备份与一键复制 Token',
       c7Desc: '支持填入 ServerChan 或兼容推送地址，在开箱出金/紫或桌宠启动/退出时通知到手机或联动云挂机；支持一键导出/导入设置备份（不含任何账号隐私），并内置纯本地剪贴板复制 Token 按钮。'
     },
@@ -241,7 +241,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: '立即下载与加入社区交流',
       lead: '下载链接会自动同步 GitHub 最新版本。国内网络推荐保持开启 GH-Proxy 加速；启动新版前请先从系统托盘退出旧版桌宠。',
-      languages: 'v1.0.6.5 支持简中、日语和英语。繁中和韩语已加入源码版，需使用包含这次更新的新版 Helper。',
+      languages: 'v1.0.6.5 支持简中、日语和英语。自 v1.0.6.6 预览版起，新增繁中、韩语和独立的国际服 Lite。',
       mirrorProxy: 'GH-Proxy 国内加速（推荐）',
       mirrorGithub: 'GitHub 官方直连',
       syncStatic: '默认内置最新发行清单',
@@ -263,9 +263,9 @@ window.SITE_I18N = {
       liteDesc: '仅限国服，无法切换区服。提供 +10000、自动低保、自动开箱和合成提醒。',
       btnLite: '下载国服 Lite',
       globalTitle: '国际服 Lite EXE',
-      globalDesc: '仅限国际服，无法切换区服。提供 +10000、自动低保、自动开箱和合成提醒。',
+      globalDesc: '自 v1.0.6.6 起提供，仅限国际服，无法切换区服。提供 +10000、自动低保、自动开箱和合成提醒。',
       btnGlobal: '下载国际服 Lite',
-      globalPending: '源码预览 · 当前发行版暂无国际服 Lite 下载',
+      globalPending: '此发行版暂无国际服 Lite 下载',
       themeStripTitle: '可选角色主题包（v1.0.5.2+ 通用，也可在软件「外观主题」内一键在线下载）',
       themeStripSub: '点击直接按当前所选线路下载离线 .wttheme 安装包：'
     },
@@ -351,7 +351,7 @@ window.SITE_I18N = {
       m3Sub: '愛彌斯音樂播放器、達妮婭方塊小遊戲、弗洛洛 i弗TV',
       m4Num: '雙區 · 多語',
       m4Title: '國服/國際服與更輕快的體驗',
-      m4Sub: '兩區獨立登入，原始碼版支援五種語言。閒置時自動節能，支援線上更新。'
+      m4Sub: '兩區獨立登入，自 v1.0.6.6 起支援五種語言。閒置時自動節能，支援線上更新。'
     },
     opt: {
       kicker: 'WHY WUWATAPPO HELPER',
@@ -404,7 +404,7 @@ window.SITE_I18N = {
       c5Title: '高畫質庫存分享長圖 & 本機圖鑑試穿',
       c5Desc: '一鍵生成按角色/配件/表情分類的高畫質庫存長圖（含稀有度佔比圓餅圖）；圖鑑試穿讓你本機自由預覽任意未擁有角色、配件和 6 槽表情，關閉即刻還原雲端真實穿搭。',
       c6Title: '雙區獨立登入、多語介面與多螢幕支援',
-      c6Desc: '可在設定中切換國服與國際服，並指定桌寵顯示的螢幕。原始碼版支援簡中、繁中、韓文、日文和英文。v1.0.6.5 僅支援簡中、日文和英文。',
+      c6Desc: '可在設定中切換國服與國際服，並指定桌寵顯示的螢幕。自 v1.0.6.6 起支援簡中、繁中、韓文、日文和英文。',
       c7Title: '出金/上下線通知推播、設定備份與一鍵複製 Token',
       c7Desc: '支援填入 ServerChan 或相容推播地址，在開箱出金/紫或桌寵啟動/退出時通知到手機或聯動雲掛機；支援一鍵匯出/匯入設定備份（不含任何帳號隱私），並內建純本機剪貼簿複製 Token 按鈕。'
     },
@@ -541,7 +541,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: '立即下載與加入社群交流',
       lead: '下載連結會自動同步 GitHub 最新版本。啟動新版前請先從系統匣退出舊版桌寵。',
-      languages: 'v1.0.6.5 支援簡中、日文和英文。繁中與韓文已加入原始碼版，請使用包含這次更新的新版 Helper。',
+      languages: 'v1.0.6.5 支援簡中、日文和英文。自 v1.0.6.6 預覽版起，新增繁中、韓文與獨立的國際服 Lite。',
       mirrorProxy: 'GH-Proxy 中國境內加速',
       mirrorGithub: 'GitHub 官方直連',
       syncStatic: '內建最新發行清單',
@@ -563,9 +563,9 @@ window.SITE_I18N = {
       liteDesc: '僅限國服，無法切換伺服器。提供 +10000、自動補點、自動開箱與合成提醒。',
       btnLite: '下載國服 Lite',
       globalTitle: '國際服 Lite EXE',
-      globalDesc: '僅限國際服，無法切換伺服器。提供 +10000、自動補點、自動開箱與合成提醒。',
+      globalDesc: '自 v1.0.6.6 起提供，僅限國際服，無法切換伺服器。提供 +10000、自動補點、自動開箱與合成提醒。',
       btnGlobal: '下載國際服 Lite',
-      globalPending: '原始碼預覽 · 目前發行版尚未提供國際服 Lite 下載',
+      globalPending: '此發行版尚未提供國際服 Lite 下載',
       themeStripTitle: '可選角色主題包（v1.0.5.2+ 通用，也可在軟體「外觀主題」內一鍵線上下載）',
       themeStripSub: '點擊直接按當前所選線路下載離線 .wttheme 安裝包：'
     },
@@ -652,7 +652,7 @@ window.SITE_I18N = {
       m3Sub: '에이메스 음악 플레이어, 데니아 블록 게임, 플로로 i弗TV',
       m4Num: '서버 2종',
       m4Title: '중국 및 글로벌 서버 개별 로그인',
-      m4Sub: '소스 버전은 5개 언어를 지원합니다. 유휴 상태에서 전력 소모를 줄이고 앱에서 업데이트할 수 있습니다.'
+      m4Sub: 'v1.0.6.6부터 5개 언어를 지원합니다. 유휴 상태에서 전력 소모를 줄이고 앱에서 업데이트할 수 있습니다.'
     },
     opt: {
       kicker: 'WHY WUWATAPPO HELPER',
@@ -705,7 +705,7 @@ window.SITE_I18N = {
       c5Title: '보유 목록 이미지와 도감 미리 입기',
       c5Desc: '캐릭터·액세서리·이모티콘 목록과 희귀도 차트를 한 장의 고화질 이미지로 저장합니다. 미보유 캐릭터와 액세서리, 이모티콘 6칸을 내 PC에서 미리 보고 기능을 끄면 원래 외형으로 돌아갑니다.',
       c6Title: '서버별 로그인, 언어 선택과 다중 모니터',
-      c6Desc: '중국 및 글로벌 서버 로그인을 별도로 유지하며 펫을 표시할 모니터를 선택할 수 있습니다. 소스 버전은 중국어 간체·번체, 한국어, 일본어, 영어를 지원합니다. v1.0.6.5에서는 중국어 간체, 일본어, 영어만 지원합니다.',
+      c6Desc: '중국 및 글로벌 서버 로그인을 별도로 유지하며 펫을 표시할 모니터를 선택할 수 있습니다. v1.0.6.6부터 중국어 간체·번체, 한국어, 일본어, 영어를 지원합니다.',
       c7Title: '희귀 아이템과 접속 알림, 설정 백업과 토큰 복사',
       c7Desc: 'ServerChan 또는 호환 URL로 금색·보라색 획득과 펫 실행·종료를 알립니다. 계정 정보 없이 설정을 내보내고 가져오며 토큰은 로컬 클립보드로 복사할 수 있습니다.'
     },
@@ -842,7 +842,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: '다운로드 및 커뮤니티',
       lead: '다운로드 링크는 GitHub 최신 릴리스와 동기화됩니다. 새 버전을 실행하기 전에 시스템 트레이에서 기존 펫을 종료하세요.',
-      languages: 'v1.0.6.5는 중국어 간체, 일본어, 영어만 지원합니다. 한국어와 중국어 번체는 소스에 추가되었으며, 이 변경 사항이 포함된 새 Helper에서 사용할 수 있습니다.',
+      languages: 'v1.0.6.5는 중국어 간체, 일본어, 영어만 지원합니다. v1.0.6.6 미리 보기 버전부터 한국어, 중국어 번체와 별도의 글로벌 서버 Lite를 지원합니다.',
       mirrorProxy: 'GH-Proxy (중국용)',
       mirrorGithub: 'GitHub 직접 연결',
       syncStatic: '기본 릴리스 목록',
@@ -864,9 +864,9 @@ window.SITE_I18N = {
       liteDesc: '중국 서버 전용으로 서버 전환은 불가능합니다. 클릭 1만 회 추가, 자동 충전, 보물상자 자동 열기와 합성 알림을 지원합니다.',
       btnLite: '중국 서버 Lite 받기',
       globalTitle: '글로벌 서버 Lite EXE',
-      globalDesc: '글로벌 서버 전용으로 서버 전환은 불가능합니다. 클릭 1만 회 추가, 자동 충전, 보물상자 자동 열기와 합성 알림을 지원합니다.',
+      globalDesc: 'v1.0.6.6부터 제공되는 글로벌 서버 전용 버전으로 서버 전환은 불가능합니다. 클릭 1만 회 추가, 자동 충전, 보물상자 자동 열기와 합성 알림을 지원합니다.',
       btnGlobal: '글로벌 서버 Lite 받기',
-      globalPending: '소스 미리 보기 · 현재 릴리스에는 글로벌 Lite 파일이 없습니다.',
+      globalPending: '이 릴리스에는 글로벌 Lite 파일이 없습니다.',
       themeStripTitle: '캐릭터 테마 팩 (v1.0.5.2 이상, 앱의 테마 설정에서도 다운로드 가능)',
       themeStripSub: '현재 선택한 경로로 오프라인 .wttheme 파일을 내려받으세요.'
     },
@@ -952,7 +952,7 @@ window.SITE_I18N = {
       m3Sub: 'エイメス音楽プレーヤー・ダーニャミニゲーム・フローヴァ iフローヴァTV',
       m4Num: '両区・多言語',
       m4Title: 'CN/Global 切替と軽快な常駐',
-      m4Sub: '独立ログイン・ソース版は 5 言語対応・省電力＆アプリ内更新'
+      m4Sub: '独立ログイン・v1.0.6.6 から 5 言語対応・省電力＆アプリ内更新'
     },
     opt: {
       kicker: 'WHY WUWATAPPO HELPER',
@@ -1005,7 +1005,7 @@ window.SITE_I18N = {
       c5Title: '所持品シェア長画像＆ローカル図鑑試着',
       c5Desc: 'レア度円グラフ付きの高解像度シェア画像をワンクリック生成。未所持のキャラ・装飾・6 スロットスタンプもクラウド設定を変えずにローカルで試着できます。',
       c6Title: '両リージョン独立ログイン・多言語 UI・マルチモニター',
-      c6Desc: '中国版とグローバル版を独立セッションのまま切替可能。ソース版では簡体字・繁体字中国語、韓国語、日本語、英語に対応。マルチモニター環境では表示ディスプレイも指定できます。',
+      c6Desc: '中国版とグローバル版を独立セッションのまま切替可能。v1.0.6.6 から簡体字・繁体字中国語、韓国語、日本語、英語に対応。マルチモニター環境では表示ディスプレイも指定できます。',
       c7Title: '開封／起動通知・設定バックアップ・Token ワンクリックコピー',
       c7Desc: 'ServerChan 互換通知でレア開封や起動／終了をスマホ等へ送信可能（URL はローカル暗号化）。認証情報を含まない設定 JSON バックアップと Token コピーも搭載。'
     },
@@ -1142,7 +1142,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: 'ダウンロード＆コミュニティ',
       lead: 'ダウンロード URL は GitHub 最新 Release と自動同期されます。起動前にタスクバー通知領域から旧版を終了してください。',
-      languages: 'v1.0.6.5 は簡体字中国語・日本語・英語に対応しています。繁体字中国語と韓国語はソース版に追加され、この更新を含む新版で利用できます。',
+      languages: 'v1.0.6.5 は簡体字中国語・日本語・英語に対応しています。v1.0.6.6 プレビュー版から繁体字中国語と韓国語に対応し、グローバル版専用の Lite も追加されました。',
       mirrorProxy: 'GH-Proxy ミラー（中国本土向け高速）',
       mirrorGithub: 'GitHub 公式ダイレクト',
       syncStatic: '最新リリース情報を読み込み済み',
@@ -1164,9 +1164,9 @@ window.SITE_I18N = {
       liteDesc: '中国版専用で、サーバーの切り替えはできません。1万回追加、自動補充、宝箱の自動開封、合成通知に対応。',
       btnLite: '中国版 Lite を入手',
       globalTitle: 'グローバル版 Lite EXE',
-      globalDesc: 'グローバル版専用で、サーバーの切り替えはできません。1万回追加、自動補充、宝箱の自動開封、合成通知に対応。',
+      globalDesc: 'v1.0.6.6 からのグローバル版専用アプリです。サーバーの切り替えはできません。1万回追加、自動補充、宝箱の自動開封、合成通知に対応。',
       btnGlobal: 'グローバル版 Lite を入手',
-      globalPending: 'ソースのみ公開 · このリリースにはグローバル版 Lite は含まれていません。',
+      globalPending: 'このリリースにはグローバル版 Lite は含まれていません。',
       themeStripTitle: '任意テーマパック（v1.0.5.2 以降共通・アプリ内からもワンクリック取得可能）',
       themeStripSub: '選択中の回線からオフライン .wttheme をダウンロード：'
     },
@@ -1252,7 +1252,7 @@ window.SITE_I18N = {
       m3Sub: 'Aemeath music player, Denia block mini-game, and Phrolova iPhrolova TV',
       m4Num: 'CN / Global',
       m4Title: 'Two regions, multiple languages',
-      m4Sub: 'Isolated sessions, five languages in source builds, low idle power use & seamless in-app updates'
+      m4Sub: 'Isolated sessions, five languages from v1.0.6.6, low idle power use & seamless in-app updates'
     },
     opt: {
       kicker: 'WHY WUWATAPPO HELPER',
@@ -1305,7 +1305,7 @@ window.SITE_I18N = {
       c5Title: 'HD Inventory Share PNG & Local Wardrobe Try-On',
       c5Desc: 'Export a grouped HD inventory poster with rarity pie chart in one click, or locally preview any unowned character, accessory, and 6-slot emote without touching your cloud gear.',
       c6Title: 'Regional Sessions, Languages & Monitors',
-      c6Desc: 'Switch between China and Global without signing out and pin your pet to a monitor. Source builds support Simplified and Traditional Chinese, Korean, Japanese and English.',
+      c6Desc: 'Switch between China and Global without signing out and pin your pet to a monitor. Starting with v1.0.6.6, Helper supports Simplified and Traditional Chinese, Korean, Japanese and English.',
       c7Title: 'Drop & Status Webhooks, Settings Backup & Local Token Copy',
       c7Desc: 'Connect ServerChan or compatible webhooks for rare chest drops and launch/exit events (encrypted locally), back up settings cleanly without credentials, and copy your Token locally.'
     },
@@ -1442,7 +1442,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: 'Download & Join the Community',
       lead: 'Links automatically stay synced with the latest GitHub Release. Exit any running WuwaTappo or older Helper from the system tray before upgrading.',
-      languages: 'v1.0.6.5 supports Simplified Chinese, Japanese and English. Traditional Chinese and Korean are in the source code and require a newer build that includes these changes.',
+      languages: 'v1.0.6.5 supports Simplified Chinese, Japanese and English. The v1.0.6.6 preview adds Traditional Chinese, Korean and a separate Global Lite edition.',
       mirrorProxy: 'GH-Proxy Mirror (Faster in CN)',
       mirrorGithub: 'GitHub Direct',
       syncStatic: 'Loaded bundled latest release manifest',
@@ -1464,9 +1464,9 @@ window.SITE_I18N = {
       liteDesc: 'China server only. No region switching. Includes +10,000, auto-refill, auto-claim and crafting reminders.',
       btnLite: 'Download Lite for CN',
       globalTitle: 'Lite EXE · Global',
-      globalDesc: 'Global server only. No region switching. Includes +10,000, auto-refill, auto-claim and crafting reminders.',
+      globalDesc: 'Available from v1.0.6.6 for Global only. No region switching. Includes +10,000, auto-refill, auto-claim and crafting reminders.',
       btnGlobal: 'Download Global Lite',
-      globalPending: 'Source preview · This release has no Global Lite download.',
+      globalPending: 'This release has no Global Lite download.',
       themeStripTitle: 'Optional Character Theme Packs (compatible across v1.0.5.2+; also downloadable inside Helper)',
       themeStripSub: 'Download offline .wttheme packs via your selected route:'
     },

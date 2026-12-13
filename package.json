@@ -1,6 +1,6 @@
 {
   "name": "wuwatappo-helper",
-  "version": "1.0.6-5",
+  "version": "1.0.6-6",
   "private": true,
   "description": "Non-official WuwaTappo helper patches and Windows packaging",
   "scripts": {
@@ -18,5 +18,5 @@
     "@napi-rs/canvas": "0.1.100",
     "playwright": "1.62.1"
   },
-  "releaseVersion": "1.0.6.5"
+  "releaseVersion": "1.0.6.6"
 }

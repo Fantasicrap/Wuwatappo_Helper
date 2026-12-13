@@ -34,13 +34,13 @@
 | Build | Available languages |
 | :--- | :--- |
 | [v1.0.6.5 release](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.5) | 简体中文, 日本語, English |
-| Current source build (unreleased) | 简体中文, **繁體中文**, 日本語, **한국어**, English |
+| v1.0.6.6 preview | 简体中文, **繁體中文**, 日本語, **한국어**, English |
 
-Choose a language on first launch or change it under **Settings → Application and updates → Language**. The source build adds Traditional Chinese and Korean for CN, Global and Lite. Changing the language of the website or README leaves the app setting untouched.
+Choose a language on first launch or change it under **Settings → Application and updates → Language**. The preview adds Traditional Chinese and Korean for CN, Global and Lite. Changing the language of the website or README leaves the app setting untouched.
 
-**Choosing a Lite server.** The v1.0.6.5 release of `Wuwatappo_Helper-<version>-Lite.exe` connects to the China server only. The current source also builds a separate `Wuwatappo_Helper-<version>-Lite-Global.exe` (unreleased) with embedded WebView2 sign-in for the Global server. Both Lite builds provide the same basic helpers and use a fixed server. Changing the display language leaves the server unchanged.
+**Choosing a Lite server.** The v1.0.6.5 release of `Wuwatappo_Helper-<version>-Lite.exe` connects to the China server only. The v1.0.6.6 preview adds a separate `Wuwatappo_Helper-1.0.6.6-Lite-Global.exe` with embedded WebView2 sign-in for the Global server. Both Lite builds provide the same basic helpers and use a fixed server. Changing the display language leaves the server unchanged.
 
-## Two optional settings in the source build
+## Two optional settings in the v1.0.6.6 preview
 
 Both are off by default and unavailable in the v1.0.6.5 release.
 

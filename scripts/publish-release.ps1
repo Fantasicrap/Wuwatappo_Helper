@@ -26,7 +26,7 @@ if ($release.tag_name -ne $tag -or $release.target_commitish -ne $Commit) {
 
 $prefix = "Wuwatappo_Helper-$version"
 $packages = @("$prefix.exe", "$prefix-Lite.exe", "$prefix-Setup.exe", "$prefix-Portable.zip")
-if ($release.assets.name -ccontains "$prefix-Lite-Global.exe") {
+if ([version]$version -ge [version]'1.0.6.6' -or $release.assets.name -ccontains "$prefix-Lite-Global.exe") {
     $packages += "$prefix-Lite-Global.exe"
 }
 if ([version]$version -ge [version]'1.0.5.2') {
