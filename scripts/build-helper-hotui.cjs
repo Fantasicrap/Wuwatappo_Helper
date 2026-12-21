@@ -12,6 +12,8 @@ const UI_MODULES = [
   'patches/room/room-history-ui.js',
   'patches/core/monitor-preference.js',
   'patches/core/settings-backup.js',
+  'patches/core/synthesis-batch-core.js',
+  'patches/core/synthesis-batch-ui.js',
   'patches/social/leaderboard-ui.js',
   'patches/core/update-ui.js',
   'patches/themes/theme-assets.js',

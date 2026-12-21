@@ -20,15 +20,15 @@
   const VALID_MIRRORS = ['gh-proxy', 'github'];
 
   const FALLBACK_RELEASE = {
-    tag: 'v1.0.6.6',
-    version: '1.0.6.6',
+    tag: 'v1.0.6.7',
+    version: '1.0.6.7',
     live: false,
     assets: {
-      full: { name: 'Wuwatappo_Helper-1.0.6.6.exe', size: 69922304 },
-      setup: { name: 'Wuwatappo_Helper-1.0.6.6-Setup.exe', size: 71414331 },
-      portable: { name: 'Wuwatappo_Helper-1.0.6.6-Portable.zip', size: 69480685 },
-      lite: { name: 'Wuwatappo_Helper-1.0.6.6-Lite.exe', size: 67334656 },
-      globalLite: { name: 'Wuwatappo_Helper-1.0.6.6-Lite-Global.exe', size: 67604480 },
+      full: { name: 'Wuwatappo_Helper-1.0.6.7.exe', size: 70022656 },
+      setup: { name: 'Wuwatappo_Helper-1.0.6.7-Setup.exe', size: 71454832 },
+      portable: { name: 'Wuwatappo_Helper-1.0.6.7-Portable.zip', size: 69497413 },
+      lite: { name: 'Wuwatappo_Helper-1.0.6.7-Lite.exe', size: 67335680 },
+      globalLite: { name: 'Wuwatappo_Helper-1.0.6.7-Lite-Global.exe', size: 67606016 },
       aemeath: { name: 'aemeath.wttheme', size: 17995154 },
       denia: { name: 'denia.wttheme', size: 10678 },
       phrolova: { name: 'phrolova.wttheme', size: 10666 },
@@ -518,7 +518,7 @@
       }));
       renderReleaseUI();
     } catch {
-      /* Offline or API rate-limited: silently retain static v1.0.6.6 manifest */
+      /* Offline or API rate-limited: silently retain static v1.0.6.7 manifest */
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
     }

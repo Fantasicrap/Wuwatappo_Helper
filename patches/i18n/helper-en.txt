@@ -745,3 +745,34 @@ A/D 或 ←/→ 移动　R 或 ↑ 旋转|A/D or ←/→: Move · R or ↑: Rota
 桌宠隐藏时暂停装饰动画，显示后自动恢复|Pause decorative animations while the pet is hidden. Resume when visible.
 省资源模式设置保存失败|Could not save Resource saver settings.
 低内存导出（分段保存，画质不变）|Low-memory export (split images, same quality)
+合成记录|Craft History
+关闭合成记录|Close craft history
+一键批量|Batch
+后台自动|Auto
+手动单次|Single
+清空记录|Clear
+再次点击确认清空|Click again to clear
+当前分类下暂无合成记录。|No craft records in this category.
+暂无合成记录。使用一键合成、手动合成或开启后台自动合成后，消耗与产出将记录在这里。|No craft history yet. Batch, manual, and background auto-craft results will appear here.
+查看合成历史（含消耗材料与获得物品）|View craft history (materials consumed and items obtained)
+查看明细|Details
+清空展示|Clear
+一键批量合成预览|Batch Craft Preview
+允许低→高级联继续合成（升阶出的新重复继续合）|Cascade low-to-high (keep upgrading newly created duplicates)
+仅平阶无法升阶的顶阶重复（金角色 / 紫配件 / 紫表情）|Top-rarity only (Gold roles / Purple accessories & emotes)
+以后不再提示，点击一键合成直接开始（可在设置中恢复）|Don't ask again — start immediately (can re-enable in Settings)
+确认开始合成|Start Crafting
+一键合成|Batch Craft
+登录后可批量合成|Sign in to batch craft
+当前暂无可批量合成的重复素材|No eligible duplicate materials for batch crafting
+按原版规则批量合成多余素材（每种保留 1 个）|Batch craft excess duplicates using official rules (keeps 1 of each)
+暂无可批量合成的重复素材|No eligible duplicates to craft
+一键与自动合成|Batch & Auto Craft
+满 10 个重复素材自动升阶合成|Auto-upgrade when 10 duplicates are available
+满 5 个顶阶重复素材自动平阶合成（金角色 / 紫配件 / 紫表情）|Auto same-tier craft at 5 max-rarity duplicates (Gold roles / Purple accessories & emotes)
+某品类顶阶全图鉴集齐后自动跳过平阶|Skip auto same-tier once that category's max rarity is fully collected
+一键合成跳过预览确认（点击直接开始）|Skip batch craft confirmation preview (start immediately)
+沿用原版规则：同类别同稀有度汇总、每种素材保留 1 个；后台自动合成会在联网且未手动合成时串行节流执行，并自动记入合成页「合成记录」。|Follows official rules (pooled by type & rarity, keeps 1 copy each). Runs serially in the background while online and idle, logging results to Craft History.
+自动合成设置保存失败|Could not save auto-craft settings.
+混合合成|Mixed Craft
+后台自动合成正在进行中，请稍候再试|Background auto-craft is in progress. Please try again in a moment.

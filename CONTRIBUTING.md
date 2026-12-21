@@ -29,7 +29,7 @@
 
 ## 3. 从官方原件完整构建
 
-**Lite 区服选择**。国服使用 `Wuwatappo_Helper-1.0.6.6-Lite.exe`，国际服使用 `Wuwatappo_Helper-1.0.6.6-Lite-Global.exe`，通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
+**Lite 区服选择**。国服使用 `Wuwatappo_Helper-1.0.6.7-Lite.exe`，国际服使用 `Wuwatappo_Helper-1.0.6.7-Lite-Global.exe`，通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
 
 ```powershell
 # 0. 解包官方 1.0.6 前端资源到 dist/upstream-1.0.6（首次执行一次即可）
@@ -71,7 +71,7 @@ node tests/test-room-visibility.cjs
 
 # 原生宿主、更新器、图标与安装卸载校验（传入构建输出目录）
 pwsh -File tests/test-package.ps1 -DistributionDirectory dist\out
-pwsh -File tests/test-launcher.ps1 -DistributionDirectory dist\out -PayloadPath dist\migration-1.0.6.6\payload.exe
+pwsh -File tests/test-launcher.ps1 -DistributionDirectory dist\out -PayloadPath dist\migration-1.0.6.7\payload.exe
 pwsh -File tests/test-helper-update.ps1 -DistributionDirectory dist\out
 pwsh -File tests/test-icon.ps1 -DistributionDirectory dist\out -IncludeInstaller
 ```

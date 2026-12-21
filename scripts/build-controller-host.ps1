@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$OutputDirectory,[string]$SdlPath,[string]$PayloadPath,[string]$GlobalPayloadPath,[string]$WebViewSdkPath,[switch]$Lite,[switch]$Alpha,[switch]$OriginalIcon,[switch]$GlobalLite)
+﻿param([Parameter(Mandatory=$true)][string]$OutputDirectory,[string]$SdlPath,[string]$PayloadPath,[string]$GlobalPayloadPath,[string]$WebViewSdkPath,[switch]$Lite,[switch]$Alpha,[switch]$OriginalIcon,[switch]$GlobalLite)
 if($GlobalLite -and !$Lite){throw 'GlobalLite requires -Lite'}
 $ErrorActionPreference='Stop'
 if($Lite -and $Alpha){throw 'Alpha requires the full Helper launcher'}
@@ -29,11 +29,13 @@ $uiFile=Join-Path $hostDir 'controller-ui.js'
 $monitor=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/core/monitor-preference.js'))
 $updateUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/core/update-ui.js'))
 $backupUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/core/settings-backup.js'))
+$synthCore=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/core/synthesis-batch-core.js'))
+$synthUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/core/synthesis-batch-ui.js'))
 $leaderboardUi=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/social/leaderboard-ui.js'))
 $themeAssets=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/themes/theme-assets.js'))
 $deniaEffects=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/themes/denia-theme.js'))
 $phrolovaTheme=[IO.File]::ReadAllText((Join-Path $repoRoot 'patches/themes/phrolova-theme.js'))
-[IO.File]::WriteAllText($uiFile,(@($core,$ui,$roomCore,$roomUi,$monitor,$backupUi,$leaderboardUi,$updateUi,$themeAssets,$deniaEffects,$phrolovaTheme) -join "`n"),[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText($uiFile,(@($core,$ui,$roomCore,$roomUi,$monitor,$backupUi,$synthCore,$synthUi,$leaderboardUi,$updateUi,$themeAssets,$deniaEffects,$phrolovaTheme) -join "`n"),[Text.UTF8Encoding]::new($false))
 }
 $versionSource=Join-Path $hostDir 'Version.cs'
 [IO.File]::WriteAllText($versionSource,('[assembly: System.Reflection.AssemblyVersion("{0}")] [assembly: System.Reflection.AssemblyFileVersion("{0}")]' -f $pkg.releaseVersion))

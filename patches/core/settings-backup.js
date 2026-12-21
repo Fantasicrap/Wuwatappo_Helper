@@ -5,6 +5,7 @@ const BACKUP_EXACT=new Set([
  'wuwatappo-auto-claim-chests-v1',
  'wuwatappo-low-balance-refill-v1',
  'wuwatappo-synthesis-reminder-v1',
+ 'wuwatappo-auto-synthesis-v1',
  'wuwatappo-hotkeys-v1',
  'wuwatappo-keyboard-ui-v1',
  'wuwatappo-keyboard-last-mode-v1',
