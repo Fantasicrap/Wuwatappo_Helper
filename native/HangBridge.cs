@@ -36,6 +36,7 @@ static class HangBridge
         lock (Gate)
         {
             currentRegion = isGlobal ? "global" : "cn";
+            LoadGuest(helperData);
             configPath = Path.Combine(helperData, "lifecycle-webhook.json");
             cfg = LoadConfig() ?? new WebhookConfig();
         }
@@ -128,7 +129,7 @@ static class HangBridge
         string url, region;
         lock (Gate)
         {
-            if (!cfg.enabled || !cfg.notifyOnStart) return;
+            if (guestName != "" || !cfg.enabled || !cfg.notifyOnStart) return;
             url = Unprotect(cfg.webhookUrlProtected);
             region = currentRegion;
         }
@@ -141,7 +142,7 @@ static class HangBridge
         string url, region;
         lock (Gate)
         {
-            if (!cfg.enabled || !cfg.notifyOnExit) return;
+            if (guestName != "" || !cfg.enabled || !cfg.notifyOnExit) return;
             url = Unprotect(cfg.webhookUrlProtected);
             region = currentRegion;
         }
@@ -152,8 +153,11 @@ static class HangBridge
     internal static string HandleRoute(string method, string route, string rawBody)
     {
         string path = route.Split('?')[0];
+        if (path == "/hang/guest") return method == "GET" ? Json().Serialize(new { name = guestName }) : Json().Serialize(PollGuest(rawBody));
         if (method == "GET" && path == "/hang/status")
             return Json().Serialize(BuildStatus());
+        if (method == "POST" && path == "/hang/device")
+            return Json().Serialize(SelectDevice(rawBody));
         if (method == "POST" && path == "/hang/config")
             return Json().Serialize(UpdateConfig(rawBody));
         if (method == "POST" && (path == "/hang/test" || path == "/hang/control"))
@@ -163,6 +167,93 @@ static class HangBridge
         if (method == "POST" && (path == "/hang/clear" || path == "/hang/unbind"))
             return Json().Serialize(ClearWebhook());
         return "{\"ok\":false,\"error\":\"not_found\"}";
+    }
+
+    // Only use the user's saved HTTPS TappoHang hook. Never forward the request body verbatim.
+    static object SelectDevice(string rawBody)
+    {
+        try
+        {
+            string url;
+            lock (Gate)
+            {
+                if (currentRegion != "cn") return new { ok = false, error = "仅支持国服" };
+                url = Unprotect(cfg.webhookUrlProtected);
+            }
+            Uri uri;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out uri) || uri.Scheme != "https" ||
+                uri.UserInfo != "" || uri.Fragment != "" || uri.Query != "" ||
+                !System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath, @"/api/hook/[a-zA-Z0-9_-]{16,128}/?$"))
+                return new { ok = false, error = "请先保存 HTTPS 的 TappoHang 专属 Webhook 链接。" };
+            var map = Json().Deserialize<Dictionary<string, object>>(rawBody);
+            string choice = ParseString(map, "choice"), salt = ParseString(map, "salt"),
+                owner = ParseString(map, "owner"), desktop = ParseString(map, "desktop");
+            if ((choice != "check" && choice != "cloud" && choice != "local") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(salt, "^[a-f0-9]{32}$") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(owner, "^[a-f0-9]{64}$") ||
+                (desktop != "" && !System.Text.RegularExpressions.Regex.IsMatch(desktop, "^[a-f0-9]{64}$")))
+                return new { ok = false, error = "设备信息无效" };
+            int code;
+            var body = new { @event = "helper-device", choice, salt, owner, desktop };
+            string text = PostJson(url, Json().Serialize(body), out code, true);
+            if (code != 200) return new { ok = false, error = "请检查绑定账号、专属链接和服务端版本。" };
+            var response = Json().Deserialize<Dictionary<string, object>>(text);
+            string name = ParseString(response, "name"), mode = ParseString(response, "mode");
+            if (mode == "token" && name == "") return new { ok = choice != "cloud" && ParseBool(response, "ok", false), name, mode };
+            if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^Tappo-[0-9]{5,16}$") ||
+                (mode != "shared" && mode != "separate" && mode != "unknown"))
+                return new { ok = false, error = "请升级 TappoHang 服务端。" };
+            string proof = ParseString(response, "proof");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(proof,"^[0-9a-f]{64}$")) proof="";
+            return new { ok = ParseBool(response, "ok", false), name, mode, proof };
+        }
+        catch { return new { ok = false, error = "设备请求未确认，请在挂机网页查看状态。" }; }
+    }
+
+    static string guestName = "", guestUrl = "", guestKey = "";
+    static readonly string guestInstance = Guid.NewGuid().ToString("N");
+    static void LoadGuest(string dir)
+    {
+        guestName = guestUrl = guestKey = "";
+        if (currentRegion != "cn") return;
+        string file = Path.Combine(dir, "tappohang-vm.dpapi");
+        if (!File.Exists(file)) return;
+        var map = Json().Deserialize<Dictionary<string,object>>(Unprotect(File.ReadAllText(file).Trim()));
+        string name = ParseString(map, "name"), endpoint = ParseString(map, "endpoint"), key = ParseString(map, "key");
+        Uri uri;
+        if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^Tappo-[0-9]{5,9}$") ||
+            !String.Equals(name, Environment.MachineName, StringComparison.OrdinalIgnoreCase) ||
+            !System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-zA-Z0-9_-]{32}$") ||
+            !Uri.TryCreate(endpoint, UriKind.Absolute, out uri) || uri.Scheme != "https" ||
+            uri.UserInfo != "" || uri.Query != "" || uri.Fragment != "" ||
+            !uri.AbsolutePath.EndsWith("/api/vm/poll",StringComparison.Ordinal))
+            throw new InvalidOperationException("虚拟机配对与当前 Windows 环境不符，请检查配置。");
+        guestName = name; guestUrl = endpoint; guestKey = key;
+    }
+
+    static object PollGuest(string raw)
+    {
+        if (guestName == "") return new { ok = false };
+        try
+        {
+            var map = Json().Deserialize<Dictionary<string,object>>(raw);
+            string state = ParseString(map,"state"), ack = ParseString(map,"ack"),
+                owner = ParseString(map,"owner"), device = ParseString(map,"device");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(state,"^(online|offline|error|signed-out)$") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(ack,"^[a-zA-Z0-9_-]{0,48}$") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(owner,"^([0-9a-f]{64})?$") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(device,"^([0-9a-f]{64})?$")) return new {ok=false};
+            var data = new { name=guestName, key=guestKey, agent=guestInstance, state, ack, owner, device };
+            int status;
+            string json = PostJson(guestUrl,Json().Serialize(data),out status,true,4500);
+            if (status != 200) return new {ok=false};
+            var result=Json().Deserialize<Dictionary<string,object>>(json);
+            string revision=ParseString(result,"revision"), desired=ParseString(result,"desired");
+            if ((desired!="online" && desired!="offline") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(revision,"^[a-zA-Z0-9_-]{32,48}$")) return new {ok=false};
+            return new {ok=true,revision,desired};
+        }
+        catch { return new {ok=false}; }
     }
 
     static object BuildStatus()
@@ -236,7 +327,7 @@ static class HangBridge
         string url, region;
         lock (Gate)
         {
-            if (!cfg.enabled || !cfg.notifyOnChest) return new { ok = true, skipped = true };
+            if (guestName != "" || !cfg.enabled || !cfg.notifyOnChest) return new { ok = true, skipped = true };
             url = Unprotect(cfg.webhookUrlProtected);
             region = currentRegion;
         }
@@ -396,13 +487,14 @@ static class HangBridge
         }
     }
 
-    static string PostJson(string url, string jsonBody, out int statusCode)
+    static string PostJson(string url, string jsonBody, out int statusCode, bool device = false, int timeout = 23500)
     {
         statusCode = 0;
         HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
         req.Method = "POST";
-        req.Timeout = HttpTimeoutMs;
-        req.ReadWriteTimeout = HttpTimeoutMs;
+        if (device) req.AllowAutoRedirect = false;
+        req.Timeout = device ? timeout : HttpTimeoutMs;
+        req.ReadWriteTimeout = req.Timeout;
         req.ContentType = "application/json; charset=utf-8";
         req.Accept = "application/json";
         req.UserAgent = "WuwatappoHelper-Webhook/1.0";

@@ -17,7 +17,7 @@ assert(!alpha||(v104&&!lite),'Alpha requires the full WuwaTappo 1.0.4 build');
 assert(!globalRegion||(v105&&(!lite||v106)),'Global Lite requires 1.0.6+');
 const base=v107?'1.0.7':v106?'1.0.6':v105?'1.0.5':v104?'1.0.4':'1.0.3';
 const configuredTarget=require('../../../package.json').releaseVersion;
-const target=configuredTarget.startsWith(base+'.')?configuredTarget:v107?'1.0.7.1':v106?'1.0.6.1':v105?'1.0.5.3':v104?'1.0.4.7':'1.0.3.4';
+const target=configuredTarget.startsWith(base+'.')?configuredTarget:v107?'1.0.7.2':v106?'1.0.6.1':v105?'1.0.5.3':v104?'1.0.4.7':'1.0.3.4';
 const edition=lite?'lite':alpha?'alpha':'full';
 const root=path.resolve(__dirname,'../../..'),input=process.env.WUWA_SOURCE_EXE||(v107&&fs.existsSync(path.join(root,'dist/official-107/WuwaTappo.exe'))?path.join(root,'dist/official-107/WuwaTappo.exe'):'F:/WuwaTappo/WuwaTappo.exe'),stage=path.join(root,'dist/upstream-'+base),out=path.join(root,'dist/migration-'+target+(globalRegion&&lite?'-lite-global':globalRegion?'-global':edition==='full'?'':'-'+edition));fs.mkdirSync(out,{recursive:true});
 const original=fs.readFileSync(input),hash=b=>crypto.createHash('sha256').update(b).digest('hex'),manifest=JSON.parse(fs.readFileSync(path.join(stage,'extraction-manifest.json'),'utf8'));
@@ -382,7 +382,7 @@ function groupSettings(source){
  const region=v105&&!lite?['__wtRegionUi.render(e,"'+(globalRegion?'global':'cn')+'",Oe,()=>import("./quitApp-KiLkJnLY.js").then(m=>m.quitApp()))']:[];
  const sections=[
   group('basic',[take('__wtPanelLayout.basic'),take('__wtSynthesis.renderBasicSettings'),...(!lite&&v106&&!alpha?[take('"wt-auto-synth"')]:[])]),
-  group('account',[take('"setting_nickname"'),...(v107?[take('"setting_login_devices"')]:[]),take('"setting_total_click"'),take('"setting_redeem_code"'),...region,take('"setting_view_log"')])
+  group('account',[take('"setting_nickname"'),...(v107?[take('"setting_login_devices"')]:[]),...(v107&&!lite&&!globalRegion?['Te.value?__wtHang(e):te("",!0)']:[]),take('"setting_total_click"'),take('"setting_redeem_code"'),...region,take('"setting_view_log"')])
  ];
  if(!lite)sections.push(group('input',[take('__wtKeyboardUi.renderSettings'),take('__wtHotkeys.render')]));
  sections.push(group('desktop',[
@@ -439,6 +439,15 @@ if(v105){
    .replaceAll('kuro_${e}=', 'kuro_global_${e}=')
    .replaceAll('"wuwatappo-login-cuid"','"wuwatappo-global-login-cuid"');
  }
+}
+if(v107&&!lite&&!globalRegion){
+ common+='\n'+read('social/hang-device.js');
+ for(const method of ['Login','uidLogin'])common=editFunction(common,method,x=>once(x,'await getLoginDevice()','await __wtVmLoginDevice()'));
+ panel=once(panel,'__wu107_183382(),await __wu107_183805()','__wu107_183382(),!await __wtVm()&&await __wu107_183805()');
+ settings=once(settings,'__wu107_11897=y(!1),','__wtHang=__wtHangSettings(y,()=>__wu105_812.userInfo),__wu107_11897=y(!1),');
+ settings+='\nimport{__wtHangSettings}from"./index-CuzHFfJW.js";\n';
+ panel=once(panel,synthesisInit,synthesisInit+'__wtHangListener(()=>R.userInfo,()=>{__wu107_183382();return __wu107_183805()},Ai);');
+ panel+='\nimport{__wtHangListener,__wtVm}from"./index-CuzHFfJW.js";\n';
 }
 if(v104)settings=groupSettings(settings);
 if(alpha){
