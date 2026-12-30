@@ -5,7 +5,7 @@
   #define OutputDir "..\dist"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.0.6.7"
+  #define AppVersion "1.0.7.1"
 #endif
 
 [Setup]
@@ -46,10 +46,18 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; Flags: unchecked; 
 [Files]
 Source: "{#SourceDir}\Wuwatappo_Helper-{#AppVersion}.exe"; DestDir: "{app}"; DestName: "Wuwatappo_Helper.exe"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\CONTRIBUTING.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\ARCHITECTURE.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs
+Source: "..\docs\i18n\README.en.md"; DestDir: "{app}\docs\i18n"; Flags: ignoreversion
+Source: "..\docs\i18n\README.ja.md"; DestDir: "{app}\docs\i18n"; Flags: ignoreversion
+Source: "..\docs\i18n\README.ko.md"; DestDir: "{app}\docs\i18n"; Flags: ignoreversion
+Source: "..\docs\i18n\README.zh-TW.md"; DestDir: "{app}\docs\i18n"; Flags: ignoreversion
+Source: "..\docs\guides\使用说明.md"; DestDir: "{app}\docs\guides"; Flags: ignoreversion
+Source: "..\docs\guides\手柄使用说明.md"; DestDir: "{app}\docs\guides"; Flags: ignoreversion
+Source: "..\docs\guides\图鉴试装.md"; DestDir: "{app}\docs\guides"; Flags: ignoreversion
+Source: "..\docs\guides\主题.md"; DestDir: "{app}\docs\guides"; Flags: ignoreversion
+Source: "..\docs\guides\联机位置记忆.md"; DestDir: "{app}\docs\guides"; Flags: ignoreversion
+Source: "..\docs\guides\库存稀有度.md"; DestDir: "{app}\docs\guides"; Flags: ignoreversion
+Source: "..\docs\guides\i弗TV.md"; DestDir: "{app}\docs\guides"; Flags: ignoreversion
 Source: "..\DISCLAIMER.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\licenses\SDL3-LICENSE.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion

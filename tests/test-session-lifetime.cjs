@@ -1,10 +1,10 @@
-const {fixturePath,v105,v106}=require('./fixtures/upstream-fixtures.cjs');
+const {fixturePath,v105,v106,v107}=require('./fixtures/upstream-fixtures.cjs');
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{babelParse,traverse}=require('playwright/lib/transform/babelBundle');
 function extract(s){const found={};traverse(babelParse(s,'common',true),{FunctionDeclaration(p){if(['parseTokenExpireMs','getTokenRemainingMs','shouldRenewToken','applyAuthTokens','extendTokenExpireLocally','clearAuthTokens','renewTokenIfNeeded','handleApiCode','processResponseError','renewTokenBeforeRequest'].includes(p.node.id.name))found[p.node.id.name]=s.slice(p.node.start,p.node.end)},ClassDeclaration(p){if(p.node.id.name==='Request')found.Request=s.slice(p.node.start,p.node.end)},VariableDeclarator(p){if(p.node.id.name==='__wtLongRun')found.longRun=s.slice(p.node.init.start,p.node.init.end)}});return found}
 const original=extract(fs.readFileSync(fixturePath('dist/upstream-1.0.3/index-CuzHFfJW.js'),'utf8')),patched=extract(fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CuzHFfJW.js'),'utf8')),day=86400000;
 function setup(code=patched){
  let time=0,requests=0,logouts=0;const jar=new Map(),calls=[],hooks={};const renewal=()=>({data:v105?{expire_at_ms:1800000000000+time+7*day}:true});let response=async()=>renewal();
- const ctx={performance:{now:()=>time},Date:class extends Date{static now(){return 1800000000000+time}},Math,Number,String,console:{warn(){}},...(!v106&&{TOKEN_COOKIE_DAYS:7}),TOKEN_RENEW_THRESHOLD_MS:2*day,renewInFlight:null,__wtRenewRetryAt:0,__wtRenewLastClock:0,
+ const ctx={isDeviceSessionSleeping:()=>jar.get("deviceSleeping")?.value==="1",setDeviceSessionSleeping:v=>ctx.setCookie("deviceSleeping",v?"1":"",v?1:-1),performance:{now:()=>time},Date:class extends Date{static now(){return 1800000000000+time}},Math,Number,String,console:{warn(){}},...(!v106&&{TOKEN_COOKIE_DAYS:7}),TOKEN_RENEW_THRESHOLD_MS:2*day,renewInFlight:null,__wtRenewRetryAt:0,__wtRenewLastClock:0,
  getCookie:key=>{const e=jar.get(key);return e&&e.until>time?e.value:null},setCookie:(key,value,days)=>{if(days<0)jar.delete(key);else jar.set(key,{value,until:days instanceof Date?days.getTime()-1800000000000:time+days*day})},
  refreshToken:()=>{requests++;return response()},unwrapApiData:e=>e.data,parseApiErrorCode:e=>typeof e.code==='number'?e.code:null,
  isApiSuccess:c=>c===0||c===200,logDiagnostic:(scope,event,props)=>calls.push({scope,event,props}),__vitePreload:async()=>({logoutAccount:()=>{logouts++}}),
@@ -33,6 +33,14 @@ const error=(status,token='test-session-A',data)=>({config:{url:'api/frontend/us
   invalidDate.setResponse(async()=>({data:{expire_at_ms:Number.MAX_SAFE_INTEGER}}));
   assert.equal(await invalidDate.ctx.renew(),false);
   assert.equal(invalidDate.jar.get('infoToken').until,7*day);
+ }
+ if(v107){
+  const asleep=setup();
+  asleep.ctx.authFailure(12002);
+  assert.equal(asleep.ctx.isDeviceSessionSleeping(),true);
+  assert.equal(await asleep.ctx.renew(true),true);
+  assert.equal(asleep.jar.get('deviceSleeping').until,asleep.jar.get('infoToken').until);
+  assert.equal(asleep.logouts,0);
  }
  const down=setup();down.setTime(6*day);down.setResponse(async()=>{throw new Error('Network Error')});assert.equal(await down.ctx.renew(),false);for(let i=0;i<50;i++)await down.ctx.renew();assert.equal(down.requests,1,'Transport failures back off instead of renewing before every save');assert.equal(down.ctx.getCookie('infoToken'),'test-session-A');down.advance(30000);down.setResponse(async()=>down.renewal());assert.equal(await down.ctx.renew(),true);assert.equal(down.requests,2);
  const race=setup();race.setTime(6*day);let release;race.setResponse(()=>new Promise(r=>release=r));const first=race.ctx.renew(),second=race.ctx.renew();assert.equal(race.requests,1);race.ctx.apply({token:'test-session-B',expire_time:String(1800000000000+20*day)});const expiry=race.ctx.getCookie('lastLoginTime');release(race.renewal());assert.equal(await first,false);assert.equal(await second,false);assert.equal(race.ctx.getCookie('lastLoginTime'),expiry,'Old renewals cannot extend another account');

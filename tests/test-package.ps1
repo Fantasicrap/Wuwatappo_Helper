@@ -17,18 +17,26 @@ if ($setupProcess.ExitCode -ne 0) { throw ('Package test installer failed: ' + $
 $files = @{
     'Wuwatappo_Helper.exe' = (Join-Path $distDir "Wuwatappo_Helper-$helperVersion.exe")
     'README.md' = (Join-Path $repoRoot 'README.md')
-    'README.ja.md' = (Join-Path $repoRoot 'docs/i18n/README.ja.md')
-    'README.en.md' = (Join-Path $repoRoot 'docs/i18n/README.en.md')
     'DISCLAIMER.txt' = (Join-Path $repoRoot 'DISCLAIMER.txt')
     'THIRD_PARTY_NOTICES.md' = (Join-Path $repoRoot 'THIRD_PARTY_NOTICES.md')
     'licenses/SDL3-LICENSE.txt' = (Join-Path $repoRoot 'licenses/SDL3-LICENSE.txt')
 }
-foreach ($name in $files.Keys) {
-    $expected = (Get-FileHash -LiteralPath $files[$name] -Algorithm SHA256).Hash
-    $actual = (Get-FileHash -LiteralPath (Join-Path $targetPath $name) -Algorithm SHA256).Hash
-    if ($actual -ne $expected) { throw ('Installed bytes differ: ' + $name) }
+$files['CHANGELOG.md'] = Join-Path $repoRoot 'CHANGELOG.md'
+foreach ($doc in Get-Content -LiteralPath (Join-Path $repoRoot 'scripts/release-docs.txt') -Encoding UTF8) {
+    if ($doc -notmatch '^docs/(guides|i18n)/[^/\\]+\.md$') { throw "Non-user documentation: $doc" }
+    $files[$doc] = Join-Path $repoRoot $doc
 }
-if (Test-Path -LiteralPath (Join-Path $targetPath 'docs')) { throw 'Internal docs directory should not be packaged into Setup' }
+function Assert-DistributionFiles([string]$Root, [string]$ExeName) {
+    $actual = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Force)
+    if ($actual.Count -ne $files.Count) { throw "Unexpected package contents: $Root" }
+    foreach ($name in $files.Keys) {
+        $leaf = if ($name -eq 'Wuwatappo_Helper.exe') { $ExeName } else { $name }
+        $expected = (Get-FileHash -LiteralPath $files[$name]).Hash
+        $hash = (Get-FileHash -LiteralPath (Join-Path $Root $leaf)).Hash
+        if ($hash -ne $expected) { throw "Package mismatch: $name" }
+    }
+}
+Assert-DistributionFiles $targetPath 'Wuwatappo_Helper.exe'
 if (Test-Path -LiteralPath (Join-Path $targetPath 'unins000.exe')) { throw 'Package test unexpectedly created an uninstaller' }
 $zipFile = Join-Path $distDir "Wuwatappo_Helper-$helperVersion-Portable.zip"
 $zipTarget = $targetPath + '-zip'
@@ -36,7 +44,7 @@ Expand-Archive -LiteralPath $zipFile -DestinationPath $zipTarget
 $zipExe = Join-Path $zipTarget "Wuwatappo_Helper/Wuwatappo_Helper-$helperVersion.exe"
 if (@(Get-ChildItem -LiteralPath (Split-Path -Parent $zipExe) -Filter 'Wuwatappo_Helper*.exe' -File).Count -ne 1) { throw 'Portable package contains stale executable names' }
 if ((Get-FileHash -LiteralPath $zipExe -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $files['Wuwatappo_Helper.exe'] -Algorithm SHA256).Hash) { throw 'Portable EXE hash mismatch' }
-if (Test-Path -LiteralPath (Join-Path $zipTarget 'Wuwatappo_Helper/docs')) { throw 'Internal docs directory should not be packaged into Portable ZIP' }
+Assert-DistributionFiles (Split-Path -Parent $zipExe) (Split-Path -Leaf $zipExe)
 $result = [ordered]@{ passed=$true; installedFilesMatch=$true; portableExeMatches=$true; appStarted=$false; testModeSkipsShortcutsAndUninstallRegistry=$true; nativeUiTested=$false }
 $resultJson = $result | ConvertTo-Json
 [IO.File]::WriteAllText((Join-Path $distDir 'package-verification.json'), $resultJson, [Text.UTF8Encoding]::new($false))

@@ -5,7 +5,8 @@ function babelParse(source,file,module){
  try{return parse(source,file,module)}
  catch(error){throw Error(`${file} at ${error.loc?.line}:${error.loc?.column}: ${source.slice(error.pos-100,error.pos+100)}`)}
 }
-const v106=process.argv.includes('--v106');
+const v107=process.argv.includes('--v107');
+const v106=v107||process.argv.includes('--v106');
 const v105=v106||process.argv.includes('--v105');
 const globalRegion=process.argv.includes('--global');
 const v104=v105||process.argv.includes('--v104');
@@ -14,13 +15,14 @@ const alpha=process.argv.includes('--alpha');
 assert(!lite||v104,'Lite requires WuwaTappo 1.0.4');
 assert(!alpha||(v104&&!lite),'Alpha requires the full WuwaTappo 1.0.4 build');
 assert(!globalRegion||(v105&&(!lite||v106)),'Global Lite requires 1.0.6+');
-const base=v106?'1.0.6':v105?'1.0.5':v104?'1.0.4':'1.0.3';
+const base=v107?'1.0.7':v106?'1.0.6':v105?'1.0.5':v104?'1.0.4':'1.0.3';
 const configuredTarget=require('../../../package.json').releaseVersion;
-const target=configuredTarget.startsWith(base+'.')?configuredTarget:v106?'1.0.6.1':v105?'1.0.5.3':v104?'1.0.4.7':'1.0.3.4';
+const target=configuredTarget.startsWith(base+'.')?configuredTarget:v107?'1.0.7.1':v106?'1.0.6.1':v105?'1.0.5.3':v104?'1.0.4.7':'1.0.3.4';
 const edition=lite?'lite':alpha?'alpha':'full';
-const root=path.resolve(__dirname,'../../..'),input=process.env.WUWA_SOURCE_EXE||'F:/WuwaTappo/WuwaTappo.exe',stage=path.join(root,'dist/upstream-'+base),out=path.join(root,'dist/migration-'+target+(globalRegion&&lite?'-lite-global':globalRegion?'-global':edition==='full'?'':'-'+edition));fs.mkdirSync(out,{recursive:true});
+const root=path.resolve(__dirname,'../../..'),input=process.env.WUWA_SOURCE_EXE||(v107&&fs.existsSync(path.join(root,'dist/official-107/WuwaTappo.exe'))?path.join(root,'dist/official-107/WuwaTappo.exe'):'F:/WuwaTappo/WuwaTappo.exe'),stage=path.join(root,'dist/upstream-'+base),out=path.join(root,'dist/migration-'+target+(globalRegion&&lite?'-lite-global':globalRegion?'-global':edition==='full'?'':'-'+edition));fs.mkdirSync(out,{recursive:true});
 const original=fs.readFileSync(input),hash=b=>crypto.createHash('sha256').update(b).digest('hex'),manifest=JSON.parse(fs.readFileSync(path.join(stage,'extraction-manifest.json'),'utf8'));
 const sourceHashes={
+ '1.0.7':'b0e619ffc017937e1c34e61e5c7f33b0d5b5c0b6a0417e14de5803b5ed2b9841',
  '1.0.6':'6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96',
  '1.0.5':'06a7222645e5da3a86baeaea3bb61a1f63c0408df1e21d5b985a9eb01054b7ae',
  '1.0.4':'ee829c55916619ea2882e4a13546cbaf2f880363237608285105c7a4958e70b3',
@@ -28,7 +30,9 @@ const sourceHashes={
 };
 assert.equal(hash(original),sourceHashes[base]);
 assert.equal(manifest.sourceSha256,hash(original),'Extraction must match the source executable');
-const assets=v106?{
+const assets=v107?{
+ panel:'index-D6nMp6kH.js',common:'index-BgjmWemv.js',settings:'index-Bf6bMMDu.js',bridge:'switchDisplayMonitor-Dqw3HSV8.js',about:'index-BxWT9Jjh.js',emit:'dB',quitApp:'quitApp-CPFF8ZhU.js',useLogin:'useLogin-CY_kOIEg.js',login:'login-D9Y2Kz9s.js'
+}:v106?{
  panel:'index-BIjyJvO4.js',common:'index-xsA2MGQ8.js',settings:'index-BCb7EsMS.js',bridge:'switchDisplayMonitor-BrGq9p38.js',about:'index-D3U9U4xf.js',emit:'dj',quitApp:'quitApp-CulLCdGV.js',useLogin:'useLogin-C3_W3LAq.js',login:'login-BrmTnfVB.js'
 }:v105?{
  panel:'index-BGIVWra7.js',common:'index-BelNnexT.js',settings:'index-Gk2CevxF.js',bridge:'switchDisplayMonitor-CKvd7TTl.js',about:'index-DerGl5Jb.js',emit:'dc',quitApp:'quitApp-UMRgPMAI.js',useLogin:'useLogin-Czal3z48.js',login:'login-D7Mrat3T.js'
@@ -37,7 +41,7 @@ const assets=v106?{
 }:{
  panel:'index-pp8VWaUF.js',common:'index-CuzHFfJW.js',settings:'index-CiT_jZa7.js',bridge:'switchDisplayMonitor-B50jXMGD.js',about:'index-BEWn23m-.js',emit:'cV'
 };
-const bindingNames=v106?require('../v106/binding-names.json'):v105?require('../v105/binding-names.json'):v104?require('../v104/binding-names.json'):{};
+const bindingNames=v107?require('../v107/binding-names.json'):v106?require('../v106/binding-names.json'):v105?require('../v105/binding-names.json'):v104?require('../v104/binding-names.json'):{};
 function upstream(filename){
  const source=fs.readFileSync(path.join(stage,filename),'utf8');
  assert.equal(hash(Buffer.from(source)),manifest.assets.find(a=>a.name==='/assets/'+filename).sha256,'Extracted asset changed: '+filename);
@@ -75,23 +79,35 @@ if(v104){
  panel=once(panel,'if(!ye?.r||!Array.isArray(ye.m)||ye.m.length===0)', `if(!fe||${roomId}(ye?.r)!==fe||!Array.isArray(ye.m)||ye.m.length===0)`);
  panel=editFunction(panel,'ge',source=>{
   assert(source.includes('ot("cr",{num:T})'),'Unexpected click report');
+  if(v107){
+   // Keep upstream's device/session checks and single 80022 rebase, but
+   // serialize the entire report against the Helper's claim ledger.
+   source=once(source,'try{for(let','try{await __wtClickIO(async()=>{if(!__wu107_118274())return;for(let');
+   source=once(source,'}}catch{}finally','}})}catch{}finally');
+   source=once(source,'await ot("cr",{num:T})','await __wtClickAck(()=>ot("cr",{num:T}))');
+   source=once(source,'if(ki(z))','if(!z)return;if(ki(z))');
+   return once(source,'await __wu104_645()','await __wu104_645(__wu107_118274)');
+  }
   return `async function ge(_=!1,k=A){const socket=${socket},same=__wtClickSession(),valid=()=>same?.()&&k===A&&${socket}===socket&&socket?.connected;if(!valid())return;try{await __wtReportClicks(valid,num=>ot("cr",{num}),ki)}catch{}finally{if(_&&valid())Ze(k)}}`;
  });
  common=editFunction(common,'resolveClickReportGrossTotal',s=>once(once(s,'resolveClickReportGrossTotal()','resolveClickReportGrossTotal(valid=()=>true)'),'const t=await loadKeyPressClickCount(),n=','const t=await loadKeyPressClickCount();if(!valid())return;const n='));
- common=once(common,'applyClickReportSuccess(e){const t=parseClickCount(e);this.userInfo&&(this.userInfo={...this.userInfo,total_click_count:t}),this.setLocalClickCount(0)', 'applyClickReportSuccess(e,sent=this.localClickCount){const t=parseClickCount(e);this.userInfo&&(this.userInfo={...this.userInfo,total_click_count:t}),this.setLocalClickCount(Math.max(0,this.localClickCount-sent))');
+ if(!v107)common=once(common,'applyClickReportSuccess(e){const t=parseClickCount(e);this.userInfo&&(this.userInfo={...this.userInfo,total_click_count:t}),this.setLocalClickCount(0)', 'applyClickReportSuccess(e,sent=this.localClickCount){const t=parseClickCount(e);this.userInfo&&(this.userInfo={...this.userInfo,total_click_count:t}),this.setLocalClickCount(Math.max(0,this.localClickCount-sent))');
  common=once(common,'applyChestClickConsume(e){const t=parseSafeClickCount(e);if(!this.userInfo||t<=0)return;if(isFrozenClickCount(this.serverClickTotal)){this.userInfo={...this.userInfo,total_click_consume:clampClickCountSum(this.serverClickConsume+t)},this.setLocalClickCount(0),this.serverClickSpend=0;return}const n=clampClickCountSum(this.serverClickTotal+this.localClickCount);this.userInfo={...this.userInfo,total_click_count:n,total_click_consume:clampClickCountSum(this.serverClickConsume+t)},this.setLocalClickCount(0),this.serverClickSpend=0}',
   'applyChestClickConsume(e,gross=this.cumulativeClickCount,sent=this.localClickCount){const t=parseSafeClickCount(e);if(!this.userInfo||t<=0)return;this.userInfo={...this.userInfo,total_click_count:gross,total_click_consume:clampClickCountSum(this.serverClickConsume+t)};this.setLocalClickCount(Math.max(0,this.localClickCount-sent));this.serverClickSpend=0}');
  common=editFunction(common,'openChest',s=>once(once(s,'function openChest(e)','function openChest(e,valid)'), 'click_num:e.click_num},{})','click_num:e.click_num},{},valid)'));
+ const preflight=v107?'s?.deviceRemovalTicket||':'';
  const authHeaderArgs=v106?'t,s':'s';
- common=once(common,`async post(t,n,s){return await renewTokenBeforeRequest(t),(await this.instance.post(t,n,withAuthHeader(${authHeaderArgs}))).data}`,
-  `async post(t,n,s,valid){await renewTokenBeforeRequest(t);if(valid&&!valid())throw new ApiBusinessError(-1,"领取状态已变化，请重试");return (await this.instance.post(t,n,withAuthHeader(${authHeaderArgs}))).data}`);
+ common=once(common,`async post(t,n,s){return ${preflight}await renewTokenBeforeRequest(t),(await this.instance.post(t,n,withAuthHeader(${authHeaderArgs}))).data}`,
+  `async post(t,n,s,valid){${preflight}await renewTokenBeforeRequest(t);if(valid&&!valid())throw new ApiBusinessError(-1,"领取状态已变化，请重试");return (await this.instance.post(t,n,withAuthHeader(${authHeaderArgs}))).data}`);
  panel=editFunction(panel,'pc',s=>{
   if(v106){
    s=once(s,'async function pc(e){','async function pc(e,auto=false){');
-   s=once(s,'__wu106_140492.value=!0;const d=Up(e);let b=!1;try{','const same=__wtClickSession();if(!same)return "skipped";const valid=()=>same()&&!Ie()&&(e==="left"?Wn.value:Gn.value)&&R.totalClickCount>=Ns&&(!auto||__wtAutoChestEnabled()&&nt.value.status==="online"&&Qn.value&&!Mi.value&&!br.value);__wu106_140492.value=!0;const d=Up(e);let b=!1,result="skipped";try{if(__wtChestLedger.hasPending()){result="uncertain";if(!await __wtChestLedger.sync())return result;result="skipped"}if(!same())return result;');
-   s=once(s,'const __wu106_170441=await(async()=>{const ce=await G();if(ce)throw ce.authError;const se=await Pm({place:e,click_num:R.cumulativeClickCount}),be=yt(se);Cp(e);','const ce=await G();if(ce)throw ce.authError;const __wu106_170441=await __wtClickIO(async()=>{if(!valid())return;const gross=R.cumulativeClickCount,sent=__wtSubmittedClicks(gross);__wtChestLedger.submitted(same,sent);result="uncertain";const be=yt(await Pm({place:e,click_num:gross},valid));if(!same())return;');
+   const device=v107?'const __wu107_173702=Mo,__wu107_173707=__wu105_422("infoToken"),':'const ';
+   const stale=v107?'if(__wu107_173702!==Mo||__wu107_710())return;':'';
+   s=once(s,'__wu106_140492.value=!0;'+device+'d=Up(e);let b=!1;try{','const same=__wtClickSession();if(!same)return "skipped";const valid=()=>same()&&'+(v107?'__wu107_173702===Mo&&!__wu107_710()&&':'')+'!Ie()&&(e==="left"?Wn.value:Gn.value)&&R.totalClickCount>=Ns&&(!auto||__wtAutoChestEnabled()&&nt.value.status==="online"&&Qn.value&&!Mi.value&&!br.value);__wu106_140492.value=!0;'+device+'d=Up(e);let b=!1,result="skipped";try{if(__wtChestLedger.hasPending()){result="uncertain";if(!await __wtChestLedger.sync())return result;result="skipped"}if(!same())return result;');
+   s=once(s,'const __wu106_170441=await(async()=>{const ce=await G();if(ce)throw ce.authError;'+stale+'const se=await Pm({place:e,click_num:R.cumulativeClickCount}),be=yt(se);'+stale+'Cp(e);','const ce=await G();if(ce)throw ce.authError;const __wu106_170441=await __wtClickIO(async()=>{if(!valid())return;const gross=R.cumulativeClickCount,sent=__wtSubmittedClicks(gross);__wtChestLedger.submitted(same,sent);result="uncertain";const be=yt(await Pm({place:e,click_num:gross},valid));if(!same())return;'+stale);
    s=once(s,'R.applyChestClickConsume(Ie),Xn(!0);','R.applyChestClickConsume(Ie,gross,sent);Cp(e);Xn(!0);__wtChestLedger.confirmed();result="confirmed";');
-   s=once(s,'(await cu({prizeSrc:fu(L.value,Ct,he,be.asset_id),rarity:uu(be.rarity_type)}),{ok:!0,data:be,assetName:he,assetType:Ct})})();if(await d,!__wu106_170441.ok)','{ok:!0,data:be,assetName:he,assetType:Ct}});if(__wu106_170441?.ok&&same())await cu({prizeSrc:fu(L.value,__wu106_170441.assetType,__wu106_170441.assetName,__wu106_170441.data.asset_id),rarity:uu(__wu106_170441.data.rarity_type)});await d;if(!same()||!__wu106_170441)return result;if(!__wu106_170441.ok)');
+   s=once(s,'(await cu({prizeSrc:fu(L.value,Ct,he,be.asset_id),rarity:uu(be.rarity_type)}),{ok:!0,data:be,assetName:he,assetType:Ct})})();if(await d,!'+(v107?'__wu106_170441)return;if(!':'')+'__wu106_170441.ok)','{ok:!0,data:be,assetName:he,assetType:Ct}});if(__wu106_170441?.ok&&same())await cu({prizeSrc:fu(L.value,__wu106_170441.assetType,__wu106_170441.assetName,__wu106_170441.data.asset_id),rarity:uu(__wu106_170441.data.rarity_type)});await d;if(!same()||!__wu106_170441)return result;if(!__wu106_170441.ok)');
    s=once(s,'if(__wu106_170441.reason==="click_consume"){go("click_consume_invalid"),mt("click_consume error");return}if(__wu106_170441.reason==="click_not_enough"){go("click_not_enough"),mt(gr(70005,{appendCode:!1}));return}go("asset_missing"),mt($("reward_asset_missing"));return}','if(__wu106_170441.reason==="click_consume"){go("click_consume_invalid"),mt("click_consume error");return result}if(__wu106_170441.reason==="click_not_enough"){go("click_not_enough"),mt(gr(70005,{appendCode:!1}));return result}go("asset_missing"),mt($("reward_asset_missing"));return result}');
    s=once(s,'await Tp(__wu106_170441.assetType,__wu106_170441.assetName,__wu106_170441.data.rarity_type,__wu106_170441.data.asset_id),Number','await Tp(__wu106_170441.assetType,__wu106_170441.assetName,__wu106_170441.data.rarity_type,__wu106_170441.data.asset_id,same);if(!same())return result;Number');
    return once(once(s,'await il(z)}catch(I){try{await d}catch{}if','await il(z,same);return result}catch(I){try{await d}catch{}if(!same())return result;if'),'an(I)}finally','an(I);return result}finally');
@@ -148,7 +164,8 @@ const verticalBounds=v105?'left:I,top:K,right:ee,bottom:Z,width:l,height:d,gap:T
 panel=editFunction(panel,'Nl',s=>once(s,'let ho=0,Qo=null;',`if(__wtRoomMode==="vertical")return __wtRoomPositions.vertical(t,ht.value.length,{${verticalBounds}*(1-o),offsetY:Pn*(1-o)},Ne,ya,$d);let ho=0,Qo=null;`));
 panel=editFunction(panel,'Hl',s=>once(s,'if(ht.value.length>=24)','if(__wtRoomMode!=="vertical"&&ht.value.length>=24)'));
 const pawFn=v106?'Op(w){A.value=Bl(w)':'Ul(e){A.value=Bl(e)';
-panel=once(panel,`function ${pawFn},nn&&clearTimeout(nn),nn=setTimeout(()=>{A.value=1,nn=null},220)}`,`function ${pawFn};if(nn)clearTimeout(nn);nn=qr.size?null:setTimeout(()=>{A.value=1;nn=null},220)}`);
+if(v107)panel=once(panel,'function Op(w){__wu107_141490.value||(A.value=Bl(w),nn&&clearTimeout(nn),nn=setTimeout(()=>{A.value=1,nn=null},220))}','function Op(w){if(__wu107_141490.value)return;A.value=Bl(w);if(nn)clearTimeout(nn);nn=qr.size?null:setTimeout(()=>{A.value=1;nn=null},220)}');
+else panel=once(panel,`function ${pawFn},nn&&clearTimeout(nn),nn=setTimeout(()=>{A.value=1,nn=null},220)}`,`function ${pawFn};if(nn)clearTimeout(nn);nn=qr.size?null:setTimeout(()=>{A.value=1;nn=null},220)}`);
 panel=once(panel,'const t=qr.delete(e),o=va.delete(e);!t&&!o||Ie()','const t=qr.delete(e),o=va.delete(e);if(t&&!qr.size&&!nn)A.value=1;!t&&!o||Ie()');
 }
 const helperFiles=lite?['core/startup-notice.js','core/synthesis-reminder.js','core/panel-layout.js']:['input/hotkeys-core.js','social/inventory-share.js','input/input-edge-merge.js','input/input-recorder.js','input/keyboard-ui.js','room/room-positions-core.js','core/startup-notice.js',...(v106?[]:['core/auto-emotes.js']),'social/accessory-thrust.js','themes/phrolova-reaction.js','social/happy-ending.js','core/oath-core.js','social/pet-fun-dialogue.js','social/pet-fun.js','social/local-wardrobe.js','core/synthesis-reminder.js',...(v106&&!alpha?['core/synthesis-bridge.js']:[]),'core/panel-layout.js','themes/aemeath-mech.js','themes/snowfluff-player.js','themes/theme.js'];
@@ -156,7 +173,8 @@ if(v104)helperFiles.push('versions/v104/select-popovers.js');
 const helpers=helperFiles.map(n=>n==='input/hotkeys-core.js'?read(n).replace(' const defaults=',' actions.splice(0,3);\n const defaults='):n==='core/startup-notice.js'?read(n).replace('__WT_DISCLAIMER_TEXT__',JSON.stringify(fs.readFileSync(path.join(root,'DISCLAIMER.txt'),'utf8').replace(/^\uFEFF/,''))):n==='social/pet-fun.js'?read(n).replace('__WT_OATH_CORE_ICON__',JSON.stringify('data:image/png;base64,'+fs.readFileSync(path.join(root,'patches/assets/oath-core.png')).toString('base64'))):n==='social/happy-ending.js'?read(n).replace('__WT_WILTED_ECHO_ICON__',JSON.stringify('data:image/png;base64,'+fs.readFileSync(path.join(root,'patches/assets/wilted-echo.png')).toString('base64'))):read(n)).join('\n');common+='\n'+helpers;
 common+='\n'+read('core/long-run.js')+'\nexport {__wtLongRun,renewTokenIfNeeded as __wtRenewSession};\n';
 common=editFunction(common,'renewTokenIfNeeded',()=>{
- const runtime=read('core/session-renewal-runtime.js');
+ let runtime=read('core/session-renewal-runtime.js');
+ if(v107)runtime=runtime.replace('renewTokenIfNeeded()','renewTokenIfNeeded(force=false)').replace('!shouldRenewToken()', '!force&&!shouldRenewToken()').replace('if(now<__wtRenewRetryAt)', 'if(!force&&now<__wtRenewRetryAt)').replace('extendTokenExpireLocally();','extendTokenExpireLocally();if(isDeviceSessionSleeping())setCookie("deviceSleeping","1",deadline);');
  if(!v105)return runtime;
  if(v106)return once(once(runtime,'if(data!==true)',
   'const expires=data?.expire_at_ms,deadline=new Date(expires);\n   if(!Number.isSafeInteger(expires)||expires<=Date.now()||!Number.isFinite(deadline.getTime()))'),
@@ -168,6 +186,7 @@ if(!v105)common=editFunction(common,'extendTokenExpireLocally',()=>`function ext
 common=editFunction(common,'handleApiCode',source=>{
  source=once(source,'function handleApiCode(e,t){','function handleApiCode(e,t){if(t?.config){const headers=t.config.headers,raw=typeof headers?.get==="function"?headers.get("Authorization"):headers?.Authorization??headers?.authorization;if(raw!==`Bearer ${getCookie("infoToken")}`)return}');
  source=once(source,'clearAuthTokens(),','logDiagnostic("AUTH","session_invalid",{code:e,source:"server"},"warn"),clearAuthTokens(),');
+ if(v107)return source;
  return once(source,'n()','!getCookie("infoToken")&&n()');
 });
 if(!v106){
@@ -175,7 +194,7 @@ if(!v106){
  common=once(common,'handleApiCode(c,{message:a?.message})','handleApiCode(c,{message:a?.message,config:n})');
  common=once(common,'handleApiCode(w);','handleApiCode(w,{config:n});');
 }
-common=once(common,'||r===401||r===403','||r===401');
+common=v107?once(common,'||i===401||i===403','||i===401'):once(common,'||r===401||r===403','||r===401');
 // A deduplicated immediate probe must remain queued. Dropping it after
 // clearing the old retry timer leaves the network gate degraded forever.
 common=editFunction(common,'scheduleProbe',source=>once(source,'if(e===0&&Date.now()-lastProbeStartedAt<IMMEDIATE_PROBE_DEDUPE_MS){Date.now()-lastProbeStartedAt,snapshot.value.status;return}','if(e===0)e=Math.max(0,IMMEDIATE_PROBE_DEDUPE_MS-Math.max(0,Date.now()-lastProbeStartedAt));'));
@@ -195,7 +214,8 @@ let mainBoot;
 traverse(babelParse(panel,'panel.mjs',true),{CallExpression(p){const n=p.node;if(n.callee.name==='js'&&n.arguments[0]?.type==='ArrowFunctionExpression'&&panel.slice(n.start,n.end).includes('main_mount_failed')){assert(!mainBoot);mainBoot=n.arguments[0].body.start+1}}});
 assert(mainBoot);panel=panel.slice(0,mainBoot)+'if(!await __wtNotice.confirm()){await Ct("exit_app");return}'+panel.slice(mainBoot);
 const startupAbout=v106?'__wu106_2459':'Bv';
-panel=once(panel,`Nv()||${startupAbout}().catch`,`true||${startupAbout}().catch`);
+if(v107)panel=once(panel,`!Nv()&&${startupAbout}().catch`,`false&&${startupAbout}().catch`);
+else panel=once(panel,`Nv()||${startupAbout}().catch`,`true||${startupAbout}().catch`);
 const synthesisLoad=v106?'async()=>{await G();if(I.value&&R.isLoggedIn)await G();await St();return !I.value&&Array.isArray(C.value)}':'async()=>{let a=await G();if(!a&&R.isLoggedIn)a=await G();await St();return Array.isArray(a)}';
 const synthesisInit=`const __wtSynth=__wtSynthesis.create({watch:Oe,account:()=>R.isLoggedIn?R.userInfo?.id:0,inventory:()=>C.value,catalog:()=>${v105?'__wu105_130050':'w'}.value,root:()=>ce.value?.querySelector(".cat-stack"),open:()=>Xp("exchange"),blocked:Ie,changed:()=>Fe(Me),load:${synthesisLoad}});Ai(()=>__wtSynth.dispose());`+(!lite&&v106&&!alpha?'__wtSynthBridge.daemon({watch:cb=>Oe([()=>R.isLoggedIn?R.userInfo?.id:0,C,__wu105_130050,()=>nt.value.status],cb,{deep:true}),onUnmounted:Ai,account:()=>R.isLoggedIn?R.userInfo?.id:0,online:()=>R.isLoggedIn&&nt.value.status==="online",blocked:Ie,inventory:()=>C.value,catalog:()=>__wu105_130050.value,load:async()=>{await G();await St()},onSuccess:bt,toast:mt,listen:tt,emit:__wtRoomEmit});':'');
 if(!lite){
@@ -204,7 +224,7 @@ const init=synthesisInit+translate(read('input/keyboard-position.js'))+'\n'+(v10
 panel=editFunction(panel,'Uc',s=>init+(v106?'const __wtAutoEmote={start(){},sync(){},refresh(){},down(){},inventory(){},dispose(){}};':'const __wtAutoEmote=__wtAutoEmotes.create({defer:true,state:()=>({account:R.isLoggedIn?R.userInfo?.id:0,equipped:La.value}),load:G,send:item=>Ap({id:item.id,src:te("emote/"+item.name)}),normalize:__wtHotkeys.normalizeKey,blocked:()=>Ie()||__wtHelperCapture.size>0});Oe(()=>R.isLoggedIn?R.userInfo?.id:0,()=>__wtAutoEmote.refresh());')+'Ai(()=>__wtAutoEmote.dispose());\n'+once(s.replace('{','{__wtKey(e,true);const __wtAction=__wtHotkeys.nativeDown(e);__wtPerformHelperAction(__wtAction);'),'qr.add(e);','qr.add(e);'+(v106?'':'if(!__wtAction)__wtAutoEmote.down(e);')));
 panel=once(panel,'K=(async()=>{E.value=!0','K=(async()=>{const __wtAccount=R.userInfo?.id;E.value=!0');
 const bagCommit=v106?'const __wtItems=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=__wtItems;I.value=!1;__wtAutoEmote.inventory(C.value,__wtAccount)}':'const __wtItems=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=__wtItems;__wtAutoEmote.inventory(C.value,__wtAccount);return C.value}';
-panel=v106?once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',bagCommit):v104?once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',bagCommit.replace('C.value=__wtItems;','C.value=__wtItems;I.value=!1;')):once(panel,'C.value=Gm(yt(await Ym()))',bagCommit);
+panel=v107?once(panel,'C.value=Gm(__wu107_134023),I.value=!1',bagCommit.replace('yt(await Ym())','__wu107_134023')):v106?once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',bagCommit):v104?once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',bagCommit.replace('C.value=__wtItems;','C.value=__wtItems;I.value=!1;')):once(panel,'C.value=Gm(yt(await Ym()))',bagCommit);
 panel=editFunction(panel,'Vc',s=>s.replace('{','{__wtHotkeys.nativeUp(e);__wtKey(e,false);'));
 panel=once(panel,'const Ue=W(ai),xn=pe(()=>{','const Ue=W(ai),__wtWardrobe=__wtLocalWardrobe.create({ref:W,account:()=>R.isLoggedIn?R.userInfo?.id:0,user:()=>R.isLoggedIn?R.userInfo:null,getShown:()=>({character:P.value,accessory:Ue.value}),setCharacter:name=>P.value=name,setAccessory:name=>Ue.value=name,cloudEmotes:()=>R.isLoggedIn?rr(R.userInfo):V.value,setEmotes:items=>__wtLocalEmotes.value=items,toast:mt,changed:()=>{it();Fe(Me)}}),__wtFun=__wtPetFun.create({ref:W,role:()=>__wtWardrobe.role({id:R.userInfo?.role_id,name:P.value}),root:()=>ce.value?.querySelector(".cat-stack"),part:()=>Ue.value,account:()=>R.isLoggedIn?R.userInfo?.id:0,normalize:__wtHotkeys.normalizeKey,blocked:()=>Ie()||__wtHelperCapture.size>0,overUi:()=>!!document.elementFromPoint(oe.value,fe.value)?.closest(".wt-oath-core-drop,.wt-pet-fun-settings,.wt-synthesis-reminder,.wt-denia-cake"),down:key=>__wtThrust.down(key),up:key=>__wtThrust.up(key),pulse:()=>__wtThrust.pulse(),resetMotion:()=>__wtThrust.reset(),changed:()=>Fe(Me),activity:()=>__wtSyncMouseFeed(),controllerDisplay:()=>__wtKeyboard.bubbleActive,controllerDown:label=>__wtKeyboard.controllerInput(label)}),__wtThrust=__wtAccessoryThrust.create({ref:W,part:()=>Ue.value,blocked:()=>Ie()||__wtHelperCapture.size>0,onThrust:()=>__wtFun.visual(),enabled:()=>__wtFun.active()&&__wtFun.eligible(),visual:()=>__wtFun.config.weapon&&__wtFun.eligible()}),xn=pe(()=>{');
 panel=once(panel,'La=pe(()=>R.isLoggedIn?rr(R.userInfo).map(e=>({id:e.id,name:e.name})):V.value)','__wtLocalEmotes=W(null),La=pe(()=>__wtLocalEmotes.value??(R.isLoggedIn?rr(R.userInfo).map(e=>({id:e.id,name:e.name})):V.value))');
@@ -260,7 +280,8 @@ panel+='\nimport{__wtRegions,__wtHotkeys,__wtMergeKeyEdges,__wtKeyboardUi,__wtRo
  const hitMode=v105?'T':'x';
  panel=once(panel,`function He(D,${hitMode}="visual"){const q=[],$=re=>`,`function He(D,${hitMode}="visual"){const q=[],hint=G(D.querySelector(".wt-synthesis-reminder"));if(hint)q.push(hint);const $=re=>`);
  panel=once(panel,'K=(async()=>{E.value=!0','K=(async()=>{const __wtAccount=R.userInfo?.id;E.value=!0');
- panel=once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',v106?'const items=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=items;I.value=!1}':'const items=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=items;I.value=!1;return items}');
+ if(v107)panel=once(panel,'C.value=Gm(__wu107_134023),I.value=!1','if(__wtAccount===R.userInfo?.id){C.value=Gm(__wu107_134023);I.value=!1}');
+ else panel=once(panel,'C.value=Gm(yt(await Ym())),I.value=!1',v106?'const items=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=items;I.value=!1}':'const items=Gm(yt(await Ym()));if(__wtAccount===R.userInfo?.id){C.value=items;I.value=!1;return items}');
  panel+='\nimport{__wtNotice,__wtSynthesis,__wtLongRun,__wtRenewSession,__wtClickIO,__wtClickSession,__wtReportClicks,__wtSubmittedClicks,__wtMakeChestLedger'+(v106?',__wtFetchUserMe':'')+'}from"./index-CuzHFfJW.js";\n';
 }
 let settings=upstream(assets.settings);
@@ -316,6 +337,7 @@ settings=once(settings,'if(L){if(L===as','if(L){if(L==="app://helper-disclaimer"
 const aboutOpenFn=v106?'__wu106_1906':'Po';
 settings=once(settings,`${aboutOpenFn}().catch(ye=>{console.warn("[about] open failed",ye)})`,'__wtNotice.original().catch(ye=>{console.warn("[about] open failed",ye)})');
 settings+='\nimport{__wtNotice}from"./index-CuzHFfJW.js";\n';
+if(v107)settings=once(settings,'S(X.value),1),__wu107_11963.value?(i(),m("div",El,S(p(t)("setting_version_new_confirm",{version:__wu107_11963.value.replace(/^v/i,"")})),1)):te("",!0),le.value?(i(),m("div",__wu107_10238,S(le.value),1)):te("",!0)','S(X.value),1),e("div",El,S(le.value),1)');
 if(v104&&!lite){
  settings=editFunction(settings,'Hs',source=>{
   assert(source.includes('updater_disabled'),'Official check button changed');
@@ -360,7 +382,7 @@ function groupSettings(source){
  const region=v105&&!lite?['__wtRegionUi.render(e,"'+(globalRegion?'global':'cn')+'",Oe,()=>import("./quitApp-KiLkJnLY.js").then(m=>m.quitApp()))']:[];
  const sections=[
   group('basic',[take('__wtPanelLayout.basic'),take('__wtSynthesis.renderBasicSettings'),...(!lite&&v106&&!alpha?[take('"wt-auto-synth"')]:[])]),
-  group('account',[take('"setting_nickname"'),take('"setting_total_click"'),take('"setting_redeem_code"'),...region,take('"setting_view_log"')])
+  group('account',[take('"setting_nickname"'),...(v107?[take('"setting_login_devices"')]:[]),take('"setting_total_click"'),take('"setting_redeem_code"'),...region,take('"setting_view_log"')])
  ];
  if(!lite)sections.push(group('input',[take('__wtKeyboardUi.renderSettings'),take('__wtHotkeys.render')]));
  sections.push(group('desktop',[
@@ -475,6 +497,30 @@ bridge=editFunction(bridge,switchPublic,()=>`async function ${switchPublic}(t){i
 const monitor=v105?'list:Cn,move:On,current:async()=>K(await he()),listen:g,emit:w':'list:vn,move:An,current:async()=>K(await ye()),listen:A,emit:h';
 const watchUpdate=v104?'m.watchAutomaticHelperUpdate(()=>import("./quitApp-KiLkJnLY.js").then(q=>q.quitApp()));':'';
 bridge+=`\nimport{D as __wtWindow}from"./index-CuzHFfJW.js";if(__wtWindow().label==="main")import("http://127.0.0.1:48642/ui.js").then(m=>{${watchUpdate}return m.installDefaultMonitor({${monitor}})}).catch(console.warn);\n`;
+}
+if(v107){
+ common+='\n'+read('versions/v107/panel-window.js');
+ settings+='\nimport{__wtPanelWindow,__wtPanelRect}from"./index-CuzHFfJW.js";\n';
+ settings=once(settings,'B=to(),g=so(),{locale:v}', 'B=to(),g=so(),__wtBounds=__wtPanelWindow(g),{locale:v}');
+ settings=once(settings,'__wu105_1655(c.payload)&&(', '__wu105_1655(c.payload)&&(__wtBounds.open(),');
+ settings=once(settings,'await ue({type:"ready"}),T()', 'await ue({type:"ready"}),__wtBounds.open(),T()');
+ settings=once(settings,'k?.(),D?.(),G?.(),Rt()', '__wtBounds.close(),k?.(),D?.(),G?.(),Rt()');
+ settings=once(settings,'To(x).catch(c=>{console.warn("[panel] sync collapsed', '__wtBounds.collapse(x,To).catch(c=>{console.warn("[panel] sync collapsed');
+ // The upstream virtual list combines layout heights with viewport coordinates.
+ // Normalize only layout calculations. Pointer hit tests stay in screen space.
+ const atList=settings.indexOf('__name:"BagAtlasVirtualList"'),endList=settings.indexOf('return j({scrollToAssetId:',atList);
+ assert(atList>0&&endList>atList);
+ settings=settings.slice(0,atList)+settings.slice(atList,endList).replace(/([UWb])\.getBoundingClientRect\(\)/g,'__wtPanelRect($1)').replace('?.getBoundingClientRect().height','?.offsetHeight')+settings.slice(endList);
+ // The session can fall asleep while a batch is awaiting token renewal.
+ common=once(common,'if(valid&&!valid())throw new ApiBusinessError', 'if(t.startsWith("api/frontend/assets/synthesis")&&isDeviceSessionSleeping())throw new ApiBusinessError(12002);if(valid&&!valid())throw new ApiBusinessError');
+ common+='\nexport {__wtClickAck};\n';
+ panel+='\nimport{__wtClickAck}from"./index-CuzHFfJW.js";\n';
+ ({panel,common}=require('../v107/catalog-refresh.cjs')(panel,common,once));
+ // Restore the expanded panel when opening synthesis from the pet bubble.
+ panel=once(panel,'rt.value=e,Fn.value=!0;try{await Ru(e)}','rt.value=e,e==="exchange"&&($e.value=!1),Fn.value=!0;try{await Ru(e)}');
+ panel=once(panel,'if(delta!==10000','if(__wu107_710()||delta!==10000');
+ panel=once(panel,'blocked:Ie()||Mi.value','blocked:__wu107_710()||Ie()||Mi.value');
+ panel=panel.replaceAll('blocked:Ie,','blocked:()=>__wu107_710()||Ie(),');
 }
 const resources=[{name:panelAsset,text:panel},{name:commonAsset,text:common},{name:'/assets/'+assets.settings,text:settings},{name:'/assets/'+assets.bridge,text:bridge},{name:'/assets/'+assets.about,text:about}];
 if(globalRegion){

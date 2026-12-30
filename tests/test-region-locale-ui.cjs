@@ -3,7 +3,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const {babelParse, traverse} = require('playwright/lib/transform/babelBundle');
-const {fixturePath,target,v106} = require('./fixtures/upstream-fixtures.cjs');
+const {fixturePath,target,v106,v107} = require('./fixtures/upstream-fixtures.cjs');
 
 const source = fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CuzHFfJW.js'),'utf8');
 const modules = [];
@@ -13,12 +13,12 @@ traverse(babelParse(source,'common.mjs',true),{VariableDeclaration(item) {
 }});
 assert.equal(modules.length,4);
 const globalDir = path.join('dist','migration-'+target+'-global');
-const globalCommon = fs.readFileSync(path.join(globalDir,v106?'index-xsA2MGQ8.js':'index-BelNnexT.js'),'utf8');
+const globalCommon = fs.readFileSync(path.join(globalDir,v107?'index-BgjmWemv.js':v106?'index-xsA2MGQ8.js':'index-BelNnexT.js'),'utf8');
 assert.match(globalCommon,/const APP_REGION="GLOBAL"/);
 assert.match(globalCommon,/https:\/\/api-wutheringwaves-wuwatappo\.kurogames-global\.com/);
 assert.doesNotMatch(globalCommon,/https:\/\/api-mc-wuwatappo\.kurogames-global\.com/);
-assert.match(fs.readFileSync(path.join(globalDir,v106?'useLogin-C3_W3LAq.js':'useLogin-Czal3z48.js'),'utf8'),/__wtRegionUi\.signIn\(\)/);
-const globalLogin = fs.readFileSync(path.join(globalDir,v106?'login-BrmTnfVB.js':'login-D7Mrat3T.js'),'utf8');
+assert.match(fs.readFileSync(path.join(globalDir,v107?'useLogin-CY_kOIEg.js':v106?'useLogin-C3_W3LAq.js':'useLogin-Czal3z48.js'),'utf8'),/__wtRegionUi\.signIn\(\)/);
+const globalLogin = fs.readFileSync(path.join(globalDir,v107?'login-D9Y2Kz9s.js':v106?'login-BrmTnfVB.js':'login-D7Mrat3T.js'),'utf8');
 assert.doesNotMatch(globalLogin,/login-dialog-button--uid/);
 assert.match(globalLogin,/__wtRegionUi\.installLoginLayout\(\)/);
 assert.match(globalLogin,/class:"login-select-popup wt-global-login"/);

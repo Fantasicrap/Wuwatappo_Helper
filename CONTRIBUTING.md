@@ -23,23 +23,24 @@
 | **.NET Framework 4.x** | Windows 内置 `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe` |
 | **SDL3 运行库** | 官方 `SDL3 3.4.18 x64`（`SDL3.dll`，详见 [手柄使用说明](docs/guides/手柄使用说明.md)） |
 | **Inno Setup 6** | 仅打包 `Setup.exe` 时需要（`ISCC.exe`） |
-| **官方原件** | `WuwaTappo.exe 1.0.6`（SHA-256：`6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96`） |
+| **官方原件** | `WuwaTappo.exe 1.0.7`（SHA-256：`b0e619ffc017937e1c34e61e5c7f33b0d5b5c0b6a0417e14de5803b5ed2b9841`） |
 
 ---
 
 ## 3. 从官方原件完整构建
 
-**Lite 区服选择**。国服使用 `Wuwatappo_Helper-1.0.6.7-Lite.exe`，国际服使用 `Wuwatappo_Helper-1.0.6.7-Lite-Global.exe`，通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
+**Lite 区服选择**。国服使用 `Wuwatappo_Helper-1.0.7.1-Lite.exe`，国际服使用 `Wuwatappo_Helper-1.0.7.1-Lite-Global.exe`，通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
 
 ```powershell
-# 0. 解包官方 1.0.6 前端资源到 dist/upstream-1.0.6（首次执行一次即可）
-node scripts/inspect-upstream.cjs "<WuwaTappo.exe 路径>" dist\upstream-1.0.6
+# 0. 解包官方 1.0.7 前端资源到 dist/upstream-1.0.7（首次执行一次即可）
+$env:WUWA_SOURCE_EXE="<WuwaTappo.exe 路径>"
+node scripts/inspect-upstream.cjs $env:WUWA_SOURCE_EXE dist\upstream-1.0.7
 
 # 1. 分别生成完整版和 Lite 的国服、国际服前端载荷（会校验语法与 Brotli 体积预算）
-pnpm run build:v106
-pnpm run build:v106:global
-pnpm run build:v106:lite
-pnpm run build:v106:lite:global
+pnpm run build:v107
+pnpm run build:v107:global
+pnpm run build:v107:lite
+pnpm run build:v107:lite:global
 
 # 2. 依次编译完整版、国服 Lite、国际服 Lite 三个单文件宿主
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -SdlPath "<SDL3.dll 路径>"
@@ -48,13 +49,16 @@ pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite -Gl
 
 # 3. （可选）生成二进制增量补丁 (.wtdelta) 与免重启前端热更新包 (-hotui-)
 node scripts/build-helper-patch.cjs "<旧版.exe>" "dist\out\Wuwatappo_Helper-<新版>.exe" "dist\out\Wuwatappo_Helper-<新版>-from-<旧版>.wtdelta"
-node scripts/build-helper-hotui.cjs "<新版>" "<旧EXE版>" dist\out
+# 仅限同一官方基线的界面更新。1.0.6.7 到 1.0.7.1 使用完整程序。
+# node scripts/build-helper-hotui.cjs "<新版>" "<旧EXE版>" dist\out
 
 # 4. 打包 Setup 安装程序、Portable ZIP 与 SHA256SUMS.txt
 pwsh -File scripts/package.ps1 -IsccPath "<ISCC.exe 路径>" -OutputDirectory dist\out
 ```
 
 ---
+
+仅上传输出目录下的 `release` 子目录中的发行文件。用 `tests/test-release-files.ps1 -ReleaseDirectory dist\out\release` 复查清单和摘要。工作目录中的测试报告和中间文件不随 Release 分发。
 
 ## 4. 运行自动化测试
 
@@ -71,7 +75,7 @@ node tests/test-room-visibility.cjs
 
 # 原生宿主、更新器、图标与安装卸载校验（传入构建输出目录）
 pwsh -File tests/test-package.ps1 -DistributionDirectory dist\out
-pwsh -File tests/test-launcher.ps1 -DistributionDirectory dist\out -PayloadPath dist\migration-1.0.6.7\payload.exe
+pwsh -File tests/test-launcher.ps1 -DistributionDirectory dist\out -PayloadPath dist\migration-1.0.7.1\payload.exe
 pwsh -File tests/test-helper-update.ps1 -DistributionDirectory dist\out
 pwsh -File tests/test-icon.ps1 -DistributionDirectory dist\out -IncludeInstaller
 ```

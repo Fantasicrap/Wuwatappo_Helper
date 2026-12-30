@@ -22,7 +22,7 @@ function setup(mode='off',loader=async()=>[emote(8),emote(9,1,999)]){let time=0,
  if(v106){
   let fraction=0;
   Object.assign(held.ctx,{
-   __wu106_139686:{value:5},_:{value:true},La:{value:held.state.equipped},te:s=>s,
+   __wu107_141538(){},Th:()=>false,__wu107_141490:{value:false},__wu106_139686:{value:5},_:{value:true},La:{value:held.state.equipped},te:s=>s,
    Math:{floor:Math.floor,random:()=>fraction},[sender]:(item,via)=>{assert.equal(via,'input');held.sent.push(item)}
   });
   vm.runInContext(input.__wu106_164147,held.ctx);
@@ -38,6 +38,6 @@ function setup(mode='off',loader=async()=>[emote(8),emote(9,1,999)]){let time=0,
  const deferred=[];const switched=setup('owned',()=>new Promise(resolve=>deferred.push(resolve)));switched.state.account=2;switched.engine.refresh();deferred[0]([emote(100)]);await settle();assert.equal(switched.engine.down('Q'),false,'Old account responses cannot populate the new account pool');deferred[1]([emote(200)]);await settle();switched.engine.down('Q');assert.equal(switched.sent[0].id,200);
  const failed=setup('owned',async()=>{throw Error('offline')});await settle();for(let i=0;i<100;i++)failed.engine.down('Q');assert.equal(failed.loads(),1);failed.time(5000);failed.engine.down('Q');await settle();assert.equal(failed.loads(),2,'Failure retries only on later key activity, with backoff');assert.equal(failed.sent.length,0);
  equipped.engine.dispose();assert.equal(equipped.listeners.size,0);assert.equal(equipped.engine.down('Q'),false);
- const sent=[];const ap={R:{isLoggedIn:true},ih:id=>sent.push(id),J:()=>null,Mm(){},Hf:()=>({offsetX:0,offsetY:0}),_t:{value:[]},Pd:0,mn(){}};vm.createContext(ap);vm.runInContext(input[sender]+';'+sender+'({id:9,src:"emote/test"});',ap);assert.deepEqual(sent,[9],'Use the official emotion sender with the chosen owned ID');
+ const sent=[];const ap={__wu107_141490:{value:false},R:{isLoggedIn:true},ih:id=>sent.push(id),J:()=>null,Mm(){},Hf:()=>({offsetX:0,offsetY:0}),_t:{value:[]},Pd:0,mn(){}};vm.createContext(ap);vm.runInContext(input[sender]+';'+sender+'({id:9,src:"emote/test"});',ap);assert.deepEqual(sent,[9],'Use the official emotion sender with the chosen owned ID');
  console.log('PASS: native input, emote sender and legacy Helper engine: rolling 3-per-second limit and boundaries, no queued replay or mode-reset bypass, native hold/release, owned filtering, inventory refresh, account races, retries and official sender; no server requests made');
 })().catch(e=>{console.error(e);process.exitCode=1});

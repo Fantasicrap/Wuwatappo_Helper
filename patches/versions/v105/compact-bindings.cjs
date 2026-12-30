@@ -17,7 +17,7 @@ module.exports=function compactBindings(source,filename){
   Scopable(p){
    for(const binding of Object.values(p.scope.bindings)){
     const {name,start}=binding.identifier;
-    if(/^__(?:wu10[45]_\d+|wt\w+)$/.test(name))bindings.set(start,binding);
+    if(/^__(?:wu10[4567]_\d+|wt\w+)$/.test(name))bindings.set(start,binding);
    }
   }
  });

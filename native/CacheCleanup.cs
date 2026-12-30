@@ -19,11 +19,12 @@ static class CacheCleanup
                 string defaultRuntimeRoot = Path.Combine(helperData, "runtime");
                 string primaryRoot = String.IsNullOrWhiteSpace(activeRuntimeRoot) ? defaultRuntimeRoot : activeRuntimeRoot;
                 CleanRuntime(primaryRoot, activeRuntimeId, 0);
+                CleanUpdates(Path.Combine(primaryRoot, "helper-update"), currentVersion);
                 if (!String.Equals(Path.GetFullPath(primaryRoot), Path.GetFullPath(defaultRuntimeRoot), StringComparison.OrdinalIgnoreCase))
                 {
                     CleanRuntime(defaultRuntimeRoot, "", 0);
                     string appDir = Path.GetDirectoryName(Path.GetFullPath(primaryRoot));
-                    if (!String.IsNullOrEmpty(appDir))
+                    if (!String.IsNullOrEmpty(appDir) && String.Equals(Path.GetFileName(System.Reflection.Assembly.GetExecutingAssembly().Location), "Wuwatappo_Helper.exe", StringComparison.OrdinalIgnoreCase))
                         CleanBackups(Path.Combine(appDir, "Helper-backup"), 1);
                 }
                 CleanUpdates(Path.Combine(helperData, "update"), currentVersion);

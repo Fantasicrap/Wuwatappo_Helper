@@ -14,7 +14,7 @@ window.SITE_I18N = {
       download: '下载与交流'
     },
     hero: {
-      eyebrow: '开源免费 · 适配官方 WuwaTappo v1.0.6 · Windows x64',
+      eyebrow: '开源免费 · 适配官方 WuwaTappo v1.0.7 · Windows x64',
       title: '更顺手、更好玩的鸣潮桌宠增强助手',
       desc: '专为官方 WuwaTappo 打造的开源免费增强版本：补齐一键 +10000、低保自动补点、宝箱自动领取、合成提醒、键鼠手柄实时映射与录制、联机位置记忆、本地图鉴试装以及三套角色专属主题，挂机更省心，玩法更丰富。',
       ctaDownload: '立即下载',
@@ -241,6 +241,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: '立即下载与加入社区交流',
       lead: '下载链接会自动同步 GitHub 最新版本。国内网络推荐保持开启 GH-Proxy 加速；启动新版前请先从系统托盘退出旧版桌宠。',
+      releaseNote: 'v1.0.7.1 适配 WuwaTappo 1.0.7。面板可整体缩放并记住位置，背包恢复两行图标，缺图时自动刷新外观目录。',
       languages: '自 v1.0.6.6 正式版起，Helper 支持简中、繁中、韩语、日语和英语。Lite 分为国服和国际服两个独立版本。',
       mirrorProxy: 'GH-Proxy 国内加速（推荐）',
       mirrorGithub: 'GitHub 官方直连',
@@ -286,7 +287,7 @@ window.SITE_I18N = {
     },
     footer: {
       warning: '完全免费开源，仅供娱乐使用，创作者概不负责。',
-      detail: '本项目为 WuwaTappo 1.0.6 的非官方辅助增强工具，与库洛游戏不存在官方关联；原程序、角色、配件、表情及素材权利归各自权利人所有。若你通过任何渠道付费购得本工具，请立即申请退款。',
+      detail: '本项目为 WuwaTappo 1.0.7 的非官方辅助增强工具，与库洛游戏不存在官方关联；原程序、角色、配件、表情及素材权利归各自权利人所有。若你通过任何渠道付费购得本工具，请立即申请退款。',
       arch: '技术架构',
       changelog: '更新记录',
       disclaimer: '免责声明'
@@ -314,7 +315,7 @@ window.SITE_I18N = {
       download: '下載與交流'
     },
     hero: {
-      eyebrow: '開源免費 · 適配官方 WuwaTappo v1.0.6 · Windows x64',
+      eyebrow: '開源免費 · 適配官方 WuwaTappo v1.0.7 · Windows x64',
       title: '更順手、更好玩的鳴潮桌寵增強助手',
       desc: '專為官方 WuwaTappo 打造的開源免費增強版本：補齊一鍵 +10000、低於門檻自動補點、寶箱自動領取、合成提醒、鍵鼠控制器即時對應與錄製、連線位置記憶、本機圖鑑試穿以及三套角色專屬主題，掛機更省心，玩法更豐富。',
       ctaDownload: '立即下載',
@@ -541,6 +542,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: '立即下載與加入社群交流',
       lead: '下載連結會自動同步 GitHub 最新版本。啟動新版前請先從系統匣退出舊版桌寵。',
+      releaseNote: 'v1.0.7.1 支援 WuwaTappo 1.0.7。面板可整體縮放並記住位置，背包恢復兩排圖示，缺圖時自動更新外觀目錄。',
       languages: '自 v1.0.6.6 正式版起，Helper 支援簡中、繁中、韓文、日文和英文。Lite 分為國服與國際服兩個獨立版本。',
       mirrorProxy: 'GH-Proxy 中國境內加速',
       mirrorGithub: 'GitHub 官方直連',
@@ -586,7 +588,7 @@ window.SITE_I18N = {
     },
     footer: {
       warning: '完全免費開源，僅供娛樂使用，創作者概不負責。',
-      detail: '本專案為 WuwaTappo 1.0.6 的非官方輔助增強工具，與庫洛遊戲不存在官方關聯；原程式、角色、配件、表情及素材權利歸各自權利人所有。若你透過任何管道付費購得本工具，請立即申請退款。',
+      detail: '本專案為 WuwaTappo 1.0.7 的非官方輔助增強工具，與庫洛遊戲不存在官方關聯；原程式、角色、配件、表情及素材權利歸各自權利人所有。若你透過任何管道付費購得本工具，請立即申請退款。',
       arch: '技術架構',
       changelog: '更新記錄',
       disclaimer: '免責聲明'
@@ -615,7 +617,7 @@ window.SITE_I18N = {
       download: '다운로드'
     },
     hero: {
-      eyebrow: '무료 오픈 소스 · 공식 WuwaTappo v1.0.6 지원 · Windows x64',
+      eyebrow: '무료 오픈 소스 · 공식 WuwaTappo v1.0.7 지원 · Windows x64',
       title: '명조 데스크톱 펫을 더 편리하고 재미있게',
       desc: '공식 WuwaTappo를 확장한 무료 오픈 소스 도구입니다. 클릭 1만 회 추가와 자동 충전, 상자 자동 수령, 합성 알림, 입력 표시와 기록, 방 위치 저장, 도감 미리 입기, 캐릭터 테마 3종을 제공합니다.',
       ctaDownload: '지금 다운로드',
@@ -842,6 +844,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: '다운로드 및 커뮤니티',
       lead: '다운로드 링크는 GitHub 최신 릴리스와 동기화됩니다. 새 버전을 실행하기 전에 시스템 트레이에서 기존 펫을 종료하세요.',
+      releaseNote: 'v1.0.7.1은 WuwaTappo 1.0.7을 지원합니다. 패널 크기와 위치를 기억하며 가방에 아이콘 두 줄이 표시됩니다. 이미지가 누락되면 외형 목록을 새로 고칩니다.',
       languages: 'v1.0.6.6 정식 버전부터 중국어 간체·번체, 한국어, 일본어, 영어를 지원합니다. Lite는 중국 서버용과 글로벌 서버용으로 나뉩니다.',
       mirrorProxy: 'GH-Proxy (중국용)',
       mirrorGithub: 'GitHub 직접 연결',
@@ -887,7 +890,7 @@ window.SITE_I18N = {
     },
     footer: {
       warning: '오락용으로 제공하는 무료 오픈 소스입니다. 사용에 따른 책임은 사용자에게 있습니다.',
-      detail: 'WuwaTappo 1.0.6용 비공식 확장 도구로 쿠로게임즈와 공식적인 관계가 없습니다. 원본 프로그램, 캐릭터, 액세서리, 이모티콘과 자료의 권리는 각 권리자에게 있습니다. 비용을 지불했다면 즉시 환불을 요청하세요.',
+      detail: 'WuwaTappo 1.0.7용 비공식 확장 도구로 쿠로게임즈와 공식적인 관계가 없습니다. 원본 프로그램, 캐릭터, 액세서리, 이모티콘과 자료의 권리는 각 권리자에게 있습니다. 비용을 지불했다면 즉시 환불을 요청하세요.',
       arch: '기술 구조',
       changelog: '변경 기록',
       disclaimer: '면책 조항'
@@ -915,7 +918,7 @@ window.SITE_I18N = {
       download: 'ダウンロード'
     },
     hero: {
-      eyebrow: '完全無料・オープンソース · 公式 WuwaTappo v1.0.6 対応 · Windows x64',
+      eyebrow: '完全無料・オープンソース · 公式 WuwaTappo v1.0.7 対応 · Windows x64',
       title: 'もっと便利に、もっと楽しく。鳴潮マスコット拡張ツール',
       desc: '公式 WuwaTappo をさらに使いやすくする無料オープンソース拡張版です。ワンクリック +10000、残高不足時の自動補充、宝箱の自動開封、合成リマインダー、キーボード＆コントローラー表示と記録、マルチ配置記憶、図鑑試着、4 種類のキャラクターテーマをこれひとつで。',
       ctaDownload: '今すぐダウンロード',
@@ -1142,6 +1145,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: 'ダウンロード＆コミュニティ',
       lead: 'ダウンロード URL は GitHub 最新 Release と自動同期されます。起動前にタスクバー通知領域から旧版を終了してください。',
+      releaseNote: 'v1.0.7.1 は WuwaTappo 1.0.7 に対応。パネルの表示倍率と位置を記憶し、バッグにアイコンを 2 行表示します。画像がない場合は外観カタログを再確認します。',
       languages: '正式版 v1.0.6.6 から簡体字・繁体字中国語、韓国語、日本語、英語に対応しています。Lite は中国版とグローバル版で別々のアプリです。',
       mirrorProxy: 'GH-Proxy ミラー（中国本土向け高速）',
       mirrorGithub: 'GitHub 公式ダイレクト',
@@ -1187,7 +1191,7 @@ window.SITE_I18N = {
     },
     footer: {
       warning: '完全無料・オープンソース。娯楽目的専用であり、制作者は一切の責任を負いません。',
-      detail: '本プロジェクトは WuwaTappo 1.0.6 の非公式拡張ツールであり、KURO GAMES とは一切関係ありません。オリジナル資産の権利は各権利者に帰属します。有料で購入した場合は直ちに返金を申請してください。',
+      detail: '本プロジェクトは WuwaTappo 1.0.7 の非公式拡張ツールであり、KURO GAMES とは一切関係ありません。オリジナル資産の権利は各権利者に帰属します。有料で購入した場合は直ちに返金を申請してください。',
       arch: '設計構成',
       changelog: '更新履歴',
       disclaimer: '免責事項'
@@ -1215,7 +1219,7 @@ window.SITE_I18N = {
       download: 'Download'
     },
     hero: {
-      eyebrow: 'Free & Open Source · For Official WuwaTappo v1.0.6 · Windows x64',
+      eyebrow: 'Free & Open Source · For Official WuwaTappo v1.0.7 · Windows x64',
       title: 'A handier, more fun upgrade for your WuwaTappo desktop pet',
       desc: 'An open-source companion that makes official WuwaTappo effortless and expressive: one-click +10000, auto-refill, automatic chest claiming, synthesis alerts, live keyboard & gamepad overlays with recording, room memory, local wardrobe try-on, and 4 interactive character themes.',
       ctaDownload: 'Download Now',
@@ -1442,6 +1446,7 @@ window.SITE_I18N = {
       kicker: 'GET WUWATAPPO HELPER',
       title: 'Download & Join the Community',
       lead: 'Links automatically stay synced with the latest GitHub Release. Exit any running WuwaTappo or older Helper from the system tray before upgrading.',
+      releaseNote: 'v1.0.7.1 supports WuwaTappo 1.0.7. The panel remembers its zoom and position. The bag shows two full rows and refreshes the catalog when thumbnails are missing.',
       languages: 'Starting with v1.0.6.6, Helper supports Simplified and Traditional Chinese, Korean, Japanese and English. Lite is available as separate CN and Global editions.',
       mirrorProxy: 'GH-Proxy Mirror (Faster in CN)',
       mirrorGithub: 'GitHub Direct',
@@ -1487,7 +1492,7 @@ window.SITE_I18N = {
     },
     footer: {
       warning: 'Free and open source. For entertainment only. The creators accept no liability for its use.',
-      detail: 'Unofficial companion project for WuwaTappo 1.0.6, not affiliated with KURO GAMES. Original executables, characters, accessories, emotes, and assets belong to their respective rights holders. Request a refund immediately if you paid for a copy.',
+      detail: 'Unofficial companion project for WuwaTappo 1.0.7, not affiliated with KURO GAMES. Original executables, characters, accessories, emotes, and assets belong to their respective rights holders. Request a refund immediately if you paid for a copy.',
       arch: 'Architecture',
       changelog: 'Changelog',
       disclaimer: 'Disclaimer'

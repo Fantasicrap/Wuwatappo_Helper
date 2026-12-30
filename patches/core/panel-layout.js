@@ -104,6 +104,7 @@ const __wtPanelLayout=(()=>{
   const [title,description]=sections[id];
   const primary=id==='basic';
   if(id==='desktop'&&typeof __wtPetFun!=='undefined')children=[...children,powerSetting(h)];
+  if(id==='desktop'&&__wtPanelLayout.scaleControls)children=[__wtPanelLayout.scaleControls(h),...children];
   if(slots[id])children=[...children,slots[id](h,slotContent)];
   const heading=h(primary?'h2':'span',{class:'wt-ui-card-title'},title);
   const label=h('div',null,[heading,h('p',{class:'wt-ui-card-description'},description)]);

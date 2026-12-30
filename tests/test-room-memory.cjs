@@ -19,7 +19,7 @@ assert(render&&signature&&watcher&&emote,'Missing production memory paths');
 const hidden=new Set(),members=[{id:2,roleId:'role',characterAssetId:10,nickname:'Test',partId:'part',dockVisible:true}];
 let loads=[],preloads=[],bubbles=0;
 const node=(tag,props,children)=>({tag,props,children});
-const c={no:id=>hidden.has(id),Ce:()=>{},qe:node,Se:node,tr:node,dr:'fragment',pr:(a,f)=>a.map(f),sn:x=>x,jt:x=>x,Yt:()=>null,Hs:String,
+const c={__wu107_1691:()=>"",no:id=>hidden.has(id),Ce:()=>{},qe:node,Se:node,tr:node,dr:'fragment',pr:(a,f)=>a.map(f),sn:x=>x,jt:x=>x,Yt:()=>null,Hs:String,
  Pt:{value:null},Ir:{value:null},ut:new Set([2]),Dd:()=>({left:'12px',top:'34px'}),vl:()=>true,au:'loading',
  pl:()=>{loads.push('head');return 'head.png'},hl:()=>{loads.push('body');return 'body.png'},ml:()=>{loads.push('part');return 'part.png'},
  _y:[],ky:[],Cy:[],Sy:{},Ay:[],Ry:{},by:[],Ld:()=>{bubbles++;return []},Bd:()=>({}),

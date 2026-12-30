@@ -8,6 +8,19 @@ $assembly=[Reflection.Assembly]::LoadFile($exe)
 $flags=[Reflection.BindingFlags]'Static,NonPublic'
 $hostType=$assembly.GetType('HelperHost',$true)
 $factory=$hostType.GetMethod('ChildStartInfo',$flags)
+# Check actual release files without launching a desktop client. Probe profiles stay isolated.
+foreach($suffix in '','-Lite','-Lite-Global'){
+ $launcher=Join-Path $out ("Wuwatappo_Helper-"+$pkg.releaseVersion+$suffix+".exe")
+ if($suffix -and !(Test-Path -LiteralPath $launcher)){continue}
+ $image=[Reflection.Assembly]::LoadFile($launcher)
+ $resolve=$image.GetType('HelperHost',$true).GetMethod('ResolveRuntimeRoot',$flags)
+ $profile=Join-Path $out 'unrelated-profile'
+ if($resolve.Invoke($null,@($profile.ToString(),$false)) -ne (Join-Path $out 'runtime')){throw "Runtime escaped launcher directory: $suffix"}
+ if($resolve.Invoke($null,@($profile.ToString(),$true)) -ne (Join-Path $profile 'runtime')){throw 'Probe isolation failed'}
+ $stage=$image.GetType('HelperUpdate',$true).GetMethod('StagePath',$flags)
+ $next=[version]'1.0.7.2'
+ if($stage.Invoke($null,@("F:\Apps\Helper\portable.exe",$next)) -ne "F:\Apps\Helper\runtime\helper-update\v$next"){throw 'Staging directory differs from launcher drive'}
+}
 if(-not $factory){throw 'Launcher policy method missing'}
 
 # Load PE resources as data; never execute the upstream program during this test.
@@ -57,7 +70,7 @@ if($child.ExitCode -ne 17 -or [IO.File]::ReadAllText($marker) -ne 'started'){thr
 $cancel=$hostType.GetMethod('ElevationCancelled',$flags)
 if(-not $cancel.Invoke($null,@([ComponentModel.Win32Exception]::new(1223)))){throw 'UAC cancellation not recognized'}
 if($cancel.Invoke($null,@([ComponentModel.Win32Exception]::new(740)))){throw 'Error 740 must not be treated as cancellation'}
-$report=[ordered]@{passed=$true;upstreamManifest='requireAdministrator';outerManifest='asInvoker';embeddedPayloadHashVerified=$true;childUsesShellExecute=$true;benignChildStartedAndExitCodeObserved=$true;cancel1223Recognized=$true;error740NotSilenced=$true;uacSettingsChanged=$false;elevatedPayloadLaunched=$false;uacConsentTested=$false}
+$report=[ordered]@{passed=$true;runtimeBesideLauncher=$true;localUpdateStaging=$true;upstreamManifest='requireAdministrator';outerManifest='asInvoker';embeddedPayloadHashVerified=$true;childUsesShellExecute=$true;benignChildStartedAndExitCodeObserved=$true;cancel1223Recognized=$true;error740NotSilenced=$true;uacSettingsChanged=$false;elevatedPayloadLaunched=$false;uacConsentTested=$false}
 $reportJson=$report|ConvertTo-Json
 [IO.File]::WriteAllText((Join-Path $out 'launcher-verification.json'),$reportJson,[Text.UTF8Encoding]::new($false))
 $reportJson

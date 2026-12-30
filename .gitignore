@@ -10,3 +10,18 @@ tests/*-tests.json
 *.exe
 *.zip
 *.patched.mjs
+# Local packaging and verification output when a custom build directory is used.
+*.wtdelta
+*.wttheme
+/Helper-*-release/
+/Helper-*-local/
+/release/
+/host-build/
+/launcher-test/
+/extract-test/
+/http-smoke/
+/update-test-*/
+/package-test-*/
+/*-verification.json
+/migration-checkpoint.json
+/SHA256SUMS.txt

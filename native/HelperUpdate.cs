@@ -25,6 +25,10 @@ static class HelperUpdate
     static readonly object Gate = new object();
     static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Wuwatappo_Helper", "update");
     static readonly string Exe = Assembly.GetExecutingAssembly().Location;
+    static string StagePath(string launcher, Version version)
+    {
+        return Path.Combine(Path.GetDirectoryName(Path.GetFullPath(launcher)), "runtime", "helper-update", "v" + version);
+    }
     internal static bool GlobalRegion { get; set; }
     static string OfficialHost { get { return GlobalRegion ? GlobalHost : ChinaHost; } }
     static string CheckedPath { get { return Path.Combine(Folder, "checked-" + Current + (GlobalRegion ? "-global" : "") + ".txt"); } }
@@ -369,7 +373,7 @@ static class HelperUpdate
                 return;
             }
             bool usedPatch;
-            var file = StageReleaseWithPatch(release, Path.Combine(Folder, "v" + release.Version), preferMirror, FetchAsset, out usedPatch);
+            var file = StageReleaseWithPatch(release, StagePath(Exe, release.Version), preferMirror, FetchAsset, out usedPatch);
             if (ahead) Remember(CheckedPath, upstream.ToString());
             lock (Gate)
             {
@@ -680,7 +684,9 @@ static class HelperUpdate
             long size;
             if (args.Length != 5 || !Int32.TryParse(args[1], out parent) || !Int64.TryParse(args[4], out size) ||
                 !Regex.IsMatch(args[3], @"\A[0-9a-f]{64}\z") || size <= 0 || size > MaxDownload ||
-                !String.Equals(Exe, Path.Combine(Folder, "v" + Current, FileName(Current)), StringComparison.OrdinalIgnoreCase))
+                (!String.Equals(Exe, Path.Combine(StagePath(args[2], Current), FileName(Current)), StringComparison.OrdinalIgnoreCase) &&
+                 // Accept the old staging location for the first upgrade from 1.0.6.x.
+                 !String.Equals(Exe, Path.Combine(Folder, "v" + Current, FileName(Current)), StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidDataException();
             try { using (var old = Process.GetProcessById(parent)) if (!old.WaitForExit(15000)) throw new IOException(); }
             catch (ArgumentException) { /* Parent has already exited. */ }

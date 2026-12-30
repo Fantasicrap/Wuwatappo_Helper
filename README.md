@@ -2,7 +2,7 @@
 
 # Wuwatappo_Helper
 
-**鸣潮桌宠 WuwaTappo v1.0.6 的开源免费 Windows 增强工具**
+**鸣潮桌宠 WuwaTappo v1.0.7 的开源免费 Windows 增强工具**
 
 <p>
   <a href="README.md"><img src="https://img.shields.io/badge/🇨🇳_简体中文-当前阅读-2ea44f?style=for-the-badge" alt="简体中文"></a>
@@ -14,8 +14,8 @@
 
 <p>
   <a href="https://fantasicrap.github.io/Wuwatappo_Helper/"><img src="https://img.shields.io/badge/Website-项目官网-df639c?style=flat-square" alt="Website"></a>
-  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.7"><img src="https://img.shields.io/badge/Release-v1.0.6.7-orange?style=flat-square" alt="Release v1.0.6.7"></a>
-  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.6%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.6"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.1"><img src="https://img.shields.io/badge/Release-v1.0.7.1-orange?style=flat-square" alt="Release v1.0.7.1"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.7%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.7"></a>
   <a href="DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="docs/README.md"><img src="https://img.shields.io/badge/Docs-文档中心-0969da?style=flat-square" alt="Docs"></a>
   <a href="ARCHITECTURE.md"><img src="https://img.shields.io/badge/Architecture-技术架构-1f883d?style=flat-square" alt="Architecture"></a>
@@ -27,17 +27,26 @@
 
 > [!IMPORTANT]
 > **完全免费开源，仅供娱乐使用，创作者概不负责。**  
-> 本项目为 WuwaTappo 1.0.6 的非官方辅助增强版本，与库洛游戏不存在官方关联；原程序、角色、配件、表情及素材权利归各自权利人所有。若你通过任何渠道付费购得本工具，请立即申请退款。
+> 从 1.0.6.7 升级时，请先从托盘退出旧版，再下载对应的完整程序或安装包。本次没有增量补丁。
+>
+> 本项目为 WuwaTappo 1.0.7 的非官方辅助增强版本，与库洛游戏不存在官方关联；原程序、角色、配件、表情及素材权利归各自权利人所有。若你通过任何渠道付费购得本工具，请立即申请退款。
 
 ## 🌐 Helper 显示语言
 
 | 使用版本 | 可选语言 |
 | :--- | :--- |
-| [v1.0.6.7 正式版](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.6.7) | 简体中文、**繁體中文**、日本語、**한국어**、English |
+| [v1.0.7.1 正式版](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.1) | 简体中文、**繁體中文**、日本語、**한국어**、English |
 
 首次启动时选择语言，之后可在「设置 → 程序与更新 → 显示语言」中更改。新增的繁中、韩语适用于国服、国际服和 Lite。官网和 README 的语言可单独切换，不影响桌宠设置。
 
-**Lite 区服选择**。国服使用 `Wuwatappo_Helper-1.0.6.7-Lite.exe`，国际服使用 `Wuwatappo_Helper-1.0.6.7-Lite-Global.exe`，通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
+**Lite 区服选择**。国服使用 `Wuwatappo_Helper-1.0.7.1-Lite.exe`，国际服使用 `Wuwatappo_Helper-1.0.7.1-Lite-Global.exe`，通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
+
+## v1.0.7.1 更新内容
+
+- **适配 WuwaTappo 1.0.7**。保留官方设备管理，设备休眠后暂停自动开箱、补点和合成。
+- **面板缩放和位置记忆**。拖动窗口边角，或按住 Ctrl 滚动滚轮，文字、按钮和图标会一起缩放。按 Ctrl + 0 恢复默认大小。重开面板会恢复上次的位置和尺寸。
+- **背包恢复两行完整图标**。完整版把分享和低内存导出移到顶部。背包或图鉴缺图时会补查官方目录。只要接口和资源格式兼容，新皮肤就能随目录刷新，获取资格仍由官方决定。
+- **运行文件跟随启动器**。完整版和 Lite 均使用程序旁的 `runtime` 文件夹，请选择可写目录。偏好和 WebView 缓存仍可能保存在系统用户目录。
 
 ## ✨ v1.0.6.7 新增功能（完整版专属）
 
@@ -68,26 +77,26 @@
 
 ---
 
-## 📦 下载与安装（v1.0.6.7）
+## 📦 下载与安装（v1.0.7.1）
 
 > [!NOTE]
 > 启动或升级前，请先从 Windows 系统托盘完全退出正在运行的 WuwaTappo 或旧版 Helper，并确保系统保留 **Microsoft Edge WebView2 Runtime**。
 
 | 发行文件 | 说明 | GitHub 下载 | GH-Proxy 备用 |
 | :--- | :--- | :---: | :---: |
-| **完整版单文件 EXE** | 推荐：免安装单文件，含国服/国际服、全部功能与在线更新 | [下载 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7.exe) |
-| **国服 Lite EXE** | 仅保留基础辅助（`+10000`、低保、自动开箱、合成提醒） | [下载 Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7-Lite.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7-Lite.exe) |
-| **国际服 Lite EXE** | 同样的基础辅助，内置 WebView2 国际服登录 | [下载 Lite Global](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7-Lite-Global.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7-Lite-Global.exe) |
-| **标准安装程序 Setup** | 统一安装/运行目录，自动创建快捷方式并支持干净卸载 | [下载 Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7-Setup.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7-Setup.exe) |
-| **绿色便携压缩包** | 含完整版单文件、多语言 README 与开源许可声明 | [下载 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7-Portable.zip) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/Wuwatappo_Helper-1.0.6.7-Portable.zip) |
-| **SHA-256 校验清单** | 核验全部发布文件完整性 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/SHA256SUMS.txt) | — |
+| **完整版单文件 EXE** | 推荐：免安装单文件，含国服/国际服、全部功能与在线更新 | [下载 EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1.exe) |
+| **国服 Lite EXE** | 仅保留基础辅助（`+10000`、低保、自动开箱、合成提醒） | [下载 Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite.exe) |
+| **国际服 Lite EXE** | 同样的基础辅助，内置 WebView2 国际服登录 | [下载 Lite Global](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite-Global.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite-Global.exe) |
+| **标准安装程序 Setup** | 统一安装/运行目录，自动创建快捷方式并支持干净卸载 | [下载 Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Setup.exe) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Setup.exe) |
+| **绿色便携压缩包** | 含完整版单文件、多语言 README 与开源许可声明 | [下载 ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Portable.zip) | [镜像下载](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Portable.zip) |
+| **SHA-256 校验清单** | 核验全部发布文件完整性 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/SHA256SUMS.txt) | — |
 
 **可选主题包（所有 v1.0.5.2+ 版本通用，也可在完整版「外观主题」内直接在线下载）：**  
-[爱弥斯 `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/aemeath.wttheme) · [达妮娅 `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/denia.wttheme) · [弗洛洛 `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.6.7/phrolova.wttheme)
+[爱弥斯 `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/aemeath.wttheme) · [达妮娅 `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/denia.wttheme) · [弗洛洛 `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/phrolova.wttheme)
 
 ---
 
-## 🧩 完整版 vs 轻量版（v1.0.6.7）
+## 🧩 完整版 vs 轻量版（v1.0.7.1）
 
 | 版本 | 包含功能 |
 | :--- | :--- |
@@ -135,7 +144,7 @@ Wuwatappo_Helper/
 │   ├── social/          # 社区排行榜、库存分享长图、图鉴试装与互动动效
 │   ├── themes/          # 爱弥斯 / 达妮娅 / 弗洛洛主题与拉海洛方块小游戏
 │   ├── assets/          # 开源自绘图标与提示词素材
-│   └── versions/        # 官方各版本（v103 / v104 / v105 / v106）符号映射与 AST 注入器
+│   └── versions/        # 官方各版本（v103 / v104 / v105 / v106 / v107）符号映射与 AST 注入器
 ├── scripts/             # 构建、压包、差分补丁生成（WTDP0002 / hotui）与发布校验脚本
 ├── installer/           # Inno Setup 6 安装与干净卸载脚本
 ├── tests/               # 单元测试、Playwright 界面测试、宿主/更新/安装包自动化验证与夹具
@@ -152,17 +161,18 @@ Wuwatappo_Helper/
 仓库仅包含补丁与构建脚本，不提交官方解包二进制、同人素材或账号数据。构建前请准备已核验的官方原件：
 
 ```text
-WuwaTappo.exe 1.0.6
-SHA-256: 6bd0f9411dcbe44a54911a708cb2f792a5afa22c1a6f0f86d9ee10555074bd96
+WuwaTappo.exe 1.0.7
+SHA-256: b0e619ffc017937e1c34e61e5c7f33b0d5b5c0b6a0417e14de5803b5ed2b9841
 ```
 
 ```powershell
-# 1. 解包官方 1.0.6 资源并生成完整版和 Lite 的国服、国际服载荷
-node scripts/inspect-upstream.cjs "<WuwaTappo.exe 路径>" dist\upstream-1.0.6
-pnpm run build:v106
-pnpm run build:v106:global
-pnpm run build:v106:lite
-pnpm run build:v106:lite:global
+# 1. 解包官方 1.0.7 资源并生成完整版和 Lite 的国服、国际服载荷
+$env:WUWA_SOURCE_EXE="<WuwaTappo.exe 路径>"
+node scripts/inspect-upstream.cjs $env:WUWA_SOURCE_EXE dist\upstream-1.0.7
+pnpm run build:v107
+pnpm run build:v107:global
+pnpm run build:v107:lite
+pnpm run build:v107:lite:global
 
 # 2. 编译完整版与 Lite 版单文件 EXE（需 Windows .NET 4.x csc.exe 与 SDL3 3.4.18 x64）
 pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -SdlPath "<SDL3.dll 路径>"
@@ -181,7 +191,7 @@ pwsh -File scripts/package.ps1 -IsccPath "<ISCC.exe 路径>" -OutputDirectory di
 <summary><b>❓ 展开查看：常见问题（FAQ）</b></summary>
 
 - **旧版主题包需要重新下载吗？**  
-  不需要。所有 `.wttheme` 主题包均遵循统一的 `schemaVersion: 1` 协议，在 `v1.0.5.2` 至 `v1.0.6.7` 全系列之间完全通用，升级后已导入的主题会自动保留。
+  不需要。所有 `.wttheme` 主题包均遵循统一的 `schemaVersion: 1` 协议，在 `v1.0.5.2` 至 `v1.0.7.1` 全系列之间完全通用，升级后已导入的主题会自动保留。
 - **从 `v1.0.6.4` 或 `v1.0.6.3` 升级到 `v1.0.6.5` 需要下完整包吗？**  
   不需要。在「设置 → 程序与更新」里点击「检查更新」，会自动拉取约 **1.94 MB**（`1.0.6.4`）或 **3.24 MB**（`1.0.6.3`）的 `.wtdelta` 增量补丁并在本机合成校验，启动 `1.0.6.5` 后会自动清理旧版 `runtime/` 与更新暂存残余。
 - **安装版和单文件便携版有什么区别？**  

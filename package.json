@@ -1,9 +1,13 @@
 {
   "name": "wuwatappo-helper",
-  "version": "1.0.6-7",
+  "version": "1.0.7-1",
   "private": true,
   "description": "Non-official WuwaTappo helper patches and Windows packaging",
   "scripts": {
+    "build:v107": "node patches/versions/v103/build-preview.cjs --v107",
+    "build:v107:global": "node patches/versions/v103/build-preview.cjs --v107 --global",
+    "build:v107:lite:global": "node patches/versions/v103/build-preview.cjs --v107 --lite --global",
+    "build:v107:lite": "node patches/versions/v103/build-preview.cjs --v107 --lite",
     "build:v106": "node patches/versions/v103/build-preview.cjs --v106",
     "build:v106:global": "node patches/versions/v103/build-preview.cjs --v106 --global",
     "build:v106:lite:global": "node patches/versions/v103/build-preview.cjs --v106 --lite --global",
@@ -18,5 +22,5 @@
     "@napi-rs/canvas": "0.1.100",
     "playwright": "1.62.1"
   },
-  "releaseVersion": "1.0.6.7"
+  "releaseVersion": "1.0.7.1"
 }

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {babelParse,traverse}=require('playwright/lib/transform/babelBundle');
-const {fixturePath,v105}=require('./fixtures/upstream-fixtures.cjs');
+const {fixturePath,v105,v107}=require('./fixtures/upstream-fixtures.cjs');
 const panel=fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-pp8VWaUF.js'),'utf8');
 const common=fs.readFileSync(fixturePath('dist/migration-1.0.3.4/index-CuzHFfJW.js'),'utf8');
 
@@ -22,7 +22,7 @@ function extract(source,visitors){
  assert.equal(Object.keys(parts).length,Object.values(visitors).flat().length);
  return parts;
 }
-const panelFns=extract(panel,{FunctionDeclaration:[['pc'],['ge','__wtReportClicks'],['Ft','rm-invalid-snapshot'],['We','se.connected']]});
+const panelFns=extract(panel,{FunctionDeclaration:[['pc'],['ge',v107?'__wtClickIO':'__wtReportClicks'],['Ft','rm-invalid-snapshot'],['We','se.connected']]});
 const commonFns=extract(common,{
  FunctionDeclaration:['parseClickCount','parseSafeClickCount','isFrozenClickCount','clampClickCountSum','resolveClickReportGrossTotal','openChest'].map(n=>[n]),
  ObjectMethod:['setLocalClickCount','applyClickReportSuccess','applyChestClickConsume','serverClickTotal','serverClickConsume','totalClickCount','cumulativeClickCount'].map(n=>[n]),
@@ -55,17 +55,42 @@ function setup(){
   renewTokenBeforeRequest:async()=>{},withAuthHeader:()=>({token}),ApiBusinessError:Error,
   post:async(path,body,config)=>{sends.push(['open',body.click_num,config.token]);return{data:reward}},
   read:async()=>({...account,total_click_count:5010,total_click_consume:1000,left_treasure_chest:1800000000000})};
+ if(v107)Object.assign(ctx,{Mo:0,isDeviceSessionSleeping:()=>ctx.__wu107_710(),__wu107_710:()=>false,__wu105_422:ctx.getCookie,n:{isDeviceSleeping:()=>ctx.__wu107_710()},Vs:ctx.persistCumulativeClickCount,il:ctx.pt,qs:ack=>ack?.c});
  vm.createContext(ctx);
  vm.runInContext(`${ledger};${Object.entries(commonFns).filter(([n])=>!storeMethods.includes(n)&&n!=='post').map(([,f])=>f).join(';')};
   Object.defineProperties(R,Object.getOwnPropertyDescriptors({${storeMethods.map(n=>(['setLocalClickCount','applyClickReportSuccess','applyChestClickConsume'].includes(n)?'':'get ')+commonFns[n]).join(',')}}));
   const jsonpClient={${commonFns.post},instance:{post:(...args)=>post(...args)}};
-  const Pm=openChest;
+  const Pm=openChest,__wu104_645=resolveClickReportGrossTotal;
   const __wtChestLedger=__wtMakeChestLedger({syncClock:async()=>{},ready:()=>Qn.value,read:()=>read(),changed:()=>{Wn.value=false}});
   ${panelFns.ge};${panelFns.pc};this.report=ge;this.claim=pc;this.sync=__wtChestLedger.sync;`,ctx);
  return{ctx,store,sends,caches,reports,replaceSession(){token='session-b';store.userInfo={...account,id:2,cuid:'b'}},setAuto(v){auto=v}};
 }
 
 async function run(){
+ if(v107){
+  const sleeping=setup();
+  sleeping.ctx.__wu107_710=()=>true;
+  await sleeping.ctx.report();
+  await assert.rejects(vm.runInContext('jsonpClient.post("api/frontend/assets/synthesis",{}, {})',sleeping.ctx),/12002/);
+  await sleeping.ctx.claim('left',true);
+  assert.deepEqual(sleeping.sends,[],'A sleeping device must not send a click or chest request');
+  const waking=setup(),wait=defer();
+  let started=false;
+  waking.ctx.renewTokenBeforeRequest=()=>{started=true;return wait.promise};
+  const pending=waking.ctx.claim('left',true);
+  await until(()=>started);
+  waking.ctx.Mo++;
+  wait.resolve();
+  await pending;
+  assert.deepEqual(waking.sends,[],'An operation from the previous device epoch cannot resume');
+  const conflict=setup();
+  conflict.ctx.window.setTimeout=cb=>cb();
+  conflict.ctx.Cm=async()=>({cuid:'a',total_click_count:6000});
+  conflict.ctx.ot=async(_,body)=>{conflict.sends.push(body.num);return {c:conflict.sends.length===1?80022:0}};
+  await conflict.ctx.report();
+  assert.deepEqual(conflict.sends,[5010,6010]);
+  assert.equal(conflict.store.serverClickTotal,6010);
+ }
  const flow=setup(),crAck=defer(),chestAck=defer();
  flow.ctx.ot=(event,body)=>{flow.sends.push([event,body.num]);return crAck.promise};
  flow.ctx.post=(path,body,config)=>{flow.sends.push(['open',body.click_num,config.token]);return chestAck.promise};

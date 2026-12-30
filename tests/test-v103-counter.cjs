@@ -15,7 +15,7 @@ const settle=async()=>{for(let n=0;n<20;n++)await Promise.resolve()};
 function fixture(){
  let now=1000,resolveSave,rejectSave;const calls={saves:0,persist:[],snapshots:[],errors:0},timers=new Map();let tid=0;
  const R={isLoggedIn:true,userInfo:{cuid:'A'},localClickCount:27,get cumulativeClickCount(){return 100+this.localClickCount}};
- const context={R,performance:{now:()=>now},console:{warn:()=>calls.errors++},Number,
+ const context={__wu107_710:()=>false,R,performance:{now:()=>now},console:{warn:()=>calls.errors++},Number,
   setTimeout:(fn,ms)=>{timers.set(++tid,{fn,due:now+ms});return tid},clearTimeout:id=>timers.delete(id),
   ge:{value:true},Fn:{value:true},hc:()=>({localClickCount:R.localClickCount}),Au:async data=>calls.snapshots.push(data),
   Xn:()=>{calls.saves++;return new Promise((resolve,reject)=>{resolveSave=resolve;rejectSave=reject})},Vs:async(...args)=>calls.persist.push(args)};

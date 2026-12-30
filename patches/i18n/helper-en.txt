@@ -776,3 +776,5 @@ A/D 或 ←/→ 移动　R 或 ↑ 旋转|A/D or ←/→: Move · R or ↑: Rota
 自动合成设置保存失败|Could not save auto-craft settings.
 混合合成|Mixed Craft
 后台自动合成正在进行中，请稍候再试|Background auto-craft is in progress. Please try again in a moment.
+面板缩放|Panel zoom
+Ctrl + 滚轮|Ctrl + mouse wheel

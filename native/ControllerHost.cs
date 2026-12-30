@@ -56,13 +56,12 @@ static class HelperHost {
  }
  static string ResolveRuntimeRoot(string helperData,bool isolatedProbe){
   if(isolatedProbe)return Path.Combine(helperData,"runtime");
-  try{
-   string exePath=Assembly.GetExecutingAssembly().Location;
-   string exeDir=Path.GetDirectoryName(exePath);
-   if(String.Equals(Path.GetFileName(exePath),"Wuwatappo_Helper.exe",StringComparison.OrdinalIgnoreCase)&&CanWriteDirectory(exeDir))
-    return Path.Combine(exeDir,"runtime");
-  }catch{}
-  return Path.Combine(helperData,"runtime");
+  // Every distribution runs beside its launcher, including renamed portable files.
+  string dir=Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+  string root=Path.Combine(dir,"runtime");
+  if(!CanWriteDirectory(dir)||(Directory.Exists(root)&&!CanWriteDirectory(root)))
+   throw new IOException("当前目录无法写入运行文件，请将 Helper 移到可写的文件夹后运行。");
+  return root;
  }
 #if !HELPER_LITE || HELPER_GLOBAL_LITE
  static string gameRuntime, loginProfile;

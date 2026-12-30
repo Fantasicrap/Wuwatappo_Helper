@@ -59,11 +59,12 @@ function __wtMountSelectPopovers(root){
     menu.showPopover();
    }
   }
+  const rect=el=>typeof __wtPanelRect==='function'?__wtPanelRect(el):el.getBoundingClientRect();
   const pad=10,gap=7;
-  const panel=active.boundary.getBoundingClientRect(),trigger=anchor.getBoundingClientRect();
-  const left=Math.max(pad,panel.left+pad),right=Math.min(document.documentElement.clientWidth-pad,panel.right-pad);
-  const top=Math.max(pad,panel.top+pad),bottom=Math.min(document.documentElement.clientHeight-pad,panel.bottom-pad);
-  const scroll=anchor.closest('.panel-content')?.getBoundingClientRect();
+  const panel=rect(active.boundary),trigger=rect(anchor);
+  const left=Math.max(pad,panel.left+pad),right=Math.min(document.body.clientWidth-pad,panel.right-pad);
+  const top=Math.max(pad,panel.top+pad),bottom=Math.min(document.body.clientHeight-pad,panel.bottom-pad);
+  const container=anchor.closest('.panel-content'),scroll=container&&rect(container);
   if(!trigger.height||right<=left||trigger.bottom<=Math.max(top,scroll?.top??top)||trigger.top>=Math.min(bottom,scroll?.bottom??bottom)){
    menu.style.visibility='hidden';
    return;
@@ -79,7 +80,7 @@ function __wtMountSelectPopovers(root){
   const flip=naturalHeight>below&&above>below,available=flip?above:below;
   const constrained=available<Math.min(52,naturalHeight);
   menu.style.setProperty('--wt-select-max-height',(constrained?bottom-top:available)+'px');
-  const size=menu.getBoundingClientRect();
+  const size=rect(menu);
   const preferred=select.classList.contains('select-item--role')?(trigger.left+trigger.right-size.width)/2:trigger.left;
   const preferredTop=flip?trigger.top-gap-size.height:trigger.bottom+gap;
   menu.style.setProperty('--wt-select-left',Math.max(left,Math.min(preferred,right-size.width))+'px');

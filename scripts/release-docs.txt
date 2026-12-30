@@ -1,0 +1,11 @@
+docs/i18n/README.en.md
+docs/i18n/README.ja.md
+docs/i18n/README.ko.md
+docs/i18n/README.zh-TW.md
+docs/guides/使用说明.md
+docs/guides/手柄使用说明.md
+docs/guides/图鉴试装.md
+docs/guides/主题.md
+docs/guides/联机位置记忆.md
+docs/guides/库存稀有度.md
+docs/guides/i弗TV.md

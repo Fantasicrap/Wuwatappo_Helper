@@ -1,4 +1,4 @@
-const {fixturePath:resolveFixture,target,v106}=require('./fixtures/upstream-fixtures.cjs');
+const {fixturePath:resolveFixture,target,v106,v107}=require('./fixtures/upstream-fixtures.cjs');
 const lite=process.argv.includes('--lite'),alpha=process.argv.includes('--alpha');
 const globalRegion=process.argv.includes('--global');
 const suffix=(lite?'-lite':alpha?'-alpha':'')+(globalRegion?'-global':'');
@@ -58,7 +58,7 @@ if(!lite&&panel.includes('__wtFrameMouseMoves')){
 }
 if(!lite){
 const animate=v106?'Op':'Ul';
-const animation={};traverse(babelParse(panel,'panel.mjs',true),{FunctionDeclaration(p){if([animate,'Vc'].includes(p.node.id.name))animation[p.node.id.name]=panel.slice(p.node.start,p.node.end)}});const held={A:{value:1},nn:null,qr:new Set(['Q','E']),va:new Set(),Bl:n=>n,clearTimeout:()=>{},setTimeout:()=>1,__wtHotkeys:{nativeUp:()=>{}},__wtKeyboard:{key:()=>{}},Ie:()=>false,R:{incrementLocalClickCount:()=>{}},Wl:()=>{}};held.__wtThrust={up(){}};held.__wtFun={input(){}};held.__wtKey=(key,down)=>{held.__wtKeyboard.key(key,down);held.__wtFun.input("keyboard",key,down)};vm.createContext(held);vm.runInContext(animation[animate]+';'+animation.Vc+';'+animate+'(3);Vc("Q");',held);assert.equal(held.A.value,3);vm.runInContext('Vc("E");',held);assert.equal(held.A.value,1);
+const animation={};traverse(babelParse(panel,'panel.mjs',true),{FunctionDeclaration(p){if([animate,'Vc'].includes(p.node.id.name))animation[p.node.id.name]=panel.slice(p.node.start,p.node.end)}});const held={__wu107_141490:{value:false},__wu107_141538(){},A:{value:1},nn:null,qr:new Set(['Q','E']),va:new Set(),Bl:n=>n,clearTimeout:()=>{},setTimeout:()=>1,__wtHotkeys:{nativeUp:()=>{}},__wtKeyboard:{key:()=>{}},Ie:()=>false,R:{incrementLocalClickCount:()=>{}},Wl:()=>{}};held.__wtThrust={up(){}};held.__wtFun={input(){}};held.__wtKey=(key,down)=>{held.__wtKeyboard.key(key,down);held.__wtFun.input("keyboard",key,down)};vm.createContext(held);vm.runInContext(animation[animate]+';'+animation.Vc+';'+animate+'(3);Vc("Q");',held);assert.equal(held.A.value,3);vm.runInContext('Vc("E");',held);assert.equal(held.A.value,1);
 }else{
  const settings=fs.readFileSync(fixturePath(path.join(dir,'index-CiT_jZa7.js')),'utf8');
  const shared=fs.readFileSync(fixturePath(path.join(dir,'index-CuzHFfJW.js')),'utf8');
@@ -68,13 +68,13 @@ const animation={};traverse(babelParse(panel,'panel.mjs',true),{FunctionDeclarat
   assert(shared.includes('const APP_REGION="GLOBAL"') && shared.includes('__wtRegionUi'));
   assert(!settings.includes('__wtRegionUi.render('),'Global Lite has no region selector');
   assert(!shared.includes('api-mc-wuwatappo.kurogames-global.com'));
-  assert(fs.readFileSync(fixturePath(path.join(dir,'useLogin-C3_W3LAq.js')),'utf8').includes('__wtRegionUi.signIn()'));
+  assert(fs.readFileSync(fixturePath(path.join(dir,v107?'useLogin-CY_kOIEg.js':'useLogin-C3_W3LAq.js')),'utf8').includes('__wtRegionUi.signIn()'));
  }
  assert(settings.includes('__wtSynthesis.renderBasicSettings'));
  assert(panel.includes('__wtSynth.start()')&&panel.includes('boost:()=>__wtBoostLocalClicks(1e4)'));
 }
 const start=panel.indexOf('const __wtAutoChestKey='),end=panel.indexOf('function jp(',start);assert(start>=0&&end>start);
-const calls=[],storage=new Map();let now=10000;const ctx={R:{isLoggedIn:true,userInfo:{id:1},totalClickCount:2000},Ie:()=>false,nt:{value:{status:'online'}},Mi:{value:false},br:{value:false},Qn:{value:true},Fn:{value:false},Ns:1000,Wn:{value:true},Gn:{value:false},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Date:{now:()=>now},performance:{now:()=>now},console,__wtRenewSession:async()=>{},pc:async s=>{calls.push(s);ctx.Wn.value=false}};
+const calls=[],storage=new Map();let now=10000;const ctx={__wu107_710:()=>false,R:{isLoggedIn:true,userInfo:{id:1},totalClickCount:2000},Ie:()=>false,nt:{value:{status:'online'}},Mi:{value:false},br:{value:false},Qn:{value:true},Fn:{value:false},Ns:1000,Wn:{value:true},Gn:{value:false},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Date:{now:()=>now},performance:{now:()=>now},console,__wtRenewSession:async()=>{},pc:async s=>{calls.push(s);ctx.Wn.value=false}};
 if(v106)ctx.__wu106_140492=ctx.Fn;
 ctx.__wtChestLedger={sync:async()=>true};
 let longRun;const shared=fs.readFileSync(fixturePath(path.join(dir,'index-CuzHFfJW.js')),'utf8');traverse(babelParse(shared,'common',true),{VariableDeclarator(p){if(p.node.id.name==='__wtLongRun')longRun=shared.slice(p.node.init.start,p.node.init.end)}});
