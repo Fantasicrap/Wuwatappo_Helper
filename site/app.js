@@ -11,7 +11,7 @@
   const STORAGE_THEME = 'wt-site-theme';
   const STORAGE_LANG = 'wt-site-lang';
   const STORAGE_MIRROR = 'wt-site-mirror';
-  const CACHE_RELEASE = 'wt-site-latest-release-v5';
+  const CACHE_RELEASE = 'wt-site-latest-release-v6';
   const CACHE_TTL_MS = 10 * 60 * 1000;
 
   const VALID_THEMES = ['default', 'aemeath', 'denia', 'phrolova'];
@@ -20,15 +20,15 @@
   const VALID_MIRRORS = ['gh-proxy', 'github'];
 
   const FALLBACK_RELEASE = {
-    tag: 'v1.0.7.1',
-    version: '1.0.7.1',
+    tag: 'v1.0.7.2',
+    version: '1.0.7.2',
     live: false,
     assets: {
-      full: { name: 'Wuwatappo_Helper-1.0.7.1.exe', size: 70139904 },
-      setup: { name: 'Wuwatappo_Helper-1.0.7.1-Setup.exe', size: 71563851 },
-      portable: { name: 'Wuwatappo_Helper-1.0.7.1-Portable.zip', size: 69594465 },
-      lite: { name: 'Wuwatappo_Helper-1.0.7.1-Lite.exe', size: 67446272 },
-      globalLite: { name: 'Wuwatappo_Helper-1.0.7.1-Lite-Global.exe', size: 67716096 },
+      full: { name: 'Wuwatappo_Helper-1.0.7.2.exe', size: 70223872 },
+      setup: { name: 'Wuwatappo_Helper-1.0.7.2-Setup.exe', size: 71622812 },
+      portable: { name: 'Wuwatappo_Helper-1.0.7.2-Portable.zip', size: 69689555 },
+      lite: { name: 'Wuwatappo_Helper-1.0.7.2-Lite.exe', size: 67446272 },
+      globalLite: { name: 'Wuwatappo_Helper-1.0.7.2-Lite-Global.exe', size: 67716096 },
       aemeath: { name: 'aemeath.wttheme', size: 17995154 },
       denia: { name: 'denia.wttheme', size: 10678 },
       phrolova: { name: 'phrolova.wttheme', size: 10666 },
@@ -518,7 +518,7 @@
       }));
       renderReleaseUI();
     } catch {
-      /* Offline or API rate-limited: silently retain static v1.0.7.1 manifest */
+      /* Offline or API rate-limited: silently retain static v1.0.7.2 manifest */
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
     }
