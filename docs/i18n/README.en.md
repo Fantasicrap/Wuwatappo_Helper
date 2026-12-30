@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://fantasicrap.github.io/Wuwatappo_Helper/"><img src="https://img.shields.io/badge/Website-Official%20Site-df639c?style=flat-square" alt="Website"></a>
-  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.1"><img src="https://img.shields.io/badge/Release-v1.0.7.1-orange?style=flat-square" alt="Release v1.0.7.1"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.2"><img src="https://img.shields.io/badge/Release-v1.0.7.2-orange?style=flat-square" alt="Release v1.0.7.2"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.7%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.7"></a>
   <a href="../../DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="../README.md"><img src="https://img.shields.io/badge/Docs-Hub-0969da?style=flat-square" alt="Docs"></a>
@@ -27,7 +27,7 @@
 
 > [!IMPORTANT]
 > **Free and open source. For entertainment only. The creators accept no liability for its use.**  
-> To upgrade from 1.0.6.7, quit the previous version from the system tray and download the full file for your edition. This release has no delta patch.
+> To upgrade from 1.0.7.1, quit the previous version from the system tray and download the full file for your edition. This release has no delta patch.
 >
 > This is an unofficial Windows companion modification for WuwaTappo 1.0.7 and is not affiliated with KURO GAMES. Original executables, characters, accessories, emotes, and assets belong to their respective rights holders. If you paid for a copy, request a refund from the seller immediately.
 
@@ -35,11 +35,15 @@
 
 | Build | Available languages |
 | :--- | :--- |
-| [v1.0.7.1 release](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.1) | 简体中文, **繁體中文**, 日本語, **한국어**, English |
+| [v1.0.7.2 release](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.2) | 简体中文, **繁體中文**, 日本語, **한국어**, English |
 
 Choose a language on first launch or change it under **Settings → Application and updates → Language**. Version 1.0.6.6 adds Traditional Chinese and Korean for CN, Global and Lite. Changing the language of the website or README leaves the app setting untouched.
 
-**Choosing a Lite server.** Use `Wuwatappo_Helper-1.0.7.1-Lite.exe` for China or `Wuwatappo_Helper-1.0.7.1-Lite-Global.exe` for Global with embedded WebView2 sign-in. Both Lite builds provide the same basic helpers and use a fixed server. Changing the display language leaves the server unchanged.
+**Choosing a Lite server.** Use `Wuwatappo_Helper-1.0.7.2-Lite.exe` for China or `Wuwatappo_Helper-1.0.7.2-Lite-Global.exe` for Global with embedded WebView2 sign-in. Both Lite builds provide the same basic helpers and use a fixed server. Changing the display language leaves the server unchanged.
+
+## What’s new in v1.0.7.2
+
+The v1.0.7.2 Full Edition lists all signed-in devices on the China server. Automatic handoff requires a compatible TappoHang server and a paired Windows VM.
 
 ## What’s new in v1.0.7.1
 
@@ -77,26 +81,26 @@ Both settings are exclusive to the Full edition and off by default.
 
 ---
 
-## 📦 Download & Installation (v1.0.7.1)
+## 📦 Download & Installation (v1.0.7.2)
 
 > [!NOTE]
 > Exit WuwaTappo or any older Helper from the Windows system tray before launching or upgrading. Keep **Microsoft Edge WebView2 Runtime** installed.
 
 | Artifact | Description | GitHub | GH-Proxy Mirror |
 | :--- | :--- | :---: | :---: |
-| **Full Single-File EXE** | Recommended: portable single EXE with all features, CN/Global, and in-app updates | [Download EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1.exe) |
-| **Lite EXE (CN)** | Lightweight build with only quick actions (`+10000`, auto-refill, auto-chest, synthesis alerts) | [Download Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite.exe) |
-| **Lite EXE (Global)** | Same basic helpers with embedded WebView2 sign-in for Global | [Download Lite Global](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite-Global.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite-Global.exe) |
-| **Windows Setup Installer** | Unified install/runtime directory, shortcuts, and clean process-terminating uninstaller | [Download Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Setup.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Setup.exe) |
-| **Portable ZIP** | Full EXE bundled with multilingual READMEs and license notices | [Download ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Portable.zip) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Portable.zip) |
-| **SHA-256 Checksums** | Verify integrity of every release file | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/SHA256SUMS.txt) | — |
+| **Full Single-File EXE** | Recommended: portable single EXE with all features, CN/Global, and in-app updates | [Download EXE](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2.exe) |
+| **Lite EXE (CN)** | Lightweight build with only quick actions (`+10000`, auto-refill, auto-chest, synthesis alerts) | [Download Lite](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Lite.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Lite.exe) |
+| **Lite EXE (Global)** | Same basic helpers with embedded WebView2 sign-in for Global | [Download Lite Global](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Lite-Global.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Lite-Global.exe) |
+| **Windows Setup Installer** | Unified install/runtime directory, shortcuts, and clean process-terminating uninstaller | [Download Setup](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Setup.exe) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Setup.exe) |
+| **Portable ZIP** | Full EXE bundled with multilingual READMEs and license notices | [Download ZIP](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Portable.zip) | [Mirror](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Portable.zip) |
+| **SHA-256 Checksums** | Verify integrity of every release file | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/SHA256SUMS.txt) | — |
 
 **Optional Theme Packs (compatible across all v1.0.5.2+ releases; also downloadable directly inside Appearance themes):**  
-[Aemeath `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/aemeath.wttheme) · [Denia `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/denia.wttheme) · [Phrolova `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/phrolova.wttheme)
+[Aemeath `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/aemeath.wttheme) · [Denia `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/denia.wttheme) · [Phrolova `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/phrolova.wttheme)
 
 ---
 
-## 🧩 Full vs Lite Edition (v1.0.7.1)
+## 🧩 Full vs Lite Edition (v1.0.7.2)
 
 | Edition | Features |
 | :--- | :--- |

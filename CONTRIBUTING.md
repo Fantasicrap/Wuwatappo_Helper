@@ -29,7 +29,7 @@
 
 ## 3. 从官方原件完整构建
 
-**Lite 区服选择**。国服使用 `Wuwatappo_Helper-1.0.7.1-Lite.exe`，国际服使用 `Wuwatappo_Helper-1.0.7.1-Lite-Global.exe`，通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
+**Lite 区服选择**。国服使用 `Wuwatappo_Helper-1.0.7.2-Lite.exe`，国际服使用 `Wuwatappo_Helper-1.0.7.2-Lite-Global.exe`，通过内置 WebView2 登录。两款 Lite 都只保留基础辅助，不能在应用内切服。切换显示语言不会切换区服。
 
 ```powershell
 # 0. 解包官方 1.0.7 前端资源到 dist/upstream-1.0.7（首次执行一次即可）
@@ -49,7 +49,7 @@ pwsh -File scripts/build-controller-host.ps1 -OutputDirectory dist\out -Lite -Gl
 
 # 3. （可选）生成二进制增量补丁 (.wtdelta) 与免重启前端热更新包 (-hotui-)
 node scripts/build-helper-patch.cjs "<旧版.exe>" "dist\out\Wuwatappo_Helper-<新版>.exe" "dist\out\Wuwatappo_Helper-<新版>-from-<旧版>.wtdelta"
-# 仅限同一官方基线的界面更新。1.0.6.7 到 1.0.7.1 使用完整程序。
+# 仅限同一官方基线的界面更新。1.0.7.2 发布完整程序，不附带增量补丁。
 # node scripts/build-helper-hotui.cjs "<新版>" "<旧EXE版>" dist\out
 
 # 4. 打包 Setup 安装程序、Portable ZIP 与 SHA256SUMS.txt
@@ -75,7 +75,7 @@ node tests/test-room-visibility.cjs
 
 # 原生宿主、更新器、图标与安装卸载校验（传入构建输出目录）
 pwsh -File tests/test-package.ps1 -DistributionDirectory dist\out
-pwsh -File tests/test-launcher.ps1 -DistributionDirectory dist\out -PayloadPath dist\migration-1.0.7.1\payload.exe
+pwsh -File tests/test-launcher.ps1 -DistributionDirectory dist\out -PayloadPath dist\migration-1.0.7.2\payload.exe
 pwsh -File tests/test-helper-update.ps1 -DistributionDirectory dist\out
 pwsh -File tests/test-icon.ps1 -DistributionDirectory dist\out -IncludeInstaller
 ```

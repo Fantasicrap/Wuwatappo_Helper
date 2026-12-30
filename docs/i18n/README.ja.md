@@ -14,7 +14,7 @@
 
 <p>
   <a href="https://fantasicrap.github.io/Wuwatappo_Helper/"><img src="https://img.shields.io/badge/Website-公式サイト-df639c?style=flat-square" alt="Website"></a>
-  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.1"><img src="https://img.shields.io/badge/Release-v1.0.7.1-orange?style=flat-square" alt="Release v1.0.7.1"></a>
+  <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.2"><img src="https://img.shields.io/badge/Release-v1.0.7.2-orange?style=flat-square" alt="Release v1.0.7.2"></a>
   <a href="https://github.com/Fantasicrap/Wuwatappo_Helper/releases"><img src="https://img.shields.io/badge/WuwaTappo-v1.0.7%20(CN%20%2F%20Global)-blue?style=flat-square" alt="WuwaTappo v1.0.7"></a>
   <a href="../../DISCLAIMER.txt"><img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64"></a>
   <a href="../README.md"><img src="https://img.shields.io/badge/Docs-ドキュメント-0969da?style=flat-square" alt="Docs"></a>
@@ -27,7 +27,7 @@
 
 > [!IMPORTANT]
 > **完全無料・オープンソース。娯楽目的専用であり、制作者は一切の責任を負いません。**  
-> 1.0.6.7 から更新する場合は、タスクトレイから旧版を終了し、利用中のエディションの本体をダウンロードしてください。今回は差分パッチがありません。
+> 1.0.7.1 から更新する場合は、タスクトレイから旧版を終了し、利用中のエディションの本体をダウンロードしてください。今回は差分パッチがありません。
 >
 > 本プロジェクトは『鳴潮』デスクトップマスコット「WuwaTappo 1.0.7」の非公式補助改変版であり、KURO GAMES とは一切の公式関係がありません。オリジナルプログラム・キャラクター・アクセサリー・スタンプ・その他素材の権利は各権利者に帰属します。有料で購入された場合は直ちに販売元へ返金を申請してください。
 
@@ -35,11 +35,15 @@
 
 | バージョン | 選択できる言語 |
 | :--- | :--- |
-| [正式版 v1.0.7.1](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.1) | 简体中文、**繁體中文**、日本語、**한국어**、English |
+| [正式版 v1.0.7.2](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/tag/v1.0.7.2) | 简体中文、**繁體中文**、日本語、**한국어**、English |
 
 初回起動時に選ぶか、「設定 → アプリと更新 → 言語」で変更できます。v1.0.6.6 では中国版、グローバル版、Lite 版で繁体字中国語と韓国語も選べます。サイトや README の表示言語を変えても、アプリの設定は変わりません。
 
-**Lite 版のサーバー選択**。中国版は `Wuwatappo_Helper-1.0.7.1-Lite.exe`、グローバル版は `Wuwatappo_Helper-1.0.7.1-Lite-Global.exe` を使用してください。グローバル版は内蔵の WebView2 でログインします。いずれも基本補助のみで、アプリ内でサーバーを切り替えることはできません。表示言語を変更しても接続先は変わりません。
+**Lite 版のサーバー選択**。中国版は `Wuwatappo_Helper-1.0.7.2-Lite.exe`、グローバル版は `Wuwatappo_Helper-1.0.7.2-Lite-Global.exe` を使用してください。グローバル版は内蔵の WebView2 でログインします。いずれも基本補助のみで、アプリ内でサーバーを切り替えることはできません。表示言語を変更しても接続先は変わりません。
+
+## v1.0.7.2 の更新内容
+
+v1.0.7.2 の中国サーバー向けフル版でログイン中の全端末を確認できます。仮想マシンへの自動切り替えには、対応する TappoHang サーバーの導入とペアリングが必要です。
 
 ## v1.0.7.1 の更新内容
 
@@ -77,26 +81,26 @@
 
 ---
 
-## 📦 ダウンロードと導入（v1.0.7.1）
+## 📦 ダウンロードと導入（v1.0.7.2）
 
 > [!NOTE]
 > 起動または更新前に、タスクバー通知領域（システムトレイ）から既存の WuwaTappo / 旧版 Helper を完全に終了してください。**Microsoft Edge WebView2 Runtime** が必要です。
 
 | 配布ファイル | 説明 | GitHub | GH-Proxy ミラー |
 | :--- | :--- | :---: | :---: |
-| **フル版 単体 EXE** | おすすめ：インストール不要、全機能・CN/Global・アプリ内更新対応 | [EXE を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1.exe) |
-| **中国版 Lite EXE** | 基本補助（`+10000`・自動補充・自動宝箱開封・合成通知）のみ | [Lite を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite.exe) |
-| **グローバル版 Lite EXE** | 同じ基本補助と内蔵 WebView2 によるグローバル版ログイン | [Lite Global を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite-Global.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Lite-Global.exe) |
-| **インストーラー Setup** | 実行パス統一・ショートカット作成・クリーンアンインストール対応 | [Setup を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Setup.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Setup.exe) |
-| **ポータブル ZIP** | フル版 EXE・多言語 README・ライセンス表記同梱 | [ZIP を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Portable.zip) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/Wuwatappo_Helper-1.0.7.1-Portable.zip) |
-| **SHA-256 チェックサム** | 全配布ファイルの整合性検証用 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/SHA256SUMS.txt) | — |
+| **フル版 単体 EXE** | おすすめ：インストール不要、全機能・CN/Global・アプリ内更新対応 | [EXE を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2.exe) |
+| **中国版 Lite EXE** | 基本補助（`+10000`・自動補充・自動宝箱開封・合成通知）のみ | [Lite を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Lite.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Lite.exe) |
+| **グローバル版 Lite EXE** | 同じ基本補助と内蔵 WebView2 によるグローバル版ログイン | [Lite Global を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Lite-Global.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Lite-Global.exe) |
+| **インストーラー Setup** | 実行パス統一・ショートカット作成・クリーンアンインストール対応 | [Setup を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Setup.exe) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Setup.exe) |
+| **ポータブル ZIP** | フル版 EXE・多言語 README・ライセンス表記同梱 | [ZIP を入手](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Portable.zip) | [ミラー](https://gh-proxy.com/https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/Wuwatappo_Helper-1.0.7.2-Portable.zip) |
+| **SHA-256 チェックサム** | 全配布ファイルの整合性検証用 | [SHA256SUMS.txt](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/SHA256SUMS.txt) | — |
 
 **任意テーマパック（v1.0.5.2 以降すべて共通・アプリ内「外観テーマ」から直接オンライン取得も可能）：**  
-[エイメス `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/aemeath.wttheme) · [ダーニャ `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/denia.wttheme) · [フローヴァ `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.1/phrolova.wttheme)
+[エイメス `aemeath.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/aemeath.wttheme) · [ダーニャ `denia.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/denia.wttheme) · [フローヴァ `phrolova.wttheme`](https://github.com/Fantasicrap/Wuwatappo_Helper/releases/download/v1.0.7.2/phrolova.wttheme)
 
 ---
 
-## 🧩 フル版 vs 軽量版（v1.0.7.1）
+## 🧩 フル版 vs 軽量版（v1.0.7.2）
 
 | エディション | 主な機能 |
 | :--- | :--- |
