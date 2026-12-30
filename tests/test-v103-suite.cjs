@@ -7,6 +7,7 @@ const root=path.resolve(__dirname,'..'),tests=[
  'tests/test-inventory-share.cjs','tests/test-share-account.cjs','tests/test-inventory-official-names.cjs','tests/test-input-recorder.cjs',
  'tests/test-room-visibility.cjs',v104?'tests/test-v104-room-visibility.cjs':'tests/test-room-reconnect-visibility.cjs','tests/test-room-memory.cjs','tests/test-room-positions.cjs','tests/test-room-history.cjs','tests/test-payload-delta.cjs','tests/test-v1056-features.cjs'
 ];
+if(v107&&Number(target.split('.')[3])>=2)tests.push('tests/test-hang-device.cjs');
 if(v104)tests.push('tests/test-v104-protocol-races.cjs','tests/test-helper-update-ui.cjs');
 if(process.argv.includes('--ui'))tests.push('tests/test-v103-settings-ui.cjs','tests/test-monitor-settings-ui.cjs','tests/test-idle-input-ui.cjs','tests/test-room-render-cycle.cjs','tests/test-startup-notice.cjs','tests/test-auto-emotes-ui.cjs','tests/test-pet-fun-ui.cjs','tests/test-halo-occlusion-ui.cjs','tests/test-pet-fun-scaling-ui.cjs','tests/test-local-wardrobe-ui.cjs','tests/test-synthesis-reminder-ui.cjs');
 if(v104&&process.argv.includes('--ui'))tests.push('tests/test-denia-theme-ui.cjs');
